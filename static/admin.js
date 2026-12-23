@@ -387,11 +387,12 @@ function manageUser(u) {
       u.locked && button('잠금 해제', act('unlock', '', '잠금을 풀었습니다.'), 'main'),
       button('PIN 초기화', act('reset', `${u.name} 님의 PIN을 초기화할까요? 모든 기기에서 로그아웃됩니다.`)),
       button('성명 수정', () => { d.close(); editor('교직원 정보 수정', [field('성명', 'name', u.name, { required: true, maxlength: 30 })], async (f) => { attempt(usersTab)((await call('/api/admin/users/action', { id: u.id, action: 'edit', ...f })).users); }); }),
-      u.active ? button('계정 중지', act('suspend', `${u.name} 님의 접속을 막을까요?`, '계정을 중지했습니다.'), 'danger') : button('계정 재개', act('activate', '', '계정을 다시 열었습니다.'), 'main'),
-      !u.active && button('삭제', act('delete', `${u.name} 님을 삭제할까요? 되돌릴 수 없습니다.`, '삭제했습니다.'), 'danger')),
+      u.active ? button('계정 중지', act('suspend', `${u.name} 님의 접속을 막을까요?`, '계정을 중지했습니다.'), 'danger') : button('계정 재개', act('activate', '', '계정을 다시 열었습니다.'), 'main')),
     el('div', { class: 'panel-head' }, el('h3', {}, `접속 중인 기기 ${u.devices.length}대`), u.devices.length > 0 && button('모두 로그아웃', act('logout', '모든 기기에서 로그아웃할까요?', '모든 기기에서 로그아웃했습니다.'), 'small')),
     u.devices.map((s) => el('div', { class: 'row' }, el('span', { class: 'open' }, s.device, el('small', {}, `${s.persistent ? '자동 접속' : '일반 접속'} · ${when(s.lastSeen)}`)), button('로그아웃', act('logoutDevice', '', '로그아웃했습니다.', { device: s.id }), 'small'))),
-    el('div', { class: 'actions' }, button('닫기', () => d.close()))));
+    el('div', { class: 'actions' },
+      button('계정 삭제', act('delete', `${u.name} 님의 계정을 삭제할까요?\n모든 기기에서 바로 로그아웃되고 명단에서 사라집니다. 되돌릴 수 없습니다.${u.active ? '\n잠시만 막으려면 취소하고 "계정 중지"를 눌러 주세요.' : ''}`, `${u.name} 님의 계정을 삭제했습니다.`), 'danger left'),
+      button('닫기', () => d.close()))));
 }
 // 받아 둔 명단이 있으면 먼저 보여 주고 뒤에서 새로 받습니다. given: 방금 서버가 함께 보내 준 명단
 let lastUsers = null, usersTurn = 0;
