@@ -245,9 +245,19 @@ function slip(p) {
     el('ol', {}, el('li', {}, '휴대전화 카메라로 QR코드를 찍거나 위 주소를 엽니다.'), el('li', {}, '성명과 임시 PIN을 입력합니다.'), el('li', {}, '앞으로 쓸 PIN 6자리를 새로 정합니다.')),
     el('p', { class: 'hint' }, '받은 날부터 14일 안에 접속해 주세요. 접속한 뒤에는 이 안내장을 폐기해 주세요.'));
 }
-async function printSlips(people) {
+// A4 한 장에 8명씩 잘라 쓰는 작은 카드
+const card = (p) => el('section', { class: 'card' }, el('div', { class: 'card-text' },
+  el('strong', {}, '더불어숲 접속 안내'), el('small', {}, '성명'), el('b', {}, p.name), el('small', {}, '임시 PIN'), el('b', { class: 'pin-big' }, p.pin),
+  el('p', {}, 'QR코드로 접속해 성명과 임시 PIN을 넣고, 새 PIN을 정하세요. 14일 안에 접속하고 이 카드는 폐기해 주세요.')),
+el('div', { class: 'card-code' }, qrSvg(siteUrl), el('small', {}, siteUrl)));
+function cardSheets(people) {
+  const sheets = [];
+  for (let i = 0; i < people.length; i += 8) sheets.push(el('div', { class: 'sheet' }, people.slice(i, i + 8).map(card)));
+  return sheets;
+}
+async function printSlips(people, cards = false) {
   $('.print-area')?.remove();
-  const area = el('div', { class: 'print-area' }, people.map(slip));
+  const area = el('div', { class: 'print-area' }, cards ? cardSheets(people) : people.map(slip));
   document.body.append(area);
   await Promise.all([...area.querySelectorAll('img')].map((i) => i.decode().catch(() => {})));
   document.body.classList.add('printing');
@@ -258,8 +268,61 @@ function showSlip(p) {
   const d = dialog('접속 안내장', el('div', {}, slip(p),
     el('div', { class: 'actions' }, button('닫기', () => d.close()), button('인쇄', attempt(() => printSlips([p])), 'main'))));
 }
+const knownPin = (u) => (u.waiting && !u.expired && fresh.get(u.id)) || '';
+
+// 여러 명을 골라 한 번에 출력합니다. 다시 볼 수 없는 임시 PIN은 출력할 때 새로 발급합니다.
+async function printMany() {
+  const users = (await call('/api/admin/users')).users.filter((u) => u.active).sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+  if (!users.length) throw new Error('출력할 교직원이 없습니다. 먼저 교직원을 등록해 주세요.');
+  let busy = false;
+  const boxes = users.map((u) => el('input', { type: 'checkbox', checked: u.waiting, onchange: () => update() }));
+  const layout = el('select', {}, el('option', { value: 'cards' }, 'A4 한 장에 8명씩(잘라서 전달)'), el('option', { value: 'slips' }, '한 사람당 한 장씩'));
+  const note = el('p', { class: 'hint', role: 'status' }), go = button('출력', attempt(run), 'main'), close = button('닫기', () => d.close());
+  const pick = (test) => () => { users.forEach((u, i) => { boxes[i].checked = test(u); }); update(); };
+  const tools = [button('첫 로그인 전만', pick((u) => u.waiting), 'small'), button('모두 선택', pick(() => true), 'small'), button('모두 해제', pick(() => false), 'small')];
+  const chosen = () => users.filter((u, i) => boxes[i].checked);
+  function update() {
+    const all = chosen(), renew = all.filter((u) => !knownPin(u)), using = renew.filter((u) => !u.waiting);
+    go.textContent = `${all.length}명 출력`;
+    go.disabled = busy || !all.length;
+    note.textContent = !renew.length ? (all.length ? '방금 발급한 임시 PIN으로 바로 출력합니다.' : '출력할 교직원을 선택해 주세요.')
+      : `${renew.length}명은 임시 PIN을 새로 발급합니다. 전에 전달한 임시 PIN은 쓸 수 없습니다.${using.length ? ` 이미 사용 중인 ${using.length}명은 지금 PIN이 지워지고 로그아웃됩니다.` : ''}`;
+  }
+  async function run() {
+    const all = chosen(), renew = all.filter((u) => !knownPin(u));
+    if (renew.length && !confirm(`${note.textContent}\n계속할까요?`)) return;
+    busy = true;
+    let failed = '';
+    [...boxes, ...tools, layout, close, go].forEach((x) => { x.disabled = true; });
+    try {
+      for (const [i, u] of renew.entries()) {
+        note.textContent = `임시 PIN을 발급하고 있습니다(${i + 1}/${renew.length}). 이 창을 닫지 마세요.`;
+        fresh.set(u.id, (await call('/api/admin/users/action', { id: u.id, action: 'reset' })).issued[0].pin);
+        u.waiting = true;
+        u.expired = false;
+      }
+    } catch (e) {
+      failed = `발급이 중간에 멈췄습니다. 출력을 다시 누르면 남은 사람부터 이어집니다. (${e.message})`;
+    } finally {
+      busy = false;
+      [...boxes, ...tools, layout, close].forEach((x) => { x.disabled = false; });
+      update();
+      if (failed) note.textContent = failed;
+      if (renew.length) attempt(usersTab)();
+    }
+    if (failed) return;
+    await printSlips(all.map((u) => ({ name: u.name, pin: knownPin(u) })), layout.value === 'cards');
+  }
+  const d = dialog('접속 안내장 한꺼번에 출력', el('div', {},
+    el('div', { class: 'actions pick' }, tools),
+    el('div', { class: 'people' }, users.map((u, i) => el('label', {}, boxes[i], el('span', {}, u.name), el('small', {}, u.waiting ? '첫 로그인 전' : '사용 중')))),
+    el('label', { class: 'field' }, el('span', {}, '출력 모양'), layout), note,
+    el('div', { class: 'actions' }, close, go)), { wide: true });
+  d.addEventListener('cancel', (e) => { if (busy) e.preventDefault(); });
+  update();
+}
 async function openSlip(u) {
-  const known = u.waiting && !u.expired && fresh.get(u.id);
+  const known = knownPin(u);
   if (known) return showSlip({ name: u.name, pin: known });
   const why = u.waiting ? '전에 전달한 임시 PIN은 쓸 수 없게 됩니다.' : '지금 쓰는 PIN이 지워지고 모든 기기에서 로그아웃됩니다.';
   if (!confirm(`${u.name} 님의 임시 PIN을 새로 만들어 안내장을 출력할까요?\n${why}`)) return;
@@ -274,7 +337,7 @@ function showPins(issued) {
   const d = dialog('임시 PIN', el('div', {},
     el('p', { class: 'hint' }, '이 창을 닫으면 다시 볼 수 없습니다. 본인에게 직접 전달해 주세요. 14일 안에 첫 로그인을 해야 합니다.'),
     el('div', { class: 'scroll' }, el('table', {}, el('thead', {}, el('tr', {}, el('th', {}, '성명'), el('th', {}, '임시 PIN'), el('th', {}, ''))), el('tbody', {}, issued.map((p) => el('tr', {}, el('td', {}, p.name), el('td', { class: 'pin-big' }, p.pin), el('td', {}, button('안내장', () => showSlip(p), 'small'))))))),
-    el('div', { class: 'actions' }, button('복사', attempt(async () => { await navigator.clipboard.writeText(lines); toast('복사했습니다. 엑셀에 붙여 넣을 수 있습니다.'); })), button('목록 인쇄', () => window.print()), button('안내장 모두 인쇄', attempt(() => printSlips(issued))), button('닫기', () => { if (confirm('임시 PIN을 모두 옮겨 적었나요?')) d.close(); }, 'main'))), { wide: true });
+    el('div', { class: 'actions' }, button('복사', attempt(async () => { await navigator.clipboard.writeText(lines); toast('복사했습니다. 엑셀에 붙여 넣을 수 있습니다.'); })), button('목록 인쇄', () => window.print()), button('안내장 모두 인쇄', attempt(() => printSlips(issued, true))), button('닫기', () => { if (confirm('임시 PIN을 모두 옮겨 적었나요?')) d.close(); }, 'main'))), { wide: true });
   d.addEventListener('cancel', (e) => e.preventDefault());
 }
 function addUsers() {
@@ -317,7 +380,7 @@ async function usersTab() {
   if (tab !== 'users') return;
   const status = (u) => (!u.active ? ['중지', 'bad'] : u.locked ? ['잠김', 'bad'] : u.expired ? ['임시 PIN 만료', 'warn'] : u.waiting ? ['첫 로그인 전', 'warn'] : ['사용 중', '']);
   $('#view').replaceChildren(el('section', { class: 'panel' },
-    el('div', { class: 'panel-head' }, el('h2', {}, `교직원 ${users.length}명`), button('교직원 등록', addUsers, 'main')),
+    el('div', { class: 'panel-head' }, el('h2', {}, `교직원 ${users.length}명`), users.length > 0 && button('안내장 한꺼번에 출력', attempt(printMany)), button('교직원 등록', addUsers, 'main')),
     el('p', { class: 'hint' }, '성명을 누르면 접속 안내장(성명, 임시 PIN, QR코드)을 출력할 수 있습니다.'),
     users.length ? el('div', { class: 'scroll' }, el('table', {},
       el('thead', {}, el('tr', {}, ['성명', '상태', '마지막 로그인', '기기', ''].map((h) => el('th', {}, h)))),
