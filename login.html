@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; frame-src 'self'; form-action 'self'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#294b45">
+<title>더불어숲 로그인</title>
+<link rel="icon" href="static/icon-192.png">
+<link rel="apple-touch-icon" href="static/icon-192.png">
+<link rel="manifest" href="static/manifest.webmanifest">
+<link rel="stylesheet" href="static/style.css">
+<script type="module" src="static/login.js"></script>
+</head>
+<body class="gate">
+<main class="gate-box">
+  <img src="static/logo-green.png" alt="더불어숲" width="190" height="82">
+  <p class="school">천안서여자중학교 교직원</p>
+  <form>
+    <div id="first">
+      <label class="field"><span>성명</span><input name="name" autocomplete="username" required maxlength="40"></label>
+      <label class="field"><span>PIN(숫자 6자리)</span><input name="pin" class="pin" type="password" inputmode="numeric" pattern="\d{6}" maxlength="6" autocomplete="current-password" required></label>
+      <label class="check"><input type="checkbox" name="remember"><span>이 기기에서 자동 접속<small>교무실 공용 PC에서는 선택하지 마세요.</small></span></label>
+    </div>
+    <div id="second" hidden>
+      <p class="hint">앞으로 쓸 나만의 PIN을 정해 주세요. 생년월일이나 연속된 숫자는 쓸 수 없습니다.</p>
+      <label class="field"><span>새 PIN(숫자 6자리)</span><input name="newPin" class="pin" type="password" inputmode="numeric" pattern="\d{6}" maxlength="6" autocomplete="new-password"></label>
+      <label class="field"><span>새 PIN 다시 입력</span><input name="again" class="pin" type="password" inputmode="numeric" pattern="\d{6}" maxlength="6" autocomplete="new-password"></label>
+    </div>
+    <p id="error" class="error" role="alert" hidden></p>
+    <button class="btn main">들어가기</button>
+  </form>
+</main>
+</body>
+</html>
