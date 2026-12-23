@@ -55,12 +55,21 @@ button { cursor: pointer; }
 .group.half { grid-column: span 3; }
 .group.full { grid-column: span 6; }
 .group h2 { padding: 0 6px 6px; font-size: 16px; color: var(--green); }
+/* 묶음 색: 관리자 화면의 묶음 순서대로 돌아가며 씁니다 (바탕, 버튼, 누를 때, 글자) */
+.c0 { --bg: #f3faf6; --tint: #dff1e7; --on: #c9e6d6; --deep: #2c6149; }
+.c1 { --bg: #f3f8fd; --tint: #deecf9; --on: #c6def3; --deep: #2b5a82; }
+.c2 { --bg: #fffaef; --tint: #fdefcb; --on: #f8e2a6; --deep: #775512; }
+.c3 { --bg: #fdf5f7; --tint: #fae2e8; --on: #f4ccd7; --deep: #8a3f56; }
+.c4 { --bg: #f8f6fd; --tint: #e9e4f8; --on: #d9d0f1; --deep: #59488c; }
+.c5 { --bg: #fef7f2; --tint: #fce5d7; --on: #f7d2bb; --deep: #8a4a26; }
+.group { border-color: var(--on); background: var(--bg); }
+.group h2 { color: var(--deep); }
 .links { display: grid; gap: 6px; }
 .group.half .links { grid-template-columns: 1fr 1fr; }
 .group.full .links { grid-template-columns: repeat(3, 1fr); }
-.link { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 12px; border-radius: 8px; background: var(--green-soft); text-decoration: none; font-weight: 600; line-height: 1.3; }
-.link:hover { background: var(--green); color: #fff; }
-.link svg { flex: none; width: 18px; height: 18px; opacity: .75; }
+.link { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 12px; border-radius: 8px; background: var(--tint); text-decoration: none; font-weight: 600; line-height: 1.3; }
+.link:hover { background: var(--on); }
+.link svg { flex: none; width: 18px; height: 18px; color: var(--deep); }
 .tag { margin-left: auto; padding: 1px 7px; border-radius: 99px; background: var(--accent); color: #fff; font-size: 12px; font-weight: 600; white-space: nowrap; }
 .empty { padding: 40px 16px; text-align: center; color: var(--muted); }
 
