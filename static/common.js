@@ -100,7 +100,7 @@ export function dialog(title, content, { wide, onclose } = {}) {
 export function setupAccount(me) {
   const button = $('#account');
   button.textContent = me.name;
-  if (preview) { button.disabled = true; for (const a of document.querySelectorAll('a[data-page]')) a.href += '?preview=1'; return; }
+  if (preview) { button.disabled = true; $('.admin-link').hidden = true; for (const a of document.querySelectorAll('a[data-page]')) a.href += '?preview=1'; return; }
   button.onclick = () => {
     const error = el('p', { class: 'error', role: 'alert', hidden: true }), submit = el('button', { class: 'btn main' }, 'PIN 바꾸기');
     const pin = (label, name, auto) => el('label', { class: 'field' }, el('span', {}, label), el('input', { name, class: 'pin', type: 'password', inputmode: 'numeric', maxlength: 6, pattern: '\\d{6}', required: true, autocomplete: auto }));

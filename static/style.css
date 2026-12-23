@@ -91,6 +91,13 @@ button { cursor: pointer; }
 .viewer .btn { display: inline-flex; align-items: center; color: var(--ink); text-decoration: none; }
 .viewer .btn.main { color: #fff; border-color: #fff; }
 
+/* 관리자 접속: 일부러 눈에 띄지 않게 둡니다 */
+body { position: relative; min-height: 100vh; }
+.admin-link { position: absolute; right: 12px; bottom: 6px; padding: 6px 8px; font-size: 12px; color: #8b9491; text-decoration: none; }
+.admin-link:hover, .admin-link:focus-visible { color: var(--green); text-decoration: underline; }
+.gate .admin-link { color: rgba(255, 255, 255, .45); }
+.gate .admin-link:hover, .gate .admin-link:focus-visible { color: #fff; }
+
 /* 로그인 */
 .gate { min-height: 100vh; display: grid; place-items: center; padding: 24px 16px; background: var(--green); }
 .gate-box { width: 100%; max-width: 400px; padding: 28px 26px; border-radius: 16px; background: var(--card); }
