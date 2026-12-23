@@ -5,16 +5,51 @@ try { loaded = await loadView('/api/memories'); } catch (e) { $('#empty').textCo
 const { me, memories } = loaded;
 setupAccount(me);
 
-
+const external = { target: '_blank', rel: 'noopener noreferrer' };
 const day = (d) => `${+d.slice(0, 4)}. ${+d.slice(5, 7)}. ${+d.slice(8)}.`;
+const period = (m) => (m.end && m.end !== m.start ? `${day(m.start)} ~ ${day(m.end)}` : day(m.start));
 const seen = new IntersectionObserver((entries) => {
   for (const e of entries) if (e.isIntersecting) { seen.unobserve(e.target); loadPhoto(e.target, e.target.dataset.photo); }
 }, { rootMargin: '300px' });
 
-function shot(event, post) {
-  const inside = post.photo ? el('img', { alt: `${event.title} 사진`, 'data-photo': post.photo }) : el('span', {}, '밴드에서 보기');
-  if (post.photo) seen.observe(inside);
-  return post.url ? el('a', { class: 'shot', href: post.url, target: '_blank', rel: 'noopener noreferrer' }, inside) : el('div', { class: 'shot' }, inside);
+// ---------- 크게 보기 ----------
+const photos = []; // 화면에 놓인 순서대로 { event, post, img }
+function openViewer(start) {
+  let at = start;
+  const stage = el('div', { class: 'stage' }), title = el('strong'), date = el('span'), count = el('span', { class: 'count' });
+  const band = el('a', { class: 'btn main', ...external }, '밴드에서 보기');
+  const go = (step) => { at = (at + step + photos.length) % photos.length; show(); };
+  const arrow = (label, sign, step) => el('button', { type: 'button', class: `arrow ${step < 0 ? 'prev' : 'next'}`, 'aria-label': label, hidden: photos.length < 2, onclick: () => go(step) }, sign);
+  function show() {
+    const { event, post, img } = photos[at], big = el('img', { alt: `${event.title} 사진` });
+    if (img.src) big.src = img.src; else loadPhoto(big, post.photo);
+    stage.replaceChildren(big);
+    title.textContent = event.title;
+    date.textContent = period(event);
+    count.textContent = `${at + 1} / ${photos.length}`;
+    band.hidden = !post.url;
+    if (post.url) band.href = post.url; else band.removeAttribute('href');
+  }
+  const d = el('dialog', { class: 'viewer', 'aria-label': '사진 크게 보기' }, stage, arrow('이전 사진', '‹', -1), arrow('다음 사진', '›', 1),
+    el('div', { class: 'viewer-foot' }, el('div', { class: 'viewer-text' }, title, date), count, band, el('button', { type: 'button', class: 'btn', onclick: () => d.close() }, '닫기')));
+  d.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') go(-1); if (e.key === 'ArrowRight') go(1); });
+  d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
+  d.addEventListener('close', () => { d.remove(); photos[at].img.closest('button').focus(); });
+  show();
+  document.body.append(d);
+  d.showModal();
+}
+
+// ---------- 갤러리 ----------
+function tile(event, post) {
+  const caption = el('span', { class: 'tile-text' }, el('strong', {}, event.title), el('small', {}, period(event)));
+  if (post?.photo) {
+    const img = el('img', { alt: '', 'data-photo': post.photo }), index = photos.push({ event, post, img }) - 1;
+    seen.observe(img);
+    return el('button', { type: 'button', class: 'tile', 'aria-label': `${event.title} 사진 크게 보기`, onclick: () => openViewer(index) }, img, caption);
+  }
+  if (post?.url) return el('a', { class: 'tile plain', href: post.url, ...external }, el('span', { class: 'tile-note' }, '밴드에서 보기'), caption);
+  return el('div', { class: 'tile plain' }, caption);
 }
 
 const years = new Map();
@@ -24,8 +59,6 @@ for (const m of memories) {
 }
 $('#list').replaceChildren(...[...years].map(([year, events]) => el('section', {},
   el('h2', { class: 'year' }, `${year}년`),
-  el('div', { class: 'events' }, events.map((m) => el('article', { class: 'event' },
-    el('h3', {}, m.title),
-    el('p', {}, m.end && m.end !== m.start ? `${day(m.start)} ~ ${day(m.end)}` : day(m.start)),
-    m.posts.length ? el('div', { class: 'shots' }, m.posts.map((p) => shot(m, p))) : null))))));
-$('#empty').textContent = '아직 등록된 추억이 없습니다.';$('#empty').hidden = memories.length > 0;
+  el('div', { class: 'gallery' }, events.flatMap((m) => (m.posts.length ? m.posts.map((p) => tile(m, p)) : [tile(m)]))))));
+$('#empty').textContent = '아직 등록된 추억이 없습니다.';
+$('#empty').hidden = memories.length > 0;

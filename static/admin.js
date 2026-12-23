@@ -1,4 +1,5 @@
 import { $, admin, api, dialog, el, loadPhoto, toast } from './common.js';
+import { qrSvg } from './qr.js';
 
 const app = $('#app');
 const newId = () => crypto.randomUUID().slice(0, 8);
@@ -232,23 +233,60 @@ function memoriesTab() {
 }
 
 // ---------- 교직원 ----------
+// 임시 PIN은 서버에 암호값으로만 남으므로, 방금 발급한 것만 이 창이 열려 있는 동안 기억합니다.
+const fresh = new Map();
+const siteUrl = new URL('.', location.href).href;
+function slip(p) {
+  return el('section', { class: 'slip' },
+    el('img', { src: 'static/logo-green.png', alt: '더불어숲', width: 190, height: 82 }),
+    el('p', { class: 'slip-title' }, '더불어숲 접속 안내'),
+    el('dl', {}, el('div', {}, el('dt', {}, '성명'), el('dd', {}, p.name)), el('div', {}, el('dt', {}, '임시 PIN'), el('dd', { class: 'pin-big' }, p.pin))),
+    qrSvg(siteUrl), el('p', { class: 'slip-url' }, siteUrl),
+    el('ol', {}, el('li', {}, '휴대전화 카메라로 QR코드를 찍거나 위 주소를 엽니다.'), el('li', {}, '성명과 임시 PIN을 입력합니다.'), el('li', {}, '앞으로 쓸 PIN 6자리를 새로 정합니다.')),
+    el('p', { class: 'hint' }, '받은 날부터 14일 안에 접속해 주세요. 접속한 뒤에는 이 안내장을 폐기해 주세요.'));
+}
+async function printSlips(people) {
+  $('.print-area')?.remove();
+  const area = el('div', { class: 'print-area' }, people.map(slip));
+  document.body.append(area);
+  await Promise.all([...area.querySelectorAll('img')].map((i) => i.decode().catch(() => {})));
+  document.body.classList.add('printing');
+  window.addEventListener('afterprint', () => { area.remove(); document.body.classList.remove('printing'); }, { once: true });
+  window.print();
+}
+function showSlip(p) {
+  const d = dialog('접속 안내장', el('div', {}, slip(p),
+    el('div', { class: 'actions' }, button('닫기', () => d.close()), button('인쇄', attempt(() => printSlips([p])), 'main'))));
+}
+async function openSlip(u) {
+  const known = u.waiting && !u.expired && fresh.get(u.id);
+  if (known) return showSlip({ name: u.name, pin: known });
+  const why = u.waiting ? '전에 전달한 임시 PIN은 쓸 수 없게 됩니다.' : '지금 쓰는 PIN이 지워지고 모든 기기에서 로그아웃됩니다.';
+  if (!confirm(`${u.name} 님의 임시 PIN을 새로 만들어 안내장을 출력할까요?\n${why}`)) return;
+  const { issued } = await call('/api/admin/users/action', { id: u.id, action: 'reset' });
+  fresh.set(u.id, issued[0].pin);
+  showSlip(issued[0]);
+  await usersTab();
+}
+
 function showPins(issued) {
   const lines = issued.map((p) => `${p.name}\t${p.pin}`).join('\n');
   const d = dialog('임시 PIN', el('div', {},
     el('p', { class: 'hint' }, '이 창을 닫으면 다시 볼 수 없습니다. 본인에게 직접 전달해 주세요. 14일 안에 첫 로그인을 해야 합니다.'),
-    el('div', { class: 'scroll' }, el('table', {}, el('thead', {}, el('tr', {}, el('th', {}, '구분'), el('th', {}, '성명'), el('th', {}, '임시 PIN'))), el('tbody', {}, issued.map((p) => el('tr', {}, el('td', {}, p.dept), el('td', {}, p.name), el('td', { class: 'pin-big' }, p.pin)))))),
-    el('div', { class: 'actions' }, button('복사', attempt(async () => { await navigator.clipboard.writeText(lines); toast('복사했습니다. 엑셀에 붙여 넣을 수 있습니다.'); })), button('인쇄', () => window.print()), button('닫기', () => { if (confirm('임시 PIN을 모두 옮겨 적었나요?')) d.close(); }, 'main'))), { wide: true });
+    el('div', { class: 'scroll' }, el('table', {}, el('thead', {}, el('tr', {}, el('th', {}, '성명'), el('th', {}, '임시 PIN'), el('th', {}, ''))), el('tbody', {}, issued.map((p) => el('tr', {}, el('td', {}, p.name), el('td', { class: 'pin-big' }, p.pin), el('td', {}, button('안내장', () => showSlip(p), 'small'))))))),
+    el('div', { class: 'actions' }, button('복사', attempt(async () => { await navigator.clipboard.writeText(lines); toast('복사했습니다. 엑셀에 붙여 넣을 수 있습니다.'); })), button('목록 인쇄', () => window.print()), button('안내장 모두 인쇄', attempt(() => printSlips(issued))), button('닫기', () => { if (confirm('임시 PIN을 모두 옮겨 적었나요?')) d.close(); }, 'main'))), { wide: true });
   d.addEventListener('cancel', (e) => e.preventDefault());
 }
 function addUsers() {
   const area = el('textarea', { name: 'names', rows: 10, required: true, placeholder: '김하나\n이두리\n박세나(과학)' });
   editor('교직원 등록', [
-    field('구분', 'dept', '교사', { options: [['교사', '교사'], ['행정실', '행정실'], ['기타', '기타']] }),
     el('label', { class: 'field' }, el('span', {}, '성명(한 줄에 한 명)'), area, el('small', {}, '동명이인은 "김하나(과학)"처럼 구분해 주세요. 로그인할 때도 같은 이름을 씁니다.')),
   ], async (f) => {
-    const people = f.names.split('\n').map((s) => s.trim()).filter(Boolean).map((name) => ({ name, dept: f.dept }));
+    const people = f.names.split('\n').map((s) => s.trim()).filter(Boolean).map((name) => ({ name }));
     const { issued } = await call('/api/admin/users/add', { people });
     showPins(issued);
+    const { users } = await call('/api/admin/users');
+    for (const p of issued) { const u = users.find((x) => x.name === p.name); if (u) fresh.set(u.id, p.pin); }
     attempt(usersTab)();
   });
 }
@@ -257,15 +295,16 @@ function manageUser(u) {
     if (question && !confirm(question)) return;
     const res = await call('/api/admin/users/action', { id: u.id, action, ...extra });
     d.close();
-    if (res.issued) showPins(res.issued); else toast(done);
+    if (res.issued) { fresh.set(u.id, res.issued[0].pin); showPins(res.issued); } else toast(done);
     await usersTab();
   });
   const d = dialog(u.name, el('div', {},
-    el('p', { class: 'hint' }, `${u.dept || '구분 없음'} · 마지막 로그인 ${when(u.lastLogin)}`),
+    el('p', { class: 'hint' }, `마지막 로그인 ${when(u.lastLogin)}`),
     el('div', { class: 'actions' },
+      u.active && button('안내장 출력', attempt(async () => { d.close(); await openSlip(u); }), 'main'),
       u.locked && button('잠금 해제', act('unlock', '', '잠금을 풀었습니다.'), 'main'),
       button('PIN 초기화', act('reset', `${u.name} 님의 PIN을 초기화할까요? 모든 기기에서 로그아웃됩니다.`)),
-      button('이름·구분 수정', () => { d.close(); editor('교직원 정보 수정', [field('성명', 'name', u.name, { required: true, maxlength: 30 }), field('구분', 'dept', u.dept, { maxlength: 20 })], async (f) => { await call('/api/admin/users/action', { id: u.id, action: 'edit', ...f }); attempt(usersTab)(); }); }),
+      button('성명 수정', () => { d.close(); editor('교직원 정보 수정', [field('성명', 'name', u.name, { required: true, maxlength: 30 })], async (f) => { await call('/api/admin/users/action', { id: u.id, action: 'edit', ...f }); attempt(usersTab)(); }); }),
       u.active ? button('계정 중지', act('suspend', `${u.name} 님의 접속을 막을까요?`, '계정을 중지했습니다.'), 'danger') : button('계정 재개', act('activate', '', '계정을 다시 열었습니다.'), 'main'),
       !u.active && button('삭제', act('delete', `${u.name} 님을 삭제할까요? 되돌릴 수 없습니다.`, '삭제했습니다.'), 'danger')),
     el('div', { class: 'panel-head' }, el('h3', {}, `접속 중인 기기 ${u.devices.length}대`), u.devices.length > 0 && button('모두 로그아웃', act('logout', '모든 기기에서 로그아웃할까요?', '모든 기기에서 로그아웃했습니다.'), 'small')),
@@ -274,13 +313,15 @@ function manageUser(u) {
 }
 async function usersTab() {
   const { users } = await call('/api/admin/users');
+  users.sort((a, b) => a.name.localeCompare(b.name, 'ko'));
   if (tab !== 'users') return;
   const status = (u) => (!u.active ? ['중지', 'bad'] : u.locked ? ['잠김', 'bad'] : u.expired ? ['임시 PIN 만료', 'warn'] : u.waiting ? ['첫 로그인 전', 'warn'] : ['사용 중', '']);
   $('#view').replaceChildren(el('section', { class: 'panel' },
     el('div', { class: 'panel-head' }, el('h2', {}, `교직원 ${users.length}명`), button('교직원 등록', addUsers, 'main')),
+    el('p', { class: 'hint' }, '성명을 누르면 접속 안내장(성명, 임시 PIN, QR코드)을 출력할 수 있습니다.'),
     users.length ? el('div', { class: 'scroll' }, el('table', {},
-      el('thead', {}, el('tr', {}, ['성명', '구분', '상태', '마지막 로그인', '기기', ''].map((h) => el('th', {}, h)))),
-      el('tbody', {}, users.map((u) => { const [label, cls] = status(u); return el('tr', {}, el('td', {}, u.name), el('td', {}, u.dept), el('td', { class: `status ${cls}` }, label), el('td', {}, when(u.lastLogin)), el('td', {}, `${u.devices.length}대`), el('td', {}, button('관리', () => manageUser(u), 'small'))); })))) : el('p', { class: 'hint' }, '아직 등록된 교직원이 없습니다.')));
+      el('thead', {}, el('tr', {}, ['성명', '상태', '마지막 로그인', '기기', ''].map((h) => el('th', {}, h)))),
+      el('tbody', {}, users.map((u) => { const [label, cls] = status(u); return el('tr', {}, el('td', {}, el('button', { type: 'button', class: 'name', onclick: () => manageUser(u) }, u.name)), el('td', { class: `status ${cls}` }, label), el('td', {}, when(u.lastLogin)), el('td', {}, `${u.devices.length}대`), el('td', {}, button('관리', () => manageUser(u), 'small'))); })))) : el('p', { class: 'hint' }, '아직 등록된 교직원이 없습니다.')));
 }
 
 // ---------- 기록 ----------

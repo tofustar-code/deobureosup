@@ -39,6 +39,8 @@ button { cursor: pointer; }
 .top nav { display: flex; gap: 4px; margin-left: auto; }
 .top nav a, .top nav button { min-height: 40px; padding: 6px 12px; display: inline-flex; align-items: center; border: 0; border-radius: 8px; background: none; color: #fff; text-decoration: none; white-space: nowrap; }
 .top nav a:hover, .top nav button:hover { background: rgba(255, 255, 255, .14); }
+.top nav a.go { padding: 6px 18px; background: #ffd978; color: var(--green-dark); font-weight: 700; box-shadow: 0 1px 4px rgba(0, 0, 0, .25); }
+.top nav a.go:hover { background: #fff; }
 .wrap { max-width: 1180px; margin: 0 auto; padding: 16px 20px 40px; }
 .greeting { margin-bottom: 12px; color: var(--muted); }
 
@@ -65,13 +67,29 @@ button { cursor: pointer; }
 /* 추억 */
 .page-title { font-size: 24px; margin-bottom: 4px; }
 .year { margin: 28px 0 10px; font-size: 20px; color: var(--green); }
-.events { display: grid; gap: 16px; }
-.event { padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
-.event h3 { font-size: 18px; }
-.event > p { color: var(--muted); }
-.shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin-top: 12px; }
-.shot { position: relative; display: grid; place-items: center; aspect-ratio: 4 / 3; border-radius: 8px; overflow: hidden; background: var(--green-soft); text-decoration: none; color: var(--green); font-weight: 600; }
-.shot img { width: 100%; height: 100%; object-fit: cover; }
+.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+.tile { position: relative; display: block; width: 100%; aspect-ratio: 1; padding: 0; border: 0; border-radius: 12px; overflow: hidden; background: var(--green-soft); color: #fff; text-align: left; text-decoration: none; }
+.tile img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .25s; }
+.tile img:not([src]) { visibility: hidden; }
+.tile:hover img { transform: scale(1.05); }
+.tile-text { position: absolute; inset: auto 0 0; padding: 36px 14px 12px; background: linear-gradient(transparent, rgba(15, 30, 27, .85)); }
+.tile-text strong, .tile-text small { display: block; line-height: 1.35; }
+.tile.plain { background: var(--green); }
+.tile.plain .tile-text { background: none; }
+.tile-note { position: absolute; inset: 0 0 48px; display: grid; place-items: center; font-weight: 600; }
+.viewer { width: min(1080px, calc(100vw - 24px)); padding: 0; overflow: hidden; background: #14211e; color: #fff; }
+.viewer::backdrop { background: rgba(10, 18, 16, .85); }
+.stage { display: grid; place-items: center; height: min(74vh, 760px); }
+.stage img { display: block; max-width: 100%; max-height: min(74vh, 760px); object-fit: contain; }
+.arrow { position: absolute; top: calc(min(74vh, 760px) / 2 - 26px); width: 52px; height: 52px; padding: 0 0 6px; border: 0; border-radius: 50%; background: rgba(0, 0, 0, .55); color: #fff; font-size: 34px; line-height: 1; }
+.arrow:hover { background: var(--green); }
+.arrow.prev { left: 12px; }
+.arrow.next { right: 12px; }
+.viewer-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 12px 16px; }
+.viewer-text { flex: 1 1 180px; }
+.viewer-text strong, .viewer-text span { display: block; }
+.viewer .btn { display: inline-flex; align-items: center; color: var(--ink); text-decoration: none; }
+.viewer .btn.main { color: #fff; border-color: #fff; }
 
 /* 로그인 */
 .gate { min-height: 100vh; display: grid; place-items: center; padding: 24px 16px; background: var(--green); }
@@ -120,6 +138,17 @@ th { font-size: 14px; color: var(--muted); white-space: nowrap; }
 .status.warn { color: var(--accent); }
 .status.bad { color: var(--danger); }
 .pin-big { font: 700 20px/1.4 Consolas, monospace; letter-spacing: .12em; }
+.name { min-height: 36px; padding: 0; border: 0; background: none; color: var(--green); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.slip { display: grid; justify-items: center; gap: 10px; margin-top: 14px; padding: 24px; border: 1px solid var(--line); border-radius: 12px; background: #fff; text-align: center; }
+.slip > img { width: 150px; height: auto; }
+.slip-title { font-size: 20px; font-weight: 700; }
+.slip dl { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 36px; margin: 0; }
+.slip dt { color: var(--muted); font-size: 14px; }
+.slip dd { margin: 0; font-size: 24px; font-weight: 700; }
+.slip .qr { width: 200px; height: 200px; }
+.slip-url { font-size: 14px; word-break: break-all; }
+.slip ol { margin: 0; padding-left: 22px; text-align: left; }
+.print-area { display: none; }
 .preview { display: grid; justify-items: center; padding: 14px; border-radius: 10px; background: #cfd6d1; }
 .preview iframe { width: 100%; height: 720px; border: 0; border-radius: 8px; background: #fff; }
 .preview.phone iframe { width: 390px; max-width: 100%; }
@@ -141,10 +170,19 @@ th { font-size: 14px; color: var(--muted); white-space: nowrap; }
   .link svg { display: none; }
   .link { flex-wrap: wrap; gap: 2px 6px; }
   .tag { margin-left: 0; }
+  .gallery { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .tile-text { padding: 28px 10px 8px; font-size: 14px; }
+  .top nav a.go { padding: 6px 14px; }
 }
 @media print {
-  body * { visibility: hidden; }
-  dialog[open], dialog[open] * { visibility: visible; }
-  dialog[open] { position: absolute; inset: 0; width: 100%; max-height: none; }
-  dialog .actions { display: none; }
+  body:not(.printing) * { visibility: hidden; }
+  body:not(.printing) dialog[open], body:not(.printing) dialog[open] * { visibility: visible; }
+  dialog[open] { position: absolute; inset: 0; width: 100%; max-width: none; max-height: none; }
+  dialog .btn { display: none; }
+  body.printing { background: #fff; }
+  body.printing > :not(.print-area) { display: none !important; }
+  body.printing .print-area { display: block; }
+  .print-area .slip { max-width: 150mm; margin: 12mm auto 0; break-after: page; break-inside: avoid; }
+  .print-area .slip:last-child { break-after: auto; }
+  .print-area .slip .qr { width: 55mm; height: 55mm; }
 }
