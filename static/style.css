@@ -20,6 +20,7 @@ button { cursor: pointer; }
 .btn.danger { color: var(--danger); }
 .btn.small { min-height: 32px; padding: 2px 10px; font-size: 14px; }
 .btn:disabled { opacity: .5; cursor: default; }
+.btn.busy { cursor: progress; }
 .field { display: grid; gap: 4px; margin-top: 14px; }
 .field > span { font-size: 14px; font-weight: 600; }
 .field input, .field select, .field textarea { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid #a9b3ae; border-radius: 8px; background: #fff; }

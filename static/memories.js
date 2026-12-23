@@ -1,9 +1,4 @@
-import { $, el, loadPhoto, loadView, setupAccount } from './common.js';
-
-let loaded;
-try { loaded = await loadView('/api/memories'); } catch (e) { $('#empty').textContent = e.message; throw e; }
-const { me, memories } = loaded;
-setupAccount(me);
+import { $, el, keepOnly, loadPhoto, loadView, preview, session, setupAccount } from './common.js';
 
 const external = { target: '_blank', rel: 'noopener noreferrer' };
 const day = (d) => `${+d.slice(0, 4)}. ${+d.slice(5, 7)}. ${+d.slice(8)}.`;
@@ -13,20 +8,21 @@ const seen = new IntersectionObserver((entries) => {
 }, { rootMargin: '300px' });
 
 // ---------- 크게 보기 ----------
-const photos = []; // 화면에 놓인 순서대로 { event, post, img }
+let photos = []; // 화면에 놓인 순서대로 { event, post, img }
 function openViewer(start) {
+  const items = photos;
   let at = start;
   const stage = el('div', { class: 'stage' }), title = el('strong'), date = el('span'), count = el('span', { class: 'count' });
   const band = el('a', { class: 'btn main', ...external }, '밴드에서 보기');
-  const go = (step) => { at = (at + step + photos.length) % photos.length; show(); };
-  const arrow = (label, sign, step) => el('button', { type: 'button', class: `arrow ${step < 0 ? 'prev' : 'next'}`, 'aria-label': label, hidden: photos.length < 2, onclick: () => go(step) }, sign);
+  const go = (step) => { at = (at + step + items.length) % items.length; show(); };
+  const arrow = (label, sign, step) => el('button', { type: 'button', class: `arrow ${step < 0 ? 'prev' : 'next'}`, 'aria-label': label, hidden: items.length < 2, onclick: () => go(step) }, sign);
   function show() {
-    const { event, post, img } = photos[at], big = el('img', { alt: `${event.title} 사진` });
+    const { event, post, img } = items[at], big = el('img', { alt: `${event.title} 사진` });
     if (img.src) big.src = img.src; else loadPhoto(big, post.photo);
     stage.replaceChildren(big);
     title.textContent = event.title;
     date.textContent = period(event);
-    count.textContent = `${at + 1} / ${photos.length}`;
+    count.textContent = `${at + 1} / ${items.length}`;
     band.hidden = !post.url;
     if (post.url) band.href = post.url; else band.removeAttribute('href');
   }
@@ -34,7 +30,7 @@ function openViewer(start) {
     el('div', { class: 'viewer-foot' }, el('div', { class: 'viewer-text' }, title, date), count, band, el('button', { type: 'button', class: 'btn', onclick: () => d.close() }, '닫기')));
   d.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') go(-1); if (e.key === 'ArrowRight') go(1); });
   d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
-  d.addEventListener('close', () => { d.remove(); photos[at].img.closest('button').focus(); });
+  d.addEventListener('close', () => { d.remove(); items[at].img.closest('button').focus(); });
   show();
   document.body.append(d);
   d.showModal();
@@ -52,13 +48,30 @@ function tile(event, post) {
   return el('div', { class: 'tile plain' }, caption);
 }
 
-const years = new Map();
-for (const m of memories) {
-  const y = m.start.slice(0, 4);
-  years.set(y, [...(years.get(y) || []), m]);
+function show(memories) {
+  photos = [];
+  seen.disconnect();
+  const years = new Map();
+  for (const m of memories) {
+    const y = m.start.slice(0, 4);
+    years.set(y, [...(years.get(y) || []), m]);
+  }
+  $('#list').replaceChildren(...[...years].map(([year, events]) => el('section', {},
+    el('h2', { class: 'year' }, `${year}년`),
+    el('div', { class: 'gallery' }, events.flatMap((m) => (m.posts.length ? m.posts.map((p) => tile(m, p)) : [tile(m)]))))));
+  $('#empty').textContent = '아직 등록된 추억이 없습니다.';
+  $('#empty').hidden = memories.length > 0;
 }
-$('#list').replaceChildren(...[...years].map(([year, events]) => el('section', {},
-  el('h2', { class: 'year' }, `${year}년`),
-  el('div', { class: 'gallery' }, events.flatMap((m) => (m.posts.length ? m.posts.map((p) => tile(m, p)) : [tile(m)]))))));
-$('#empty').textContent = '아직 등록된 추억이 없습니다.';
-$('#empty').hidden = memories.length > 0;
+
+// 지난번 내용을 먼저 보여 주고, 새 내용이 있으면 바꿉니다.
+const last = preview ? null : session.lastHome;
+if (last?.memories) { setupAccount(last.me); show(last.memories); }
+try {
+  let fresh = await loadView('/api/home');
+  if (!fresh.memories) fresh = { ...fresh, ...(await loadView('/api/memories')) }; // 서버 코드가 예전 것일 때
+  if (!last?.memories || preview) setupAccount(fresh.me);
+  if (JSON.stringify(fresh.memories) !== JSON.stringify(last?.memories)) show(fresh.memories);
+  if (!preview) { session.lastHome = fresh; keepOnly(fresh.memories.flatMap((m) => m.posts.map((p) => p.photo).filter(Boolean))); }
+} catch (e) {
+  if (!last?.memories) $('#empty').textContent = e.message;
+}

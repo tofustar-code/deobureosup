@@ -27,14 +27,16 @@ export function el(tag, props = {}, ...children) {
 
 // ---------- 로그인 정보 ----------
 // 자동 접속을 고르면 이 기기에, 아니면 창을 닫을 때까지만 보관합니다.
-const KEY = 'deobureosup-token', HOME = 'deobureosup-home', ADMIN = 'deobureosup-admin';
+const KEY = 'deobureosup-token', HOME = 'deobureosup-home', ADMIN = 'deobureosup-admin', PHOTOS = 'deobureosup-photos';
+const dropPhotos = () => { try { caches.delete(PHOTOS).catch(() => {}); } catch { /* 지원하지 않는 브라우저 */ } };
 export const session = {
   get token() { return sessionStorage.getItem(KEY) || localStorage.getItem(KEY) || ''; },
   save(token, keep) { this.clear(); (keep ? localStorage : sessionStorage).setItem(KEY, token); },
-  clear() { for (const s of [localStorage, sessionStorage]) { s.removeItem(KEY); s.removeItem(HOME); } },
-  // 메인 화면을 바로 보여 주려고 마지막 내용을 자동 접속 기기에만 보관합니다.
-  get lastHome() { try { return JSON.parse(localStorage.getItem(HOME)); } catch { return null; } },
-  set lastHome(data) { if (localStorage.getItem(KEY)) localStorage.setItem(HOME, JSON.stringify(data)); },
+  clear() { for (const s of [localStorage, sessionStorage]) { s.removeItem(KEY); s.removeItem(HOME); } dropPhotos(); },
+  // 화면을 바로 보여 주려고 마지막 내용을 보관합니다. 로그인 정보와 같은 곳에 두므로, 자동 접속이 아니면 창을 닫을 때 사라집니다.
+  get store() { return sessionStorage.getItem(KEY) ? sessionStorage : localStorage; },
+  get lastHome() { try { return JSON.parse(this.store.getItem(HOME)); } catch { return null; } },
+  set lastHome(data) { try { if (this.token) this.store.setItem(HOME, JSON.stringify(data)); } catch { /* 저장 공간이 부족하면 건너뜁니다 */ } },
 };
 export const admin = {
   get token() { return sessionStorage.getItem(ADMIN) || ''; },
@@ -51,7 +53,7 @@ function deviceName() {
 }
 
 // ---------- 서버 요청 ----------
-const READS = new Set(['home', 'memories', 'photo', 'admin/state', 'admin/users', 'admin/logs']);
+const READS = new Set(['home', 'memories', 'photo', 'photos', 'admin/state', 'admin/users', 'admin/logs']);
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 export async function api(path, body = {}) {
   if (!SERVER) throw Object.assign(new Error('아직 설정이 끝나지 않았습니다. config.js에 구글 웹 앱 주소를 넣어 주세요.'), { status: 503 });
@@ -72,12 +74,45 @@ export async function api(path, body = {}) {
   }
 }
 
-let loading = 0;
-const queue = [];
-export async function loadPhoto(img, id) { // 한 번에 3장씩만 불러옵니다
-  if (loading >= 3) await new Promise((r) => queue.push(r));
-  loading++;
-  try { img.src = (await api('/api/photo', { id })).data; } catch { /* 사진 자리는 비워 둡니다 */ } finally { loading--; queue.shift()?.(); }
+// ---------- 사진 ----------
+// 여러 장을 묶어 받고, 자동 접속 기기에는 한 번 받은 사진을 보관해 다시 받지 않습니다.
+const photos = new Map(), waiting = [];
+let running = 0, timer = 0, oneByOne = false;
+const openBox = async () => (!preview && !onAdminPage && localStorage.getItem(KEY) && 'caches' in window ? caches.open(PHOTOS) : null);
+const boxKey = (id) => new URL(`photo/${id}`, location.href).href;
+function pump() {
+  timer = 0;
+  while (running < 3 && waiting.length) {
+    const jobs = waiting.splice(0, oneByOne ? 1 : 4);
+    running++;
+    fetchPhotos(jobs.map((j) => j.id)).then((got) => jobs.forEach((j) => (got[j.id] ? j.done(got[j.id]) : j.fail(new Error('사진 없음')))), (e) => jobs.forEach((j) => j.fail(e)))
+      .finally(() => { running--; pump(); });
+  }
+}
+async function fetchPhotos(ids) {
+  if (!oneByOne) {
+    try { return (await api('/api/photos', { ids })).photos; } catch (e) { if (e.status !== 404) throw e; oneByOne = true; } // 서버 코드가 예전 것이면 한 장씩
+  }
+  const got = {};
+  for (const id of ids) try { got[id] = (await api('/api/photo', { id })).data; } catch { /* 빈 자리로 둡니다 */ }
+  return got;
+}
+async function getPhoto(id) {
+  const box = await openBox().catch(() => null), saved = await box?.match(boxKey(id)).catch(() => null);
+  if (saved) return saved.text();
+  const data = await new Promise((done, fail) => { waiting.push({ id, done, fail }); timer ||= setTimeout(pump, 30); });
+  if (box && session.token) box.put(boxKey(id), new Response(data)).catch(() => {});
+  return data;
+}
+export async function loadPhoto(img, id) {
+  if (!photos.has(id)) photos.set(id, getPhoto(id));
+  try { img.src = await photos.get(id); } catch { photos.delete(id); /* 사진 자리는 비워 둡니다 */ }
+}
+export async function keepOnly(ids) { // 숨기거나 지운 사진은 기기에서도 지웁니다
+  try {
+    const box = await openBox(), keep = new Set(ids.map(boxKey));
+    for (const r of (await box?.keys()) || []) if (!keep.has(r.url)) box.delete(r);
+  } catch { /* 다음에 다시 */ }
 }
 
 let toastTimer;

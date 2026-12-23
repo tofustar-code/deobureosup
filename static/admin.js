@@ -14,7 +14,13 @@ async function call(path, body) {
   }
 }
 const attempt = (fn) => async (...a) => { try { await fn(...a); } catch (e) { toast(e.message); } };
-const button = (label, onclick, cls = '') => el('button', { type: 'button', class: `btn ${cls}`, onclick }, label);
+// 처리하는 동안 버튼을 잠가 두 번 눌리지 않게 하고, 진행 중임을 보여 줍니다.
+const button = (label, onclick, cls = '') => el('button', { type: 'button', class: `btn ${cls}`, onclick: async (e) => {
+  const b = e.currentTarget, work = onclick(e);
+  if (!work?.then) return;
+  b.disabled = true; b.classList.add('busy');
+  try { await work; } finally { b.disabled = false; b.classList.remove('busy'); }
+} }, label);
 
 // ---------- 로그인 ----------
 function showLogin(message = '') {
@@ -27,7 +33,9 @@ function showLogin(message = '') {
     el('form', {
       onsubmit: async (e) => {
         e.preventDefault();
-        try { admin.token = (await api('/api/admin/login', { password: input.value })).admin; await start(); } catch (err) { error.textContent = err.message; error.hidden = false; }
+        const submit = e.target.querySelector('button');
+        submit.disabled = true; submit.textContent = '확인하는 중…';
+        try { const res = await api('/api/admin/login', { password: input.value }); admin.token = res.admin; await start(res.state); } catch (err) { error.textContent = err.message; error.hidden = false; } finally { submit.disabled = false; submit.textContent = '들어가기'; }
       },
     }, el('label', { class: 'field' }, el('span', {}, '관리자 비밀번호'), input), error, el('button', { class: 'btn main' }, '들어가기'))));
   input.focus();
@@ -35,8 +43,8 @@ function showLogin(message = '') {
 
 // ---------- 틀 ----------
 const TABS = { screen: ['메인 화면', screenTab], memories: ['더불어추억', memoriesTab], users: ['교직원', usersTab], logs: ['접속 기록', logsTab], backup: ['백업·되돌리기', backupTab] };
-async function start() {
-  state = await call('/api/admin/state');
+async function start(given) {
+  state = given || await call('/api/admin/state');
   dirty = state.changed;
   document.body.className = '';
   app.replaceChildren(
@@ -49,7 +57,7 @@ async function start() {
 function openTab(name) {
   tab = name;
   for (const b of document.querySelectorAll('.tabs button')) b.setAttribute('aria-selected', b.dataset.tab === name);
-  $('#view').replaceChildren();
+  $('#view').replaceChildren(el('p', { class: 'empty' }, '불러오는 중입니다…'));
   attempt(TABS[name][1])();
 }
 const redraw = () => TABS[tab][1]();
@@ -72,7 +80,12 @@ function bar() {
   return el('div', { class: 'bar' },
     el('span', { class: `state ${dirty ? 'dirty' : ''}` }, dirty ? '아직 게시하지 않은 변경 내용이 있습니다' : '교직원 화면과 같은 상태입니다'),
     button('미리보기', openPreview),
-    el('button', { type: 'button', class: 'btn main', disabled: !dirty, onclick: attempt(async () => { await saving; await call('/api/admin/publish', { rev: state.rev }); await start(); toast('교직원 화면에 게시했습니다.'); }) }, '게시'));
+    publishButton());
+}
+function publishButton() {
+  const b = button('게시', attempt(async () => { await saving; await start((await call('/api/admin/publish', { rev: state.rev })).state); toast('교직원 화면에 게시했습니다.'); }), 'main');
+  b.disabled = !dirty;
+  return b;
 }
 const openPreview = attempt(async () => {
   await saving;
@@ -292,10 +305,16 @@ async function printMany() {
     const all = chosen(), renew = all.filter((u) => !knownPin(u));
     if (renew.length && !confirm(`${note.textContent}\n계속할까요?`)) return;
     busy = true;
-    let failed = '';
+    let failed = '', updated;
     [...boxes, ...tools, layout, close, go].forEach((x) => { x.disabled = true; });
     try {
-      for (const [i, u] of renew.entries()) {
+      if (renew.length) note.textContent = '임시 PIN을 발급하고 있습니다. 이 창을 닫지 마세요.';
+      const many = renew.length > 1 && await call('/api/admin/users/reset', { ids: renew.map((u) => u.id) }).catch((e) => { if (e.status !== 404) throw e; }); // 404: 서버 코드가 예전 것
+      if (many) {
+        updated = many.users;
+        for (const p of many.issued) fresh.set(p.id, p.pin);
+        for (const u of renew) { u.waiting = true; u.expired = false; }
+      } else for (const [i, u] of renew.entries()) {
         note.textContent = `임시 PIN을 발급하고 있습니다(${i + 1}/${renew.length}). 이 창을 닫지 마세요.`;
         fresh.set(u.id, (await call('/api/admin/users/action', { id: u.id, action: 'reset' })).issued[0].pin);
         u.waiting = true;
@@ -308,7 +327,7 @@ async function printMany() {
       [...boxes, ...tools, layout, close].forEach((x) => { x.disabled = false; });
       update();
       if (failed) note.textContent = failed;
-      if (renew.length) attempt(usersTab)();
+      if (renew.length && state) attempt(usersTab)(updated);
     }
     if (failed) return;
     await printSlips(all.map((u) => ({ name: u.name, pin: knownPin(u) })), layout.value === 'cards');
@@ -326,10 +345,10 @@ async function openSlip(u) {
   if (known) return showSlip({ name: u.name, pin: known });
   const why = u.waiting ? '전에 전달한 임시 PIN은 쓸 수 없게 됩니다.' : '지금 쓰는 PIN이 지워지고 모든 기기에서 로그아웃됩니다.';
   if (!confirm(`${u.name} 님의 임시 PIN을 새로 만들어 안내장을 출력할까요?\n${why}`)) return;
-  const { issued } = await call('/api/admin/users/action', { id: u.id, action: 'reset' });
+  const res = await call('/api/admin/users/action', { id: u.id, action: 'reset' }), { issued } = res;
   fresh.set(u.id, issued[0].pin);
   showSlip(issued[0]);
-  await usersTab();
+  await usersTab(res.users);
 }
 
 function showPins(issued) {
@@ -346,11 +365,11 @@ function addUsers() {
     el('label', { class: 'field' }, el('span', {}, '성명(한 줄에 한 명)'), area, el('small', {}, '동명이인은 "김하나(과학)"처럼 구분해 주세요. 로그인할 때도 같은 이름을 씁니다.')),
   ], async (f) => {
     const people = f.names.split('\n').map((s) => s.trim()).filter(Boolean).map((name) => ({ name }));
-    const { issued } = await call('/api/admin/users/add', { people });
+    const res = await call('/api/admin/users/add', { people }), { issued } = res;
     showPins(issued);
-    const { users } = await call('/api/admin/users');
+    const users = res.users || (await call('/api/admin/users')).users;
     for (const p of issued) { const u = users.find((x) => x.name === p.name); if (u) fresh.set(u.id, p.pin); }
-    attempt(usersTab)();
+    attempt(usersTab)(users);
   });
 }
 function manageUser(u) {
@@ -359,7 +378,7 @@ function manageUser(u) {
     const res = await call('/api/admin/users/action', { id: u.id, action, ...extra });
     d.close();
     if (res.issued) { fresh.set(u.id, res.issued[0].pin); showPins(res.issued); } else toast(done);
-    await usersTab();
+    await usersTab(res.users);
   });
   const d = dialog(u.name, el('div', {},
     el('p', { class: 'hint' }, `마지막 로그인 ${when(u.lastLogin)}`),
@@ -367,15 +386,24 @@ function manageUser(u) {
       u.active && button('안내장 출력', attempt(async () => { d.close(); await openSlip(u); }), 'main'),
       u.locked && button('잠금 해제', act('unlock', '', '잠금을 풀었습니다.'), 'main'),
       button('PIN 초기화', act('reset', `${u.name} 님의 PIN을 초기화할까요? 모든 기기에서 로그아웃됩니다.`)),
-      button('성명 수정', () => { d.close(); editor('교직원 정보 수정', [field('성명', 'name', u.name, { required: true, maxlength: 30 })], async (f) => { await call('/api/admin/users/action', { id: u.id, action: 'edit', ...f }); attempt(usersTab)(); }); }),
+      button('성명 수정', () => { d.close(); editor('교직원 정보 수정', [field('성명', 'name', u.name, { required: true, maxlength: 30 })], async (f) => { attempt(usersTab)((await call('/api/admin/users/action', { id: u.id, action: 'edit', ...f })).users); }); }),
       u.active ? button('계정 중지', act('suspend', `${u.name} 님의 접속을 막을까요?`, '계정을 중지했습니다.'), 'danger') : button('계정 재개', act('activate', '', '계정을 다시 열었습니다.'), 'main'),
       !u.active && button('삭제', act('delete', `${u.name} 님을 삭제할까요? 되돌릴 수 없습니다.`, '삭제했습니다.'), 'danger')),
     el('div', { class: 'panel-head' }, el('h3', {}, `접속 중인 기기 ${u.devices.length}대`), u.devices.length > 0 && button('모두 로그아웃', act('logout', '모든 기기에서 로그아웃할까요?', '모든 기기에서 로그아웃했습니다.'), 'small')),
     u.devices.map((s) => el('div', { class: 'row' }, el('span', { class: 'open' }, s.device, el('small', {}, `${s.persistent ? '자동 접속' : '일반 접속'} · ${when(s.lastSeen)}`)), button('로그아웃', act('logoutDevice', '', '로그아웃했습니다.', { device: s.id }), 'small'))),
     el('div', { class: 'actions' }, button('닫기', () => d.close()))));
 }
-async function usersTab() {
-  const { users } = await call('/api/admin/users');
+// 받아 둔 명단이 있으면 먼저 보여 주고 뒤에서 새로 받습니다. given: 방금 서버가 함께 보내 준 명단
+let lastUsers = null, usersTurn = 0;
+async function usersTab(given) {
+  const turn = ++usersTurn;
+  if (!given && lastUsers && tab === 'users') drawUsers(lastUsers);
+  const users = given || (await call('/api/admin/users')).users;
+  if (turn !== usersTurn) return; // 그 사이 더 새로운 명단을 받았으면 늦게 온 것은 버립니다
+  lastUsers = users;
+  drawUsers(users);
+}
+function drawUsers(users) {
   users.sort((a, b) => a.name.localeCompare(b.name, 'ko'));
   if (tab !== 'users') return;
   const status = (u) => (!u.active ? ['중지', 'bad'] : u.locked ? ['잠김', 'bad'] : u.expired ? ['임시 PIN 만료', 'warn'] : u.waiting ? ['첫 로그인 전', 'warn'] : ['사용 중', '']);
@@ -420,7 +448,7 @@ function backupTab() {
     }), button('불러오기', () => file.click()), file), el('p', { class: 'hint' }, '공지, 링크, 추억의 글과 주소가 담깁니다. 사진 파일과 교직원 명단은 들어가지 않습니다.')),
     el('section', { class: 'panel' }, el('div', { class: 'panel-head' }, el('h2', {}, '이전에 게시한 내용')),
       state.versions.length ? state.versions.map((v, i) => el('div', { class: 'row' }, el('span', { class: 'open' }, when(v.at), el('small', {}, i === 0 ? `${v.note} · 현재 화면` : v.note)),
-        i > 0 && button('이 상태로 되돌리기', attempt(async () => { if (!confirm('교직원 화면을 이 상태로 바로 되돌릴까요? 게시하지 않은 변경 내용은 사라집니다.')) return; await saving; await call('/api/admin/revert', { id: v.id }); await start(); toast('되돌렸습니다.'); }), 'small'))) : el('p', { class: 'hint' }, '아직 게시한 내용이 없습니다.')));
+        i > 0 && button('이 상태로 되돌리기', attempt(async () => { if (!confirm('교직원 화면을 이 상태로 바로 되돌릴까요? 게시하지 않은 변경 내용은 사라집니다.')) return; await saving; await start((await call('/api/admin/revert', { id: v.id })).state); toast('되돌렸습니다.'); }), 'small'))) : el('p', { class: 'hint' }, '아직 게시한 내용이 없습니다.')));
 }
 
 if (admin.token) {

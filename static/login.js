@@ -24,6 +24,7 @@ form.addEventListener('submit', async (e) => {
       form.newPin.focus();
     } else {
       session.save(res.token, form.remember.checked);
+      if (res.home) session.lastHome = res.home;
       location.replace('index.html');
     }
   } catch (err) { show(err.message); } finally {
