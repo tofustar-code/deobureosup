@@ -27,12 +27,13 @@ export function el(tag, props = {}, ...children) {
 
 // ---------- 로그인 정보 ----------
 // 자동 접속을 고르면 이 기기에, 아니면 창을 닫을 때까지만 보관합니다.
-const KEY = 'deobureosup-token', HOME = 'deobureosup-home', ADMIN = 'deobureosup-admin', PHOTOS = 'deobureosup-photos';
+const KEY = 'deobureosup-token', HOME = 'deobureosup-home', ADMIN = 'deobureosup-admin', PHOTOS = 'deobureosup-photos', SMALL = 'deobureosup-small-';
+const smallKeys = () => Object.keys(sessionStorage).filter((k) => k.startsWith(SMALL));
 const dropPhotos = () => { try { caches.delete(PHOTOS).catch(() => {}); } catch { /* 지원하지 않는 브라우저 */ } };
 export const session = {
   get token() { return sessionStorage.getItem(KEY) || localStorage.getItem(KEY) || ''; },
   save(token, keep) { this.clear(); (keep ? localStorage : sessionStorage).setItem(KEY, token); },
-  clear() { for (const s of [localStorage, sessionStorage]) { s.removeItem(KEY); s.removeItem(HOME); } dropPhotos(); },
+  clear() { for (const s of [localStorage, sessionStorage]) { s.removeItem(KEY); s.removeItem(HOME); } smallKeys().forEach((k) => sessionStorage.removeItem(k)); dropPhotos(); },
   // 화면을 바로 보여 주려고 마지막 내용을 보관합니다. 로그인 정보와 같은 곳에 두므로, 자동 접속이 아니면 창을 닫을 때 사라집니다.
   get store() { return sessionStorage.getItem(KEY) ? sessionStorage : localStorage; },
   get lastHome() { try { return JSON.parse(this.store.getItem(HOME)); } catch { return null; } },
@@ -53,7 +54,7 @@ function deviceName() {
 }
 
 // ---------- 서버 요청 ----------
-const READS = new Set(['home', 'memories', 'photo', 'photos', 'admin/state', 'admin/users', 'admin/logs']);
+const READS = new Set(['home', 'memories', 'photo', 'photos', 'smalls', 'admin/small/missing', 'admin/state', 'admin/users', 'admin/logs']);
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 export async function api(path, body = {}) {
   if (!SERVER) throw Object.assign(new Error('아직 설정이 끝나지 않았습니다. config.js에 구글 웹 앱 주소를 넣어 주세요.'), { status: 503 });
@@ -76,31 +77,38 @@ export async function api(path, body = {}) {
 
 // ---------- 사진 ----------
 // 여러 장을 묶어 받고, 자동 접속 기기에는 한 번 받은 사진을 보관해 다시 받지 않습니다.
-const photos = new Map(), waiting = [];
-let running = 0, timer = 0, oneByOne = false;
+const photos = new Map();
+let oneByOne = false, noSmalls = false;
 const openBox = async () => (!preview && !onAdminPage && localStorage.getItem(KEY) && 'caches' in window ? caches.open(PHOTOS) : null);
-const boxKey = (id) => new URL(`photo/${id}`, location.href).href;
-function pump() {
-  timer = 0;
-  while (running < 3 && waiting.length) {
-    const jobs = waiting.splice(0, oneByOne ? 1 : 4);
-    running++;
-    fetchPhotos(jobs.map((j) => j.id)).then((got) => jobs.forEach((j) => (got[j.id] ? j.done(got[j.id]) : j.fail(new Error('사진 없음')))), (e) => jobs.forEach((j) => j.fail(e)))
-      .finally(() => { running--; pump(); });
-  }
+const boxKey = (id) => new URL(`photo/${id}`, location.href).href, smallKey = (id) => new URL(`small/${id}`, location.href).href;
+// 거의 동시에 들어온 요청을 size()장씩 묶어, 한 번에 세 묶음까지만 보냅니다.
+function queue(size, get) {
+  const waiting = [];
+  let running = 0, timer = 0;
+  const pump = () => {
+    timer = 0;
+    while (running < 3 && waiting.length) {
+      const jobs = waiting.splice(0, size());
+      running++;
+      get(jobs.map((j) => j.id)).then((got) => jobs.forEach((j) => (got[j.id] ? j.done(got[j.id]) : j.fail(new Error('사진 없음')))), (e) => jobs.forEach((j) => j.fail(e)))
+        .finally(() => { running--; pump(); });
+    }
+  };
+  return (id) => new Promise((done, fail) => { waiting.push({ id, done, fail }); timer ||= setTimeout(pump, 30); });
 }
-async function fetchPhotos(ids) {
+const askPhoto = queue(() => (oneByOne ? 1 : 4), async (ids) => {
   if (!oneByOne) {
     try { return (await api('/api/photos', { ids })).photos; } catch (e) { if (e.status !== 404) throw e; oneByOne = true; } // 서버 코드가 예전 것이면 한 장씩
   }
   const got = {};
   for (const id of ids) try { got[id] = (await api('/api/photo', { id })).data; } catch { /* 빈 자리로 둡니다 */ }
   return got;
-}
-async function getPhoto(id) {
+});
+const askSmall = queue(() => 20, async (ids) => (await api('/api/smalls', { ids })).photos);
+export async function getPhoto(id) {
   const box = await openBox().catch(() => null), saved = await box?.match(boxKey(id)).catch(() => null);
   if (saved) return saved.text();
-  const data = await new Promise((done, fail) => { waiting.push({ id, done, fail }); timer ||= setTimeout(pump, 30); });
+  const data = await askPhoto(id);
   if (box && session.token) box.put(boxKey(id), new Response(data)).catch(() => {});
   return data;
 }
@@ -108,9 +116,68 @@ export async function loadPhoto(img, id) {
   if (!photos.has(id)) photos.set(id, getPhoto(id));
   try { img.src = await photos.get(id); } catch { photos.delete(id); /* 사진 자리는 비워 둡니다 */ }
 }
-export async function keepOnly(ids) { // 숨기거나 지운 사진은 기기에서도 지웁니다
+
+// 목록에는 작게 줄인 사진을 씁니다. 한 번 줄인 것은 로그인 정보와 같은 기간만 보관해, 다시 들어오면 서버를 거치지 않고 바로 보여 줍니다.
+async function savedSmall(id) {
+  if (preview) return '';
+  const box = await openBox().catch(() => null);
+  if (!box) return sessionStorage.getItem(SMALL + id) || '';
+  return (await box.match(smallKey(id)).catch(() => null))?.text() || '';
+}
+async function keepSmall(id, small) {
+  if (preview || onAdminPage || !session.token) return;
+  const box = await openBox().catch(() => null);
+  if (box) box.put(smallKey(id), new Response(small)).catch(() => {});
+  else try { sessionStorage.setItem(SMALL + id, small); } catch { /* 저장 공간이 부족하면 건너뜁니다 */ }
+}
+// 서버에 작은 사진이 없거나 서버 코드가 예전 것이면 빈 값을 돌려줍니다.
+async function serverSmall(id) {
+  if (noSmalls) return '';
   try {
-    const box = await openBox(), keep = new Set(ids.map(boxKey));
+    const small = await askSmall(id);
+    keepSmall(id, small);
+    return small;
+  } catch (e) {
+    if (e.status === 404) noSmalls = true; else if (e.status !== undefined) throw e;
+    return '';
+  }
+}
+export async function shrinkSmall(full) {
+  const img = new Image();
+  img.src = full;
+  await img.decode();
+  const canvas = document.createElement('canvas');
+  for (let side = 480, quality = 0.72; ; side *= 0.8, quality = 0.65) { // 서버가 받는 크기(9만 글자)에 들 때까지 줄입니다
+    const scale = Math.min(1, side / Math.min(img.naturalWidth, img.naturalHeight));
+    canvas.width = Math.max(1, Math.round(img.naturalWidth * scale)); canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+    canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+    const small = canvas.toDataURL('image/jpeg', quality);
+    if (small.length <= 90000 || side < 100) return small;
+  }
+}
+async function makeSmall(id) { // 원본을 받아 이 기기에서 줄입니다
+  if (!photos.has(id)) photos.set(id, getPhoto(id));
+  let full;
+  try { full = await photos.get(id); } catch (e) { photos.delete(id); throw e; }
+  try {
+    const small = await shrinkSmall(full);
+    keepSmall(id, small);
+    return small;
+  } catch { return full; }
+}
+export async function loadSmall(img, id) {
+  try { img.src = (await savedSmall(id)) || (await serverSmall(id)) || (await makeSmall(id)); } catch { /* 사진 자리는 비워 둡니다 */ }
+}
+// 첫 화면이 한가할 때 추억의 앞쪽 작은 사진을 한 번에 받아 둡니다. 이미 받은 사진은 건너뜁니다.
+export function warmPhotos(ids) {
+  if (navigator.connection?.saveData) return;
+  setTimeout(() => { for (const id of ids) savedSmall(id).then((s) => s || serverSmall(id)).catch(() => {}); }, 1500);
+}
+export async function keepOnly(ids) { // 숨기거나 지운 사진은 기기에서도 지웁니다
+  const small = new Set(ids.map((id) => SMALL + id));
+  for (const k of smallKeys()) if (!small.has(k)) sessionStorage.removeItem(k);
+  try {
+    const box = await openBox(), keep = new Set(ids.flatMap((id) => [boxKey(id), smallKey(id)]));
     for (const r of (await box?.keys()) || []) if (!keep.has(r.url)) box.delete(r);
   } catch { /* 다음에 다시 */ }
 }

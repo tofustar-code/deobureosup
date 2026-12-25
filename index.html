@@ -25,20 +25,14 @@
   <nav class="menu" aria-label="주 메뉴"><a href="index.html" data-page aria-current="page">첫 화면</a><a href="memories.html" data-page>더불어추억</a></nav>
   <button id="account" class="btn" type="button">내 계정</button>
 </div></header>
-<main>
-  <section class="hero"><div class="hero-in">
-    <div class="hero-text">
-      <h1><img src="static/logo.webp" alt="더불어숲" width="260" height="112"></h1>
-      <p>천안서여자중학교 교직원이 함께 쓰는 공간</p>
-      <p id="greeting" class="greeting" hidden></p>
-    </div>
-    <section id="notices" class="notices" hidden><h2>지금 확인할 공지</h2><ul></ul></section>
-  </div></section>
-  <div class="wrap">
-    <div class="page-head"><h2>바로가기</h2><input id="search" class="search" type="search" placeholder="링크 이름 검색" aria-label="링크 이름 검색"></div>
-    <div id="groups" class="groups"></div>
-    <p id="empty" class="empty">불러오는 중입니다…</p>
+<main class="wrap">
+  <div class="page-head">
+    <div><h1>천안서여자중학교 교무업무 플랫폼</h1><p id="greeting" class="hint" hidden></p></div>
+    <input id="search" class="search" type="search" placeholder="링크 이름 검색" aria-label="링크 이름 검색">
   </div>
+  <section id="notices" class="notices" hidden><h2>공지</h2><ul></ul></section>
+  <div id="groups" class="groups"></div>
+  <p id="empty" class="empty">불러오는 중입니다…</p>
 </main>
 <footer class="foot"><div class="foot-in"><span>천안서여자중학교 더불어숲</span><a class="admin-link" href="admin.html">관리자</a></div></footer>
 </body>

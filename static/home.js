@@ -1,4 +1,4 @@
-import { $, el, loadView, preview, session, setupAccount } from './common.js';
+import { $, el, loadView, warmPhotos, preview, session, setupAccount } from './common.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
 const PATHS = { doc: 'M6 3h8l4 4v14H6zM9 12h6M9 16h6', site: 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6' };
@@ -31,7 +31,7 @@ function show(next) {
   $('#greeting').hidden = !data.greeting;
   $('#notices').hidden = !data.notices.length;
   $('#notices ul').replaceChildren(...data.notices.map((n) => el('li', {},
-    el(n.url ? 'a' : 'span', { class: 'arm', ...(n.url ? { href: n.url, ...external } : {}) }, n.title,
+    el(n.url ? 'a' : 'span', { class: 'notice', ...(n.url ? { href: n.url, ...external } : {}) }, el('span', {}, n.title),
       n.end && el('small', {}, `${+n.end.slice(5, 7)}월 ${+n.end.slice(8)}일까지`)))));
   draw($('#search').value);
 }
@@ -43,7 +43,7 @@ if (last) show(last);
 try {
   const fresh = await loadView('/api/home');
   if (JSON.stringify(fresh) !== JSON.stringify(last)) show(fresh);
-  if (!preview) session.lastHome = fresh;
+  if (!preview) { session.lastHome = fresh; warmPhotos((fresh.memories || []).flatMap((m) => m.posts.map((p) => p.photo).filter(Boolean)).slice(0, 20)); }
 } catch (e) {
   if (!last) { $('#empty').textContent = e.message; $('#empty').hidden = false; }
 }

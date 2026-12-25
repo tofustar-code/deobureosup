@@ -1,10 +1,10 @@
-import { $, el, keepOnly, loadPhoto, loadView, preview, session, setupAccount } from './common.js';
+import { $, el, keepOnly, loadPhoto, loadSmall, loadView, preview, session, setupAccount } from './common.js';
 
 const external = { target: '_blank', rel: 'noopener noreferrer' };
 const day = (d) => `${+d.slice(0, 4)}. ${+d.slice(5, 7)}. ${+d.slice(8)}.`;
 const period = (m) => (m.end && m.end !== m.start ? `${day(m.start)} ~ ${day(m.end)}` : day(m.start));
 const seen = new IntersectionObserver((entries) => {
-  for (const e of entries) if (e.isIntersecting) { seen.unobserve(e.target); loadPhoto(e.target, e.target.dataset.photo); }
+  for (const e of entries) if (e.isIntersecting) { seen.unobserve(e.target); loadSmall(e.target, e.target.dataset.photo); }
 }, { rootMargin: '300px' });
 
 // ---------- 크게 보기 ----------
@@ -18,7 +18,8 @@ function openViewer(start) {
   const arrow = (label, sign, step) => el('button', { type: 'button', class: `arrow ${step < 0 ? 'prev' : 'next'}`, 'aria-label': label, hidden: items.length < 2, onclick: () => go(step) }, sign);
   function show() {
     const { event, post, img } = items[at], big = el('img', { alt: `${event.title} 사진` });
-    if (img.src) big.src = img.src; else loadPhoto(big, post.photo);
+    if (img.src) big.src = img.src; // 작은 사진을 먼저 보여 주고 원본이 오면 바꿉니다
+    loadPhoto(big, post.photo);
     stage.replaceChildren(big);
     title.textContent = event.title;
     date.textContent = period(event);

@@ -1,4 +1,4 @@
-import { $, admin, api, dialog, el, loadPhoto, toast } from './common.js';
+import { $, admin, api, dialog, el, getPhoto, loadSmall, shrinkSmall, toast } from './common.js';
 import { qrSvg } from './qr.js';
 
 const app = $('#app');
@@ -218,8 +218,8 @@ function editMemory(m) {
   const arr = state.content.memories, posts = structuredClone(m?.posts || []), box = el('div');
   const drawPosts = () => box.replaceChildren(...posts.map((p, i) => {
     const img = el('img', { class: 'thumb', alt: '' });
-    if (p.photo) loadPhoto(img, p.photo);
-    const file = el('input', { type: 'file', accept: 'image/*', 'aria-label': '사진 선택', onchange: attempt(async () => { if (!file.files[0]) return; p.photo = (await call('/api/admin/photo', { data: await shrink(file.files[0]) })).id; drawPosts(); }) });
+    if (p.photo) loadSmall(img, p.photo);
+    const file = el('input', { type: 'file', accept: 'image/*', 'aria-label': '사진 선택', onchange: attempt(async () => { if (!file.files[0]) return; const data = await shrink(file.files[0]); p.photo = (await call('/api/admin/photo', { data, small: await shrinkSmall(data) })).id; drawPosts(); }) });
     return el('div', { class: 'post' }, img, el('div', {}, el('input', { type: 'url', value: p.url, placeholder: '밴드 게시물 주소 https://', 'aria-label': '밴드 게시물 주소', oninput: (e) => { p.url = e.target.value.trim(); } }), file),
       el('button', { type: 'button', class: 'icon', 'aria-label': '사진 빼기', onclick: () => { posts.splice(i, 1); drawPosts(); } }, '✕'));
   }));
@@ -238,9 +238,31 @@ function editMemory(m) {
   }, m && (() => { arr.splice(arr.indexOf(m), 1); save(); }));
   d.classList.add('wide');
 }
+// 예전에 올린 사진은 이 탭을 열 때 목록용 작은 사진을 자동으로 만들어 서버에 채워 넣습니다.
+const smallNote = el('p', { class: 'hint', role: 'status', hidden: true });
+let filling = false;
+async function fillSmalls() {
+  if (filling) return;
+  filling = true;
+  const say = (message) => { smallNote.textContent = message; smallNote.hidden = !message; };
+  let failed = 0;
+  try {
+    const { ids } = await call('/api/admin/small/missing');
+    for (const [i, id] of ids.entries()) {
+      say(`예전 사진을 빨리 열리도록 준비하고 있습니다(${i + 1}/${ids.length}). 이 화면을 닫지 마세요.`);
+      try { await call('/api/admin/small', { id, data: await shrinkSmall(await getPhoto(id)) }); } catch (e) { if (e.status === 401) throw e; failed++; }
+    }
+    say(!ids.length ? '' : failed ? `${failed}장은 준비하지 못했습니다. 이 탭을 다시 열면 이어서 합니다.` : `예전 사진 ${ids.length}장이 빨리 열리도록 준비했습니다.`);
+  } catch (e) {
+    say('');
+    if (e.status === 404) return; // 서버 코드가 예전 것이면 건너뜁니다
+  }
+  filling = false;
+}
 function memoriesTab() {
+  fillSmalls();
   const sorted = [...state.content.memories].sort((a, b) => b.start.localeCompare(a.start));
-  $('#view').replaceChildren(bar(), el('section', { class: 'panel' }, el('div', { class: 'panel-head' }, el('h2', {}, '더불어추억'), button('추억 추가', () => editMemory(), 'small')),
+  $('#view').replaceChildren(bar(), el('section', { class: 'panel' }, el('div', { class: 'panel-head' }, el('h2', {}, '더불어추억'), button('추억 추가', () => editMemory(), 'small')), smallNote,
     sorted.length ? sorted.map((m) => el('div', { class: `row ${m.hidden ? 'off' : ''}` }, el('button', { type: 'button', class: 'open', onclick: () => editMemory(m) }, m.title,
       el('small', {}, `${m.start}${m.end ? ` ~ ${m.end}` : ''} · 사진 ${m.posts.filter((p) => p.photo).length}장${m.hidden ? ' · 숨김' : ''}`)))) : el('p', { class: 'hint' }, '등록된 추억이 없습니다.')));
 }

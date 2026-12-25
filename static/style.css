@@ -55,24 +55,14 @@ button { cursor: pointer; }
 .admin-link { text-decoration: none; }
 .admin-link:hover, .admin-link:focus-visible { color: var(--ink); text-decoration: underline; }
 
-/* 첫 화면: 땅 위에 선 이정표가 공지를 알려 줍니다 */
-.hero { background: linear-gradient(var(--green), var(--green)) 0 100% / 100% 28px no-repeat, var(--beige); }
-.hero-in { display: flex; align-items: flex-end; justify-content: space-between; gap: 40px; width: min(100% - 40px, 1080px); margin-inline: auto; }
-.hero-text { align-self: center; padding: 26px 0 52px; }
-.hero h1 img { display: block; width: 260px; height: auto; }
-.hero p { margin-top: 12px; font-size: 18px; }
-.hero .greeting { margin-top: 2px; color: var(--muted); font-size: 16px; }
-.notices { flex: 0 1 460px; min-width: 0; padding-top: 26px; }
-.notices h2 { font-size: 16px; text-align: center; }
-.notices ul { position: relative; display: grid; gap: 10px; margin: 0; padding: 18px 0 48px; list-style: none; }
-.notices ul::before { content: ""; position: absolute; inset: 6px auto 14px calc(50% - 6px); width: 12px; border-radius: 6px 6px 0 0; background: var(--ink); }
-.notices li { position: relative; width: 94%; }
-.notices li:nth-child(even) { margin-left: 6%; }
-.arm { display: block; padding: 10px 40px 10px 20px; background: var(--accent); clip-path: polygon(0 0, calc(100% - 24px) 0, 100% 50%, calc(100% - 24px) 100%, 0 100%); color: #fff; font-weight: 700; line-height: 1.4; text-decoration: none; }
-.notices li:nth-child(even) .arm { padding: 10px 20px 10px 40px; clip-path: polygon(24px 0, 100% 0, 100% 100%, 24px 100%, 0 50%); }
-a.arm:hover { background: var(--accent-dark); }
-a.arm:focus-visible { outline: none; background: var(--ink); }
-.arm small { display: block; font-weight: 400; }
+/* 공지 */
+.notices { display: flex; gap: 20px; margin-bottom: 26px; padding: 8px 18px; border-radius: 6px; background: var(--beige); }
+.notices h2 { flex: none; padding: 6px 0; color: var(--accent); font-size: 16px; line-height: 1.5; }
+.notices ul { flex: 1; min-width: 0; margin: 0; padding: 0; list-style: none; }
+.notices li + li { border-top: 1px solid var(--line); }
+.notice { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 6px 0; font-weight: 500; line-height: 1.5; text-decoration: none; }
+a.notice:hover { text-decoration: underline; text-underline-offset: 4px; }
+.notice small { flex: none; color: var(--muted); font-size: 14px; font-weight: 400; }
 
 /* 바로가기 */
 .page-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 32px; margin-bottom: 18px; }
@@ -103,7 +93,7 @@ a.arm:focus-visible { outline: none; background: var(--ink); }
 .viewer { width: min(1080px, calc(100vw - 24px)); padding: 0; overflow: hidden; background: #211c19; color: #fff; }
 .viewer::backdrop { background: rgba(30, 24, 20, .85); }
 .stage { display: grid; place-items: center; height: min(74vh, 760px); }
-.stage img { display: block; max-width: 100%; max-height: min(74vh, 760px); object-fit: contain; }
+.stage img { display: block; width: 100%; height: min(74vh, 760px); object-fit: contain; }
 .arrow { position: absolute; top: calc(min(74vh, 760px) / 2 - 26px); width: 52px; height: 52px; padding: 0 0 6px; border: 0; border-radius: 6px; background: rgba(0, 0, 0, .55); color: #fff; font-size: 34px; line-height: 1; }
 .arrow:hover { background: var(--accent); }
 .arrow.prev { left: 12px; }
@@ -138,19 +128,15 @@ dialog h2 { font-size: 20px; }
   .groups { grid-template-columns: 1fr 1fr; gap: 28px 28px; }
 }
 @media (max-width: 640px) {
-  .top-in, .wrap, .foot-in, .hero-in { width: calc(100% - 32px); }
+  .top-in, .wrap, .foot-in { width: calc(100% - 32px); }
   .top-in { gap: 16px; min-height: 56px; }
   .logo img { width: 74px; }
   .menu { gap: 14px; }
   .menu a { font-size: 15px; }
   #account { min-height: 38px; padding: 4px 12px; font-size: 15px; }
-  .hero-in { display: block; }
-  .hero-text { padding: 24px 0 0; }
-  .hero-text:last-child, .hero-text:has(+ [hidden]) { padding-bottom: 48px; }
-  .hero h1 img { width: 180px; }
-  .hero p { margin-top: 8px; font-size: 16px; }
-  .notices { padding-top: 18px; }
-  .notices ul { padding-bottom: 42px; }
+  .notices { gap: 14px; margin-bottom: 20px; padding: 6px 14px; }
+  .notice { padding: 8px 0; }
+  .notices h2 { padding: 8px 0; }
   .wrap { padding: 24px 0 48px; }
   .search { width: 100%; }
   .page-head { margin-bottom: 18px; }
