@@ -17,12 +17,11 @@ let data = null;
 const isNew = (d) => d && (Date.parse(data.today) - Date.parse(d)) / 864e5 < 7;
 function draw(query) {
   const q = plain(query);
-  const groups = data.groups.map((g, i) => ({ ...g, color: i % 6, links: q ? g.links.filter((l) => plain(g.name + l.name).includes(q)) : g.links })).filter((g) => g.links.length);
-  const rest = groups.length % 3, n = groups.length;
-  $('#groups').replaceChildren(...groups.map((g, i) => el('section', { class: `group c${g.color} ${rest === 2 && i >= n - 2 ? 'half' : rest === 1 && i === n - 1 ? 'full' : ''}` },
+  const groups = data.groups.map((g) => ({ ...g, links: q ? g.links.filter((l) => plain(g.name + l.name).includes(q)) : g.links })).filter((g) => g.links.length);
+  $('#groups').replaceChildren(...groups.map((g) => el('section', { class: 'group' },
     el('h2', {}, g.name),
     el('div', { class: 'links' }, g.links.map((l) => el('a', { class: 'link', href: l.url, ...external }, icon(l.url), el('span', {}, l.name), isNew(l.updated) && el('span', { class: 'tag' }, '새로 바뀜')))))));
-  $('#empty').hidden = n > 0;
+  $('#empty').hidden = groups.length > 0;
   $('#empty').textContent = q ? `"${query.trim()}"에 맞는 링크가 없습니다.` : '아직 등록된 링크가 없습니다.';
 }
 function show(next) {
@@ -32,8 +31,8 @@ function show(next) {
   $('#greeting').hidden = !data.greeting;
   $('#notices').hidden = !data.notices.length;
   $('#notices ul').replaceChildren(...data.notices.map((n) => el('li', {},
-    n.url ? el('a', { href: n.url, ...external }, n.title) : el('span', {}, n.title),
-    n.end && el('small', {}, `${+n.end.slice(5, 7)}월 ${+n.end.slice(8)}일까지`))));
+    el(n.url ? 'a' : 'span', { class: 'arm', ...(n.url ? { href: n.url, ...external } : {}) }, n.title,
+      n.end && el('small', {}, `${+n.end.slice(5, 7)}월 ${+n.end.slice(8)}일까지`)))));
   draw($('#search').value);
 }
 $('#search').addEventListener('input', (e) => { if (data) draw(e.target.value); });

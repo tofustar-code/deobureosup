@@ -28,7 +28,7 @@ function showLogin(message = '') {
   const error = el('p', { class: 'error', role: 'alert', hidden: !message }, message);
   const input = el('input', { type: 'password', name: 'password', autocomplete: 'current-password', required: true });
   app.replaceChildren(el('main', { class: 'gate-box' },
-    el('img', { src: 'static/logo-green.png', alt: '더불어숲', width: 190, height: 82 }),
+    el('img', { src: 'static/logo.webp', alt: '더불어숲', width: 190, height: 82 }),
     el('p', { class: 'school' }, '관리자 화면'),
     el('form', {
       onsubmit: async (e) => {
@@ -49,7 +49,7 @@ async function start(given) {
   document.body.className = '';
   app.replaceChildren(
     el('header', { class: 'top' }, el('div', { class: 'top-in' },
-      el('a', { class: 'logo', href: 'admin.html' }, el('img', { src: 'static/logo-white.png', alt: '더불어숲', width: 112, height: 48 })), el('strong', {}, '관리자'),
+      el('a', { class: 'logo', href: 'admin.html' }, el('img', { src: 'static/logo.webp', alt: '더불어숲', width: 97, height: 42 })), el('strong', {}, '관리자'),
       el('nav', {}, el('a', { href: 'index.html', target: '_blank' }, '교직원 화면'), el('button', { type: 'button', onclick: attempt(async () => { await saving; await api('/api/admin/logout', {}); admin.token = ''; state = null; showLogin(); }) }, '로그아웃')))),
     el('main', { class: 'wrap' }, el('div', { class: 'tabs', role: 'tablist' }, Object.entries(TABS).map(([k, [name]]) => el('button', { type: 'button', role: 'tab', 'data-tab': k, onclick: () => openTab(k) }, name))), el('div', { id: 'view' })));
   openTab(tab);
@@ -251,7 +251,7 @@ const fresh = new Map();
 const siteUrl = new URL('.', location.href).href;
 function slip(p) {
   return el('section', { class: 'slip' },
-    el('img', { src: 'static/logo-green.png', alt: '더불어숲', width: 190, height: 82 }),
+    el('img', { src: 'static/logo.webp', alt: '더불어숲', width: 190, height: 82 }),
     el('p', { class: 'slip-title' }, '더불어숲 접속 안내'),
     el('dl', {}, el('div', {}, el('dt', {}, '성명'), el('dd', {}, p.name)), el('div', {}, el('dt', {}, '임시 PIN'), el('dd', { class: 'pin-big' }, p.pin))),
     qrSvg(siteUrl), el('p', { class: 'slip-url' }, siteUrl),

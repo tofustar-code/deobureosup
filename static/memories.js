@@ -40,7 +40,7 @@ function openViewer(start) {
 function tile(event, post) {
   const caption = el('span', { class: 'tile-text' }, el('strong', {}, event.title), el('small', {}, period(event)));
   if (post?.photo) {
-    const img = el('img', { alt: '', 'data-photo': post.photo }), index = photos.push({ event, post, img }) - 1;
+    const img = el('img', { alt: '', decoding: 'async', 'data-photo': post.photo }), index = photos.push({ event, post, img }) - 1;
     seen.observe(img);
     return el('button', { type: 'button', class: 'tile', 'aria-label': `${event.title} 사진 크게 보기`, onclick: () => openViewer(index) }, img, caption);
   }
@@ -56,7 +56,7 @@ function show(memories) {
     const y = m.start.slice(0, 4);
     years.set(y, [...(years.get(y) || []), m]);
   }
-  $('#list').replaceChildren(...[...years].map(([year, events]) => el('section', {},
+  $('#list').replaceChildren(...[...years].map(([year, events]) => el('section', { class: 'year-block' },
     el('h2', { class: 'year' }, `${year}년`),
     el('div', { class: 'gallery' }, events.flatMap((m) => (m.posts.length ? m.posts.map((p) => tile(m, p)) : [tile(m)]))))));
   $('#empty').textContent = '아직 등록된 추억이 없습니다.';

@@ -6,7 +6,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#294b45">
+<meta name="theme-color" content="#fffdf9">
 <title>더불어숲</title>
 <link rel="icon" href="static/icon-192.png">
 <link rel="apple-touch-icon" href="static/icon-192.png">
@@ -21,16 +21,25 @@
 </head>
 <body>
 <header class="top"><div class="top-in">
-  <a class="logo" href="index.html" data-page><img src="static/logo-white.png" alt="더불어숲" width="112" height="48"></a>
-  <div class="search"><input id="search" type="search" placeholder="링크 이름 검색" aria-label="링크 이름 검색"></div>
-  <nav><a class="go" href="memories.html" data-page>더불어추억</a><button id="account" type="button">내 계정</button></nav>
+  <a class="logo" href="index.html" data-page><img src="static/logo.webp" alt="더불어숲" width="97" height="42"></a>
+  <nav class="menu" aria-label="주 메뉴"><a href="index.html" data-page aria-current="page">첫 화면</a><a href="memories.html" data-page>더불어추억</a></nav>
+  <button id="account" class="btn" type="button">내 계정</button>
 </div></header>
-<main class="wrap">
-  <p id="greeting" class="greeting" hidden></p>
-  <section id="notices" class="notices" hidden><h2>지금 확인할 공지</h2><ul></ul></section>
-  <div id="groups" class="groups"></div>
-  <p id="empty" class="empty">불러오는 중입니다…</p>
+<main>
+  <section class="hero"><div class="hero-in">
+    <div class="hero-text">
+      <h1><img src="static/logo.webp" alt="더불어숲" width="260" height="112"></h1>
+      <p>천안서여자중학교 교직원이 함께 쓰는 공간</p>
+      <p id="greeting" class="greeting" hidden></p>
+    </div>
+    <section id="notices" class="notices" hidden><h2>지금 확인할 공지</h2><ul></ul></section>
+  </div></section>
+  <div class="wrap">
+    <div class="page-head"><h2>바로가기</h2><input id="search" class="search" type="search" placeholder="링크 이름 검색" aria-label="링크 이름 검색"></div>
+    <div id="groups" class="groups"></div>
+    <p id="empty" class="empty">불러오는 중입니다…</p>
+  </div>
 </main>
-<a class="admin-link" href="admin.html">관리자</a>
+<footer class="foot"><div class="foot-in"><span>천안서여자중학교 더불어숲</span><a class="admin-link" href="admin.html">관리자</a></div></footer>
 </body>
 </html>
