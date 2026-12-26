@@ -71,12 +71,11 @@ button { cursor: pointer; }
 [data-season=summer] { --sky: #bfe2e6; --low: #eef4de; --sun: #fff0b8; --h1: #b9dac6; --h2: #97c6a8; --far: #74ad8a; --h3: #cfe5bf; --a: #3f8662; --b: #5fa574; --c: #294b45; }
 [data-season=autumn] { --sky: #e8dccb; --low: #fdf0dc; --sun: #ffdca6; --h1: #ecd2ac; --h2: #e0b987; --far: #c99a63; --h3: #f3dfbd; --a: #cf6d3b; --b: #dc9a3e; --c: #8c4a32; }
 .hero { position: relative; overflow: hidden; background: linear-gradient(var(--sky), var(--low) 78%); }
-.hero-in { position: relative; width: min(100% - 40px, 1080px); min-height: 356px; margin-inline: auto; padding: 50px 0 150px; }
-.hero h1 { max-width: 15em; font-size: clamp(28px, 4vw, 44px); line-height: 1.25; letter-spacing: -.035em; text-wrap: balance; }
+.hero-in { position: relative; width: min(100% - 40px, 1080px); min-height: 286px; margin-inline: auto; padding: 44px 0 140px; }
+.hero h1 { max-width: 15em; color: #4f605b; font-size: clamp(21px, 2.6vw, 30px); font-weight: 600; line-height: 1.35; letter-spacing: -.025em; text-wrap: balance; }
 .hero p { margin-top: 8px; font-size: 17px; }
-.hero .search { display: block; width: min(100%, 380px); min-height: 52px; margin-top: 22px; padding-inline: 22px; border-color: transparent; border-radius: 99px; box-shadow: 0 12px 30px -20px #1d383399; }
 .hero.low .hero-in { min-height: 230px; padding: 38px 0 110px; }
-.forest { position: absolute; inset: auto 0 0; width: 100%; height: 320px; }
+.forest { position: absolute; inset: auto 0 0; width: 100%; height: 280px; }
 .hero.low .forest { height: 220px; }
 .sun { fill: var(--sun); } .h1 { fill: var(--h1); } .h2 { fill: var(--h2); } .h3 { fill: var(--h3); } .ground { fill: var(--soil); }
 .far .leaf { fill: var(--far); } .a .leaf { fill: var(--a); } .b .leaf { fill: var(--b); } .c .leaf { fill: var(--c); } .trunk { fill: #7d6251; } .far .trunk { fill: var(--far); } .snow { fill: #fff; } .far .snow { opacity: .6; }
@@ -94,7 +93,6 @@ a.notice:hover { text-decoration: underline; text-underline-offset: 4px; }
 .page-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 32px; margin-bottom: 24px; }
 .page-head h1 { font-size: 26px; letter-spacing: -.02em; }
 .page-head .hint { margin-top: 2px; }
-.search { width: min(100%, 320px); min-height: 44px; padding: 8px 14px; border: 1px solid var(--edge); border-radius: var(--round-s); background: var(--card); }
 .groups { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; }
 .group { grid-column: span 2; min-width: 0; padding: 24px 22px 22px; border-radius: 36px 10px 36px 10px; background: var(--tint); }
 /* 마지막 줄이 비지 않도록 남는 묶음을 넓힙니다. 네 묶음이면 두 개씩 놓습니다. */
@@ -175,11 +173,10 @@ dialog h2 { font-size: 20px; }
   .notice { padding: 8px 0; }
   .notices h2 { padding: 8px 0; }
   .wrap { padding: 20px 0 48px; }
-  .hero-in { width: calc(100% - 32px); min-height: 300px; padding: 32px 0 116px; }
+  .hero-in { width: calc(100% - 32px); min-height: 220px; padding: 28px 0 110px; }
   .hero.low .hero-in { min-height: 180px; padding: 28px 0 84px; }
-  .forest { height: 230px; }
+  .forest { height: 190px; }
   .hero.low .forest { height: 150px; }
-  .search { width: 100%; }
   .page-head { margin-bottom: 18px; }
   .page-head h1 { font-size: 22px; }
   .groups { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }

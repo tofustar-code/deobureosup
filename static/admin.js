@@ -1,5 +1,5 @@
-import { COLORS, colorOf, $, admin, api, dialog, el, getPhoto, loadSmall, onReturn, shrinkSmall, toast } from './common.js';
-import { qrSvg } from './qr.js';
+import { COLORS, colorOf, $, admin, api, dialog, el, getPhoto, loadSmall, onReturn, shrinkSmall, toast } from './common.js?v=20261226a';
+import { qrSvg } from './qr.js?v=20261226a';
 
 const app = $('#app');
 const newId = () => crypto.randomUUID().slice(0, 8);
@@ -197,7 +197,7 @@ function editGroup(group) {
 }
 function editNotice(n) {
   const arr = state.content.notices;
-  editor(n ? '공지 수정' : '공지 추가', [
+  editor(n ? '주요공지 수정' : '주요공지 추가', [
     field('제목', 'title', n?.title, { required: true, maxlength: 100 }),
     field('주소(선택)', 'url', n?.url, { type: 'url', placeholder: 'https://' }),
     field('게시 시작일(선택)', 'start', n?.start, { type: 'date' }),
@@ -227,7 +227,7 @@ const editSite = () => editor('화면 글자 수정', SITE.map(([k, label, first
 function screenTab() {
   const c = state.content;
   $('#view').replaceChildren(bar(),
-    el('section', { class: 'panel' }, el('div', { class: 'panel-head' }, el('h2', {}, '공지'), button('공지 추가', () => editNotice(), 'small')),
+    el('section', { class: 'panel' }, el('div', { class: 'panel-head' }, el('h2', {}, '주요공지'), button('주요공지 추가', () => editNotice(), 'small')),
       c.notices.length ? c.notices.map((n, i) => el('div', { class: 'row' }, el('button', { type: 'button', class: 'open', onclick: () => editNotice(n) }, n.title, el('small', {}, noticeState(n))), arrows(c.notices, i, n.title))) : el('p', { class: 'hint' }, '등록된 공지가 없습니다.')),
     el('section', { class: 'panel' }, el('div', { class: 'panel-head' }, el('h2', {}, '상단 문구'), button('수정', () => editor('상단 문구 수정', [field('문구', 'greeting', c.greeting, { maxlength: 100 }, '비워 두면 표시하지 않습니다.')], (f) => { c.greeting = f.greeting.trim(); save(); }), 'small')), el('p', { class: 'hint' }, c.greeting || '표시하지 않음')),
     el('section', { class: 'panel' }, el('div', { class: 'panel-head' }, el('h2', {}, '화면 글자'), button('수정', editSite, 'small')), el('dl', { class: 'site-list' }, SITE.slice(0, 5).flatMap(([k, label]) => [el('dt', {}, label), el('dd', {}, siteText(k))]))),
@@ -540,7 +540,7 @@ function backupTab() {
       const a = el('a', { href: URL.createObjectURL(new Blob([JSON.stringify(state.content, null, 2)], { type: 'application/json' })), download: `더불어숲-백업-${state.today}.json` });
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-    }), button('불러오기', () => file.click()), file), el('p', { class: 'hint' }, '공지, 링크, 추억의 글과 주소가 담깁니다. 사진 파일과 교직원 명단은 들어가지 않습니다.')),
+    }), button('불러오기', () => file.click()), file), el('p', { class: 'hint' }, '주요공지, 링크, 추억의 글과 주소가 담깁니다. 사진 파일과 교직원 명단은 들어가지 않습니다.')),
     el('section', { class: 'panel' }, el('div', { class: 'panel-head' }, el('h2', {}, '이전에 게시한 내용')),
       state.versions.length ? state.versions.map((v, i) => el('div', { class: 'row' }, el('span', { class: 'open' }, when(v.at), el('small', {}, i === 0 ? `${v.note} · 현재 화면` : v.note)),
         i > 0 && button('이 상태로 되돌리기', attempt(async () => { if (!confirm('교직원 화면을 이 상태로 바로 되돌릴까요? 게시하지 않은 변경 내용은 사라집니다.')) return; await saving; await start((await call('/api/admin/revert', { id: v.id })).state); toast('되돌렸습니다.'); }), 'small'))) : el('p', { class: 'hint' }, '아직 게시한 내용이 없습니다.')));
