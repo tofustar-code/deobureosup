@@ -1,4 +1,4 @@
-import { $, admin, api, dialog, el, getPhoto, loadSmall, shrinkSmall, toast } from './common.js';
+import { COLORS, colorOf, $, admin, api, dialog, el, getPhoto, loadSmall, onReturn, shrinkSmall, toast } from './common.js';
 import { qrSvg } from './qr.js';
 
 const app = $('#app');
@@ -43,9 +43,16 @@ function showLogin(message = '') {
 
 // ---------- 틀 ----------
 const TABS = { screen: ['메인 화면', screenTab], memories: ['더불어추억', memoriesTab], users: ['교직원', usersTab], logs: ['접속 기록', logsTab], backup: ['백업·되돌리기', backupTab] };
+// 저장하지 못한 채 로그아웃되면 이 창에 잠시 두었다가, 다시 로그인하면 이어서 저장합니다.
+const LEFT = 'deobureosup-unsaved';
 async function start(given) {
   state = given || await call('/api/admin/state');
+  state.content.site ||= {};
   dirty = state.changed;
+  let left = null;
+  try { left = JSON.parse(sessionStorage.getItem(LEFT)); } catch { /* 없음 */ }
+  sessionStorage.removeItem(LEFT);
+  if (left && left.rev === state.rev) { state.content = left.content; setTimeout(() => { save(); toast('로그아웃되기 전에 바꾼 내용을 이어서 저장했습니다.'); }); }
   document.body.className = '';
   app.replaceChildren(
     el('header', { class: 'top' }, el('div', { class: 'top-in' },
@@ -68,9 +75,20 @@ function save() {
   dirty = true;
   const content = structuredClone(state.content);
   saving = saving.then(async () => {
-    try { state.rev = (await call('/api/admin/draft', { content, rev: state.rev })).rev; } catch (e) {
+    if (!state) { // 앞의 저장에서 로그아웃됐으면 더 나중 내용으로 바꿔 둡니다
+      try { const left = JSON.parse(sessionStorage.getItem(LEFT)); if (left) sessionStorage.setItem(LEFT, JSON.stringify({ rev: left.rev, content })); } catch { /* 저장 공간 부족 */ }
+      return;
+    }
+    const rev = state.rev;
+    try { state.rev = (await call('/api/admin/draft', { content, rev })).rev; } catch (e) {
+      if (e.status === 401) { try { sessionStorage.setItem(LEFT, JSON.stringify({ rev, content })); } catch { /* 저장 공간 부족 */ } return; }
+      if (!e.status || e.status >= 500) try { // 연결이 끊겼으면 저장됐는지 확인하고, 안 됐으면 한 번 더 저장합니다
+        const now = (await call('/api/admin/state')).rev;
+        if (now === rev + 1) { state.rev = now; return; }
+        if (now === rev) { state.rev = (await call('/api/admin/draft', { content, rev })).rev; return; }
+      } catch { /* 아래에서 안내 */ }
       toast(e.message);
-      if (e.status !== 401) await start();
+      await start().catch(() => toast('저장하지 못했습니다. 인터넷 연결을 확인하고 새로 고쳐 주세요.'));
     }
   });
   redraw();
@@ -166,9 +184,14 @@ function editLink(group, link) {
     save();
   }, link && (() => { group.links.splice(group.links.indexOf(link), 1); save(); }));
 }
+// 링크가 모두 숨겨진 묶음은 화면에 나오지 않으므로, 자동 색의 순서를 셀 때도 뺍니다.
+const shownColor = (g) => colorOf(g, Math.max(0, state.content.groups.filter((x) => x === g || x.links.some((l) => !l.hidden)).indexOf(g)));
 function editGroup(group) {
-  editor(group ? '묶음 수정' : '묶음 추가', [field('묶음 이름', 'name', group?.name, { required: true, maxlength: 30 })], (f) => {
-    if (group) group.name = f.name.trim(); else state.content.groups.push({ id: newId(), name: f.name.trim(), links: [] });
+  const now = group?.color || '', swatch = (value, label) => el('label', {}, el('input', { type: 'radio', name: 'color', value, checked: value === now }), el('span', { 'data-color': value || null }, label));
+  editor(group ? '묶음 수정' : '묶음 추가', [field('묶음 이름', 'name', group?.name, { required: true, maxlength: 30 }),
+    el('fieldset', { class: 'swatches' }, el('legend', {}, '묶음 색'), swatch('', '자동'), COLORS.map(([k, label]) => swatch(k, label)))], (f) => {
+    const next = { name: f.name.trim(), color: f.color || '' };
+    if (group) Object.assign(group, next); else state.content.groups.push({ id: newId(), ...next, links: [] });
     save();
   }, group && (() => { state.content.groups.splice(state.content.groups.indexOf(group), 1); save(); }));
 }
@@ -191,17 +214,28 @@ function noticeState(n) {
   if (n.start && n.start > state.today) return `${n.start} 게시 예정`;
   return n.end ? `${n.end}까지 게시` : '계속 게시';
 }
+// 화면 글자: 비워 두면 기본 글자가 나옵니다.
+const SITE = [
+  ['title', '첫 화면 제목', '천안서여자중학교 교무업무 플랫폼', 60], ['school', '로그인 화면 이름', '천안서여자중학교 교직원', 40], ['footer', '바닥글', '천안서여자중학교 더불어숲', 60],
+  ['memories', '사진 메뉴 이름', '더불어추억', 14], ['memoriesHint', '사진 화면 안내', '사진을 누르면 크게 볼 수 있습니다.', 100],
+  ['slip', '접속 안내장 아래 문구', '받은 날부터 14일 안에 접속해 주세요. 접속한 뒤에는 이 안내장을 폐기해 주세요.', 200]];
+const siteText = (key) => state?.content.site[key] || SITE.find(([k]) => k === key)[2];
+const editSite = () => editor('화면 글자 수정', SITE.map(([k, label, first, max]) => field(label, k, state.content.site[k] || '', { maxlength: max, placeholder: first })).concat(el('p', { class: 'hint' }, '비워 두면 흐리게 보이는 기본 글자가 나옵니다.')), (f) => {
+  state.content.site = Object.fromEntries(SITE.map(([k]) => [k, f[k].trim()]).filter(([, v]) => v));
+  save();
+});
 function screenTab() {
   const c = state.content;
   $('#view').replaceChildren(bar(),
     el('section', { class: 'panel' }, el('div', { class: 'panel-head' }, el('h2', {}, '공지'), button('공지 추가', () => editNotice(), 'small')),
       c.notices.length ? c.notices.map((n, i) => el('div', { class: 'row' }, el('button', { type: 'button', class: 'open', onclick: () => editNotice(n) }, n.title, el('small', {}, noticeState(n))), arrows(c.notices, i, n.title))) : el('p', { class: 'hint' }, '등록된 공지가 없습니다.')),
     el('section', { class: 'panel' }, el('div', { class: 'panel-head' }, el('h2', {}, '상단 문구'), button('수정', () => editor('상단 문구 수정', [field('문구', 'greeting', c.greeting, { maxlength: 100 }, '비워 두면 표시하지 않습니다.')], (f) => { c.greeting = f.greeting.trim(); save(); }), 'small')), el('p', { class: 'hint' }, c.greeting || '표시하지 않음')),
+    el('section', { class: 'panel' }, el('div', { class: 'panel-head' }, el('h2', {}, '화면 글자'), button('수정', editSite, 'small')), el('dl', { class: 'site-list' }, SITE.slice(0, 5).flatMap(([k, label]) => [el('dt', {}, label), el('dd', {}, siteText(k))]))),
     el('div', { class: 'panel-head' }, el('h2', {}, '링크 묶음'), button('묶음 추가', () => editGroup(), 'small')),
     el('p', { class: 'hint' }, '이름을 누르면 수정하고, 끌어 놓으면 순서나 묶음이 바뀝니다.'),
-    el('div', { class: 'edit-groups' }, c.groups.map((g, i) => dropZone(el('section', { class: 'panel' },
-      el('div', { class: 'panel-head' }, el('h3', {}, g.name), arrows(c.groups, i, g.name), button('이름', () => editGroup(g), 'small'), button('링크 추가', () => editLink(g), 'small')),
-      g.links.map((l, j) => linkRow(g, l, j))), (from, moving) => { from.links.splice(from.links.indexOf(moving), 1); g.links.push(moving); }))));
+    el('div', { class: 'edit-groups' }, c.groups.map((g, i) => dropZone(el('section', { class: 'panel tint', 'data-color': shownColor(g) },
+      el('div', { class: 'panel-head' }, el('h3', {}, g.name), arrows(c.groups, i, g.name), button('이름·색', () => editGroup(g), 'small')),
+      g.links.map((l, j) => linkRow(g, l, j)), button('링크 추가', () => editLink(g), 'small add')), (from, moving) => { from.links.splice(from.links.indexOf(moving), 1); g.links.push(moving); }))));
 }
 
 // ---------- 추억 ----------
@@ -216,20 +250,36 @@ async function shrink(file) {
 }
 function editMemory(m) {
   const arr = state.content.memories, posts = structuredClone(m?.posts || []), box = el('div');
+  let uploading = 0; // 올리는 중인 사진 수. 다 올라가기 전에 확인을 누르면 사진이 빠지므로 막습니다
   const drawPosts = () => box.replaceChildren(...posts.map((p, i) => {
     const img = el('img', { class: 'thumb', alt: '' });
     if (p.photo) loadSmall(img, p.photo);
-    const file = el('input', { type: 'file', accept: 'image/*', 'aria-label': '사진 선택', onchange: attempt(async () => { if (!file.files[0]) return; const data = await shrink(file.files[0]); p.photo = (await call('/api/admin/photo', { data, small: await shrinkSmall(data) })).id; drawPosts(); }) });
+    const file = el('input', { type: 'file', accept: 'image/*', 'aria-label': '사진 선택', onchange: () => putPhotos([...file.files], p) });
     return el('div', { class: 'post' }, img, el('div', {}, el('input', { type: 'url', value: p.url, placeholder: '밴드 게시물 주소 https://', 'aria-label': '밴드 게시물 주소', oninput: (e) => { p.url = e.target.value.trim(); } }), file),
       el('button', { type: 'button', class: 'icon', 'aria-label': '사진 빼기', onclick: () => { posts.splice(i, 1); drawPosts(); } }, '✕'));
   }));
+  const note = el('p', { class: 'hint', role: 'status', hidden: true });
+  // 여러 장을 고르면 한 장씩 차례로 올립니다. 주소는 비워 두고 나중에 넣어도 됩니다.
+  async function putPhotos(files, first) {
+    const jobs = files.map((file, i) => { const p = i || !first ? { url: '', photo: '' } : first; if (p !== first) posts.push(p); return { file, p }; });
+    uploading += jobs.length;
+    let failed = 0;
+    for (const { file, p } of jobs) {
+      note.hidden = false; note.textContent = `사진을 올리고 있습니다. ${uploading}장 남았습니다.`;
+      try { const data = await shrink(file); p.photo = (await call('/api/admin/photo', { data, small: await shrinkSmall(data) })).id; } catch (e) { failed++; if (p !== first) posts.splice(posts.indexOf(p), 1); toast(e.message); }
+      uploading--; drawPosts();
+    }
+    if (!uploading) { note.textContent = failed ? `${failed}장은 올리지 못했습니다. 다시 골라 주세요.` : ''; note.hidden = !failed; }
+  }
+  const many = el('input', { type: 'file', accept: 'image/*', multiple: true, hidden: true, onchange: () => { const files = [...many.files].slice(0, 20 - posts.length); many.value = ''; if (!files.length) return toast('사진은 한 행사에 20장까지 넣을 수 있습니다.'); putPhotos(files); } });
   drawPosts();
   const d = editor(m ? '추억 수정' : '추억 추가', [
     field('행사 이름', 'title', m?.title, { required: true, maxlength: 60 }),
     field('시작일', 'start', m?.start, { type: 'date', required: true }), field('종료일(선택)', 'end', m?.end, { type: 'date' }),
-    el('div', { class: 'field' }, el('span', {}, '사진과 밴드 주소'), box, button('사진 추가', () => { posts.push({ url: '', photo: '' }); drawPosts(); }, 'small')),
+    el('div', { class: 'field' }, el('span', {}, '사진과 밴드 주소'), box, note, many, el('div', { class: 'actions pick' }, button('사진 여러 장 넣기', () => many.click(), 'small'), button('주소만 추가', () => { if (posts.length >= 20) return toast('사진은 한 행사에 20장까지 넣을 수 있습니다.'); posts.push({ url: '', photo: '' }); drawPosts(); }, 'small'))),
     tick('교직원 화면에서 숨기기', 'hidden', m?.hidden),
   ], (f) => {
+    if (uploading) throw new Error('사진을 올리는 중입니다. 다 올라간 뒤에 확인을 눌러 주세요.');
     if (f.end && f.end < f.start) throw new Error('종료일이 시작일보다 빠릅니다.');
     posts.forEach((p) => checkUrl(p.url));
     const next = { id: m?.id || newId(), title: f.title.trim(), start: f.start, end: f.end, hidden: !!f.hidden, posts: posts.filter((p) => p.url || p.photo) };
@@ -240,9 +290,9 @@ function editMemory(m) {
 }
 // 예전에 올린 사진은 이 탭을 열 때 목록용 작은 사진을 자동으로 만들어 서버에 채워 넣습니다.
 const smallNote = el('p', { class: 'hint', role: 'status', hidden: true });
-let filling = false;
+let filling = false, filled = false;
 async function fillSmalls() {
-  if (filling) return;
+  if (filling || filled) return;
   filling = true;
   const say = (message) => { smallNote.textContent = message; smallNote.hidden = !message; };
   let failed = 0;
@@ -252,10 +302,11 @@ async function fillSmalls() {
       say(`예전 사진을 빨리 열리도록 준비하고 있습니다(${i + 1}/${ids.length}). 이 화면을 닫지 마세요.`);
       try { await call('/api/admin/small', { id, data: await shrinkSmall(await getPhoto(id)) }); } catch (e) { if (e.status === 401) throw e; failed++; }
     }
+    filled = !failed; // 이미 다 준비했으면 탭을 열 때마다 다시 묻지 않습니다
     say(!ids.length ? '' : failed ? `${failed}장은 준비하지 못했습니다. 이 탭을 다시 열면 이어서 합니다.` : `예전 사진 ${ids.length}장이 빨리 열리도록 준비했습니다.`);
   } catch (e) {
     say('');
-    if (e.status === 404) return; // 서버 코드가 예전 것이면 건너뜁니다
+    if (e.status === 404) filled = true; // 서버 코드가 예전 것이면 건너뜁니다
   }
   filling = false;
 }
@@ -278,7 +329,7 @@ function slip(p) {
     el('dl', {}, el('div', {}, el('dt', {}, '성명'), el('dd', {}, p.name)), el('div', {}, el('dt', {}, '임시 PIN'), el('dd', { class: 'pin-big' }, p.pin))),
     qrSvg(siteUrl), el('p', { class: 'slip-url' }, siteUrl),
     el('ol', {}, el('li', {}, '휴대전화 카메라로 QR코드를 찍거나 위 주소를 엽니다.'), el('li', {}, '성명과 임시 PIN을 입력합니다.'), el('li', {}, '앞으로 쓸 PIN 6자리를 새로 정합니다.')),
-    el('p', { class: 'hint' }, '받은 날부터 14일 안에 접속해 주세요. 접속한 뒤에는 이 안내장을 폐기해 주세요.'));
+    el('p', { class: 'hint' }, siteText('slip')));
 }
 // A4 한 장에 8명씩 잘라 쓰는 작은 카드
 const card = (p) => el('section', { class: 'card' }, el('div', { class: 'card-text' },
@@ -389,10 +440,31 @@ function addUsers() {
     const people = f.names.split('\n').map((s) => s.trim()).filter(Boolean).map((name) => ({ name }));
     const res = await call('/api/admin/users/add', { people }), { issued } = res;
     showPins(issued);
+    if (res.skipped?.length) toast(`이미 등록된 ${res.skipped.length}명은 건너뛰었습니다.`);
     const users = res.users || (await call('/api/admin/users')).users;
     for (const p of issued) { const u = users.find((x) => x.name === p.name); if (u) fresh.set(u.id, p.pin); }
     attempt(usersTab)(users);
   });
+}
+// 전근 등으로 여러 명을 한 번에 중지하거나 삭제합니다.
+function manageMany(users) {
+  const boxes = users.map(() => el('input', { type: 'checkbox', onchange: () => update() })), note = el('p', { class: 'hint', role: 'status' });
+  const chosen = () => users.filter((u, i) => boxes[i].checked);
+  const pick = (test) => () => { users.forEach((u, i) => { boxes[i].checked = test(u); }); update(); };
+  const act = (action, label, question) => attempt(async () => {
+    const ids = chosen().map((u) => u.id);
+    if (!ids.length) throw new Error('교직원을 선택해 주세요.');
+    if (question && !confirm(`${ids.length}명을 ${question}`)) return;
+    let res;
+    try { res = await call('/api/admin/users/many', { ids, action }); } catch (e) { throw e.status === 404 ? new Error('서버 코드를 새 버전으로 배포한 뒤에 쓸 수 있습니다.') : e; }
+    d.close(); toast(`${res.count}명을 ${label}했습니다.`); await usersTab(res.users);
+  });
+  const update = () => { note.textContent = `${chosen().length}명 선택`; };
+  const d = dialog('여러 명 관리', el('div', {},
+    el('div', { class: 'actions pick' }, button('1년 넘게 접속하지 않은 사람', pick((u) => u.lastLogin && Date.now() - u.lastLogin > 365 * 864e5), 'small'), button('중지된 사람', pick((u) => !u.active), 'small'), button('모두 해제', pick(() => false), 'small')),
+    el('div', { class: 'people' }, users.map((u, i) => el('label', {}, boxes[i], el('span', {}, u.name), el('small', {}, u.active ? (u.waiting ? '첫 로그인 전' : '사용 중') : '중지')))), note,
+    el('div', { class: 'actions' }, button('삭제', act('delete', '삭제', '삭제할까요? 명단에서 사라지며 되돌릴 수 없습니다.'), 'danger left'), button('중지', act('suspend', '중지', '중지할까요? 모든 기기에서 로그아웃됩니다.')), button('재개', act('activate', '재개', '')), button('닫기', () => d.close(), 'main'))), { wide: true });
+  update();
 }
 function manageUser(u) {
   const act = (action, question, done, extra) => attempt(async () => {
@@ -431,7 +503,7 @@ function drawUsers(users) {
   if (tab !== 'users') return;
   const status = (u) => (!u.active ? ['중지', 'bad'] : u.locked ? ['잠김', 'bad'] : u.expired ? ['임시 PIN 만료', 'warn'] : u.waiting ? ['첫 로그인 전', 'warn'] : ['사용 중', '']);
   $('#view').replaceChildren(el('section', { class: 'panel' },
-    el('div', { class: 'panel-head' }, el('h2', {}, `교직원 ${users.length}명`), users.length > 0 && button('안내장 한꺼번에 출력', attempt(printMany)), button('교직원 등록', addUsers, 'main')),
+    el('div', { class: 'panel-head' }, el('h2', {}, `교직원 ${users.length}명`), users.length > 0 && button('안내장 한꺼번에 출력', attempt(printMany)), users.length > 1 && button('여러 명 관리', () => manageMany(users)), button('교직원 등록', addUsers, 'main')),
     el('p', { class: 'hint' }, '성명을 누르면 접속 안내장(성명, 임시 PIN, QR코드)을 출력할 수 있습니다.'),
     users.length ? el('div', { class: 'scroll' }, el('table', {},
       el('thead', {}, el('tr', {}, ['성명', '상태', '마지막 로그인', '기기', ''].map((h) => el('th', {}, h)))),
@@ -441,9 +513,9 @@ function drawUsers(users) {
 // ---------- 기록 ----------
 async function logsTab() {
   const { logs } = await call('/api/admin/logs');
-  if (tab !== 'logs') return;
+  if (tab !== 'logs' || !state) return;
   $('#view').replaceChildren(el('section', { class: 'panel' }, el('div', { class: 'panel-head' }, el('h2', {}, '접속 기록')), el('p', { class: 'hint' }, '최근 300건을 보여 줍니다. 90일이 지난 기록은 자동으로 지워집니다.'),
-    el('div', { class: 'scroll' }, el('table', {}, el('thead', {}, el('tr', {}, ['일시', '내용', '성명', '상세'].map((h) => el('th', {}, h)))),
+    el('div', { class: 'scroll' }, el('table', { class: 'log' }, el('thead', {}, el('tr', {}, ['일시', '내용', '성명', '상세'].map((h) => el('th', {}, h)))),
       el('tbody', {}, logs.map((l) => el('tr', {}, el('td', {}, when(l.at)), el('td', { class: `status ${/실패/.test(l.kind) ? 'bad' : ''}` }, l.kind), el('td', {}, l.who), el('td', {}, l.detail))))))));
 }
 
@@ -451,8 +523,8 @@ async function logsTab() {
 function backupTab() {
   const file = el('input', { type: 'file', accept: '.json,application/json', hidden: true, onchange: attempt(async () => {
     const f = file.files[0];
-    file.value = '';
     if (!f) return;
+    file.value = '';
     let content;
     try { content = JSON.parse(await f.text()); } catch { throw new Error('더불어숲 백업 파일이 아닙니다.'); }
     if (!Array.isArray(content?.groups)) throw new Error('더불어숲 백업 파일이 아닙니다.');
@@ -473,6 +545,9 @@ function backupTab() {
       state.versions.length ? state.versions.map((v, i) => el('div', { class: 'row' }, el('span', { class: 'open' }, when(v.at), el('small', {}, i === 0 ? `${v.note} · 현재 화면` : v.note)),
         i > 0 && button('이 상태로 되돌리기', attempt(async () => { if (!confirm('교직원 화면을 이 상태로 바로 되돌릴까요? 게시하지 않은 변경 내용은 사라집니다.')) return; await saving; await start((await call('/api/admin/revert', { id: v.id })).state); toast('되돌렸습니다.'); }), 'small'))) : el('p', { class: 'hint' }, '아직 게시한 내용이 없습니다.')));
 }
+
+// 오래 두었다가 돌아오면 다른 곳에서 바꾼 내용을 받습니다. 저장하는 중이거나 창을 열어 둔 때는 그대로 둡니다.
+onReturn(async () => { if (!state) return; await saving; start().catch(() => {}); });
 
 if (admin.token) {
   app.replaceChildren(el('p', { class: 'empty' }, '불러오는 중입니다…'));

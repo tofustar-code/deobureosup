@@ -1,6 +1,9 @@
 // 모든 화면이 함께 쓰는 기능
 import { SERVER } from './config.js';
 
+// 조금 오래된 브라우저(2022년 이전)에는 없는 기능을 채웁니다.
+AbortSignal.timeout ??= (ms) => { const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal; };
+
 export const $ = (sel, root = document) => root.querySelector(sel);
 
 // 다른 사이트가 이 화면을 몰래 끼워 넣어 클릭을 유도하지 못하게 합니다.
@@ -64,7 +67,7 @@ export async function api(path, body = {}) {
   for (let left = READS.has(action) ? 2 : 0; ; left--) {
     let data;
     try {
-      const res = await fetch(SERVER, { method: 'POST', body: payload, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, credentials: 'omit', referrerPolicy: 'no-referrer' });
+      const res = await fetch(SERVER, { method: 'POST', body: payload, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, credentials: 'omit', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(READS.has(action) ? 60000 : 330000) });
       data = await res.json();
     } catch {
       if (left > 0) { await wait(600 + Math.random() * 1200); continue; }
@@ -185,17 +188,38 @@ export async function keepOnly(ids) { // 숨기거나 지운 사진은 기기에
 let toastTimer;
 export function toast(message) {
   $('.toast')?.remove();
-  document.body.append(el('div', { class: 'toast', role: 'status' }, message));
+  ([...document.querySelectorAll('dialog[open]')].pop() || document.body).append(el('div', { class: 'toast', role: 'status' }, message)); // 열린 창이 있으면 그 위에 보이게 합니다
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => $('.toast')?.remove(), 4000);
 }
 
 export function dialog(title, content, { wide, onclose } = {}) {
   const d = el('dialog', { class: wide ? 'wide' : null }, el('h2', {}, title), content);
-  d.addEventListener('close', () => { d.remove(); onclose?.(); });
+  d.addEventListener('close', () => { const t = d.querySelector('.toast'); if (t) document.body.append(t); d.remove(); onclose?.(); });
   document.body.append(d);
   d.showModal();
   return d;
+}
+
+// 링크 묶음의 색. 관리자가 고르지 않은 묶음은 놓인 순서대로 색이 정해집니다. 모양은 style.css의 [data-color]
+export const COLORS = [['sage', '연두'], ['sky', '하늘'], ['butter', '노랑'], ['rose', '분홍'], ['lilac', '보라'], ['mint', '민트'], ['peach', '살구'], ['sand', '모래']];
+export const colorOf = (g, i) => (COLORS.some(([k]) => k === g.color) ? g.color : COLORS[i % COLORS.length][0]);
+
+// 화면을 오래 두었다가 돌아오면 새 내용을 받습니다.
+export function onReturn(run, minutes = 10) {
+  let left = 0;
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) left = Date.now();
+    else if (left && Date.now() - left > minutes * 60000 && !$('dialog[open]')) { left = 0; run(); }
+  });
+}
+
+// 관리자 화면에서 바꾼 화면 글자. 비어 있으면 화면 파일에 적힌 기본 글자를 그대로 둡니다.
+const SITE = 'deobureosup-site';
+export function dressSite(site) {
+  if (site && !preview) try { localStorage.setItem(SITE, JSON.stringify(site)); } catch { /* 다음에 다시 */ }
+  if (!site) try { site = JSON.parse(localStorage.getItem(SITE)); } catch { /* 기본 글자 */ }
+  for (const n of document.querySelectorAll('[data-site]')) { n.dataset.first ??= n.textContent; n.textContent = site?.[n.dataset.site] || n.dataset.first; }
 }
 
 // 메인과 추억 화면의 '내 계정'

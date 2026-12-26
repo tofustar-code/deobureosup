@@ -1,4 +1,4 @@
-import { $, el, keepOnly, loadPhoto, loadSmall, loadView, preview, session, setupAccount } from './common.js';
+import { $, dressSite, el, keepOnly, loadPhoto, loadSmall, loadView, onReturn, preview, session, setupAccount, toast } from './common.js';
 
 const external = { target: '_blank', rel: 'noopener noreferrer' };
 const day = (d) => `${+d.slice(0, 4)}. ${+d.slice(5, 7)}. ${+d.slice(8)}.`;
@@ -65,14 +65,21 @@ function show(memories) {
 }
 
 // 지난번 내용을 먼저 보여 주고, 새 내용이 있으면 바꿉니다.
-const last = preview ? null : session.lastHome;
+let last = preview ? null : session.lastHome;
+dressSite(last?.site);
 if (last?.memories) { setupAccount(last.me); show(last.memories); }
-try {
+async function refresh() {
+ try {
   let fresh = await loadView('/api/home');
   if (!fresh.memories) fresh = { ...fresh, ...(await loadView('/api/memories')) }; // 서버 코드가 예전 것일 때
+  dressSite(fresh.site || {});
   if (!last?.memories || preview) setupAccount(fresh.me);
   if (JSON.stringify(fresh.memories) !== JSON.stringify(last?.memories)) show(fresh.memories);
+  last = fresh;
   if (!preview) { session.lastHome = fresh; keepOnly(fresh.memories.flatMap((m) => m.posts.map((p) => p.photo).filter(Boolean))); }
-} catch (e) {
-  if (!last?.memories) $('#empty').textContent = e.message;
+ } catch (e) {
+  if (!last?.memories) $('#empty').textContent = e.message; else toast('새 내용을 받지 못해 지난번 화면을 보여 드립니다.');
+ }
 }
+refresh();
+onReturn(refresh);

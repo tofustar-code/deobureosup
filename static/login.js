@@ -1,7 +1,8 @@
-import { $, api, session } from './common.js';
+import { $, api, dressSite, session } from './common.js';
 
 if (session.token) location.replace('index.html');
 
+dressSite();
 const form = $('form'), error = $('#error'), first = $('#first'), second = $('#second'), button = $('form button');
 const show = (message) => { error.textContent = message; error.hidden = !message; };
 
