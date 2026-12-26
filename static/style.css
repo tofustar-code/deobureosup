@@ -67,7 +67,7 @@ button { cursor: pointer; }
 
 /* 숲: forest.js가 달에 맞춰 계절을 고릅니다 */
 :root { --sky: #dbe7ee; --low: #f8f1e8; --sun: #fffaf0; --h1: #cddbdd; --h2: #b4c9c9; --far: #93b0ab; --h3: #e8eeec; --a: #3f665c; --b: #5b8277; --c: #294b45; --soil: #fbfaf7; }
-[data-season=spring] { --sky: #cfe6e2; --low: #fdeee8; --sun: #fff3d6; --h1: #cfe3cf; --h2: #b3d3b2; --far: #96c09b; --h3: #dcebd0; --a: #f0b3bd; --b: #6ea77f; --c: #f6cdd0; }
+[data-season=spring] { --sky: #cfe9e6; --low: #f4f8e6; --sun: #fff5cc; --h1: #cde6d2; --h2: #b0d8b9; --far: #93c5a2; --h3: #dcefcc; --a: #63aa80; --b: #86c391; --c: #4c8c6d; }
 [data-season=summer] { --sky: #bfe2e6; --low: #eef4de; --sun: #fff0b8; --h1: #b9dac6; --h2: #97c6a8; --far: #74ad8a; --h3: #cfe5bf; --a: #3f8662; --b: #5fa574; --c: #294b45; }
 [data-season=autumn] { --sky: #e8dccb; --low: #fdf0dc; --sun: #ffdca6; --h1: #ecd2ac; --h2: #e0b987; --far: #c99a63; --h3: #f3dfbd; --a: #cf6d3b; --b: #dc9a3e; --c: #8c4a32; }
 .hero { position: relative; overflow: hidden; background: linear-gradient(var(--sky), var(--low) 78%); }
@@ -79,7 +79,7 @@ button { cursor: pointer; }
 .hero.low .forest { height: 220px; }
 .sun { fill: var(--sun); } .h1 { fill: var(--h1); } .h2 { fill: var(--h2); } .h3 { fill: var(--h3); } .ground { fill: var(--soil); }
 .far .leaf { fill: var(--far); } .a .leaf { fill: var(--a); } .b .leaf { fill: var(--b); } .c .leaf { fill: var(--c); } .trunk { fill: #7d6251; } .far .trunk { fill: var(--far); } .snow { fill: #fff; } .far .snow { opacity: .6; }
-.flake, .cloud { fill: #fff; } .cloud { opacity: .75; } .petal { fill: #eb9fae; opacity: .85; } [data-season=autumn] .petal { fill: #cf6d3b; }
+.flake, .cloud { fill: #fff; } .cloud { opacity: .75; } .petal { fill: #8fc98f; opacity: .85; } [data-season=autumn] .petal { fill: #cf6d3b; }
 
 /* 공지 */
 .notices { display: flex; gap: 24px; margin-bottom: 20px; padding: 10px 22px; border: 1px solid var(--line); border-radius: var(--round); background: var(--card); }

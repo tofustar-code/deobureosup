@@ -120,5 +120,5 @@ td .btn, button.name { white-space: nowrap; }
 .seasons { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 8px; }
 .season::before { content: ""; display: inline-block; width: 14px; height: 14px; margin-right: 8px; border-radius: 50%; background: var(--dot); vertical-align: -2px; }
 .season.auto { --dot: conic-gradient(#f0b3bd 25%, #5fa574 0 50%, #dc9a3e 0 75%, #b4c9c9 0); }
-.season.spring { --dot: #f0b3bd; } .season.summer { --dot: #5fa574; } .season.autumn { --dot: #dc9a3e; } .season.winter { --dot: #b4c9c9; }
+.season.spring { --dot: #86c391; } .season.summer { --dot: #5fa574; } .season.autumn { --dot: #dc9a3e; } .season.winter { --dot: #b4c9c9; }
 .season[aria-pressed=true] { border-color: var(--green); background: var(--green-soft); box-shadow: inset 0 0 0 1px var(--green); font-weight: 700; }

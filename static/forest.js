@@ -14,7 +14,7 @@ function fir(x, y, h, tone) {
     season === 'winter' && part(h, w * .15, h * .17, 'snow') || '');
 }
 const round = (x, y, h, tone) => make('g', { class: tone }, make('path', { class: 'trunk', d: `M${x - 3} ${y}v${-h * .5}h6v${h * .5}z` }), make('ellipse', { class: 'leaf', cx: x, cy: y - h * .62, rx: h * .27, ry: h * .38 }), season === 'winter' ? make('path', { class: 'snow', d: `M${x - h * .2} ${y - h * .84}q${h * .2} ${-h * .3} ${h * .4} 0q${-h * .1} ${h * .07} ${-h * .2} 0t${-h * .2} 0z` }) : '');
-// 하늘: 봄 꽃잎, 여름 구름, 가을 낙엽, 겨울 눈
+// 하늘: 봄 새잎, 여름 구름, 가을 낙엽, 겨울 눈
 function air() {
   if (season === 'summer') return [[1010, 62, .8], [1340, 58, 1], [1500, 120, .7]].map(([x, y, k]) => make('path', { class: 'cloud', d: `M${x} ${y}h${120 * k}a${20 * k} ${20 * k} 0 0 0 ${-8 * k} ${-38 * k}a${32 * k} ${32 * k} 0 0 0 ${-58 * k} ${-10 * k}a${25 * k} ${25 * k} 0 0 0 ${-54 * k} ${48 * k}z` }));
   return Array.from({ length: season === 'winter' ? 60 : 34 }, () => { const x = Math.round(rnd(10, 1590)), y = Math.round(x < 1000 ? rnd(165, 250) : rnd(20, 240)); // 왼쪽 위는 제목 자리
