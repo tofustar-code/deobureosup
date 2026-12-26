@@ -1,5 +1,5 @@
 // 모든 화면이 함께 쓰는 기능
-import { SERVER } from './config.js?v=20261226a';
+import { SERVER } from './config.js?v=20261226b';
 
 // 조금 오래된 브라우저(2022년 이전)에는 없는 기능을 채웁니다.
 AbortSignal.timeout ??= (ms) => { const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal; };
@@ -220,6 +220,7 @@ export function dressSite(site) {
   if (site && !preview) try { localStorage.setItem(SITE, JSON.stringify(site)); } catch { /* 다음에 다시 */ }
   if (!site) try { site = JSON.parse(localStorage.getItem(SITE)); } catch { /* 기본 글자 */ }
   for (const n of document.querySelectorAll('[data-site]')) { n.dataset.first ??= n.textContent; n.textContent = site?.[n.dataset.site] || n.dataset.first; }
+  document.dispatchEvent(new CustomEvent('site-season', { detail: site?.season || '' })); // forest.js가 받습니다
 }
 
 // 메인과 추억 화면의 '내 계정'

@@ -1,5 +1,5 @@
-import { COLORS, colorOf, $, admin, api, dialog, el, getPhoto, loadSmall, onReturn, shrinkSmall, toast } from './common.js?v=20261226a';
-import { qrSvg } from './qr.js?v=20261226a';
+import { COLORS, colorOf, $, admin, api, dialog, el, getPhoto, loadSmall, onReturn, shrinkSmall, toast } from './common.js?v=20261226b';
+import { qrSvg } from './qr.js?v=20261226b';
 
 const app = $('#app');
 const newId = () => crypto.randomUUID().slice(0, 8);
@@ -221,9 +221,15 @@ const SITE = [
   ['slip', '접속 안내장 아래 문구', '받은 날부터 14일 안에 접속해 주세요. 접속한 뒤에는 이 안내장을 폐기해 주세요.', 200]];
 const siteText = (key) => state?.content.site[key] || SITE.find(([k]) => k === key)[2];
 const editSite = () => editor('화면 글자 수정', SITE.map(([k, label, first, max]) => field(label, k, state.content.site[k] || '', { maxlength: max, placeholder: first })).concat(el('p', { class: 'hint' }, '비워 두면 흐리게 보이는 기본 글자가 나옵니다.')), (f) => {
+  const { season } = state.content.site;
   state.content.site = Object.fromEntries(SITE.map(([k]) => [k, f[k].trim()]).filter(([, v]) => v));
+  if (season) state.content.site.season = season;
   save();
 });
+// 숲 배경의 계절: 자동이면 달에 맞춰 바뀝니다.
+const SEASONS = [['', '자동'], ['spring', '봄'], ['summer', '여름'], ['autumn', '가을'], ['winter', '겨울']];
+const seasonNow = () => SEASONS[1 + Math.floor(((new Date().getMonth() + 10) % 12) / 3)][1];
+const pickSeason = (key) => { if (key) state.content.site.season = key; else delete state.content.site.season; save(); };
 function screenTab() {
   const c = state.content;
   $('#view').replaceChildren(bar(),
@@ -231,6 +237,9 @@ function screenTab() {
       c.notices.length ? c.notices.map((n, i) => el('div', { class: 'row' }, el('button', { type: 'button', class: 'open', onclick: () => editNotice(n) }, n.title, el('small', {}, noticeState(n))), arrows(c.notices, i, n.title))) : el('p', { class: 'hint' }, '등록된 공지가 없습니다.')),
     el('section', { class: 'panel' }, el('div', { class: 'panel-head' }, el('h2', {}, '상단 문구'), button('수정', () => editor('상단 문구 수정', [field('문구', 'greeting', c.greeting, { maxlength: 100 }, '비워 두면 표시하지 않습니다.')], (f) => { c.greeting = f.greeting.trim(); save(); }), 'small')), el('p', { class: 'hint' }, c.greeting || '표시하지 않음')),
     el('section', { class: 'panel' }, el('div', { class: 'panel-head' }, el('h2', {}, '화면 글자'), button('수정', editSite, 'small')), el('dl', { class: 'site-list' }, SITE.slice(0, 5).flatMap(([k, label]) => [el('dt', {}, label), el('dd', {}, siteText(k))]))),
+    el('section', { class: 'panel' }, el('div', { class: 'panel-head' }, el('h2', {}, '배경 계절')),
+      el('div', { class: 'seasons', role: 'group', 'aria-label': '배경 계절' }, SEASONS.map(([k, name]) => el('button', { type: 'button', class: `btn season ${k || 'auto'}`, 'aria-pressed': String((c.site.season || '') === k), onclick: () => pickSeason(k) }, name))),
+      el('p', { class: 'hint' }, c.site.season ? '고른 계절이 계속 나옵니다. 달에 맞춰 바뀌게 하려면 자동을 고르세요.' : `달에 맞춰 바뀝니다. 지금은 ${seasonNow()}입니다. (봄 3~5월, 여름 6~8월, 가을 9~11월, 겨울 12~2월)`)),
     el('div', { class: 'panel-head' }, el('h2', {}, '링크 묶음'), button('묶음 추가', () => editGroup(), 'small')),
     el('p', { class: 'hint' }, '이름을 누르면 수정하고, 끌어 놓으면 순서나 묶음이 바뀝니다.'),
     el('div', { class: 'edit-groups' }, c.groups.map((g, i) => dropZone(el('section', { class: 'panel tint', 'data-color': shownColor(g) },

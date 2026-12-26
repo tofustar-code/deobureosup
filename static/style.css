@@ -72,13 +72,14 @@ button { cursor: pointer; }
 [data-season=autumn] { --sky: #e8dccb; --low: #fdf0dc; --sun: #ffdca6; --h1: #ecd2ac; --h2: #e0b987; --far: #c99a63; --h3: #f3dfbd; --a: #cf6d3b; --b: #dc9a3e; --c: #8c4a32; }
 .hero { position: relative; overflow: hidden; background: linear-gradient(var(--sky), var(--low) 78%); }
 .hero-in { position: relative; width: min(100% - 40px, 1080px); min-height: 286px; margin-inline: auto; padding: 44px 0 140px; }
-.hero h1 { max-width: 15em; color: #4f605b; font-size: clamp(21px, 2.6vw, 30px); font-weight: 600; line-height: 1.35; letter-spacing: -.025em; text-wrap: balance; }
+.hero h1 { max-width: 15em; color: #4f605b; font-size: clamp(19px, 2.2vw, 26px); font-weight: 600; line-height: 1.35; letter-spacing: -.025em; text-wrap: balance; }
 .hero p { margin-top: 8px; font-size: 17px; }
 .hero.low .hero-in { min-height: 230px; padding: 38px 0 110px; }
 .forest { position: absolute; inset: auto 0 0; width: 100%; height: 280px; }
 .hero.low .forest { height: 220px; }
 .sun { fill: var(--sun); } .h1 { fill: var(--h1); } .h2 { fill: var(--h2); } .h3 { fill: var(--h3); } .ground { fill: var(--soil); }
 .far .leaf { fill: var(--far); } .a .leaf { fill: var(--a); } .b .leaf { fill: var(--b); } .c .leaf { fill: var(--c); } .trunk { fill: #7d6251; } .far .trunk { fill: var(--far); } .snow { fill: #fff; } .far .snow { opacity: .6; }
+.flake, .cloud { fill: #fff; } .cloud { opacity: .75; } .petal { fill: #eb9fae; opacity: .85; } [data-season=autumn] .petal { fill: #cf6d3b; }
 
 /* 공지 */
 .notices { display: flex; gap: 24px; margin-bottom: 20px; padding: 10px 22px; border: 1px solid var(--line); border-radius: var(--round); background: var(--card); }
