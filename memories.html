@@ -17,6 +17,7 @@
 <link rel="modulepreload" href="static/common.js">
 <link rel="modulepreload" href="static/config.js">
 <link rel="stylesheet" href="static/style.css">
+<script type="module" src="static/forest.js"></script>
 <script type="module" src="static/memories.js"></script>
 </head>
 <body>
@@ -25,8 +26,8 @@
   <nav class="menu" aria-label="주 메뉴"><a href="index.html" data-page>첫 화면</a><a href="memories.html" data-page aria-current="page" data-site="memories">더불어추억</a></nav>
   <button id="account" class="btn" type="button">내 계정</button>
 </div></header>
+<section class="hero low" data-forest><div class="hero-in"><h1 data-site="memories">더불어추억</h1><p data-site="memoriesHint">사진을 누르면 크게 볼 수 있습니다.</p></div></section>
 <main class="wrap">
-  <div class="page-head"><h1 data-site="memories">더불어추억</h1><p class="hint" data-site="memoriesHint">사진을 누르면 크게 볼 수 있습니다.</p></div>
   <div id="list"></div>
   <p id="empty" class="empty">불러오는 중입니다…</p>
 </main>
