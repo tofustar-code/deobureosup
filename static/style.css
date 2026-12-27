@@ -147,6 +147,7 @@ a.notice:hover { text-decoration: underline; text-underline-offset: 4px; }
 .gate-box .btn { width: 100%; min-height: 48px; margin-top: 20px; }
 .gate-box #install { margin-top: 10px; }
 .gate > dialog { position: fixed; }
+.account-install { width: 100%; margin-top: 16px; }
 .install-intro { margin-top: 10px; }
 .install-out { width: 100%; margin: 16px 0 8px; }
 .install-steps { margin: 14px 0 0; padding-left: 24px; }

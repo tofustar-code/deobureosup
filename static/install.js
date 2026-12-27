@@ -1,5 +1,5 @@
-// 로그인 화면의 앱 설치 버튼. 바로 설치할 수 있는 브라우저에서는 설치 창을 열고, 아니면 기기에 맞는 방법을 알려 줍니다.
-import { $, dialog, el } from './common.js?v=20261227b';
+// 로그인 화면과 '내 계정' 창의 앱 설치 버튼. 바로 설치할 수 있는 브라우저에서는 설치 창을 열고, 아니면 기기에 맞는 방법을 알려 줍니다.
+import { $, dialog, el } from './common.js?v=20261227c';
 
 const ua = navigator.userAgent, touch = navigator.maxTouchPoints > 1;
 const iphone = /iPhone|iPod/.test(ua), ios = iphone || /iPad/.test(ua) || (/Macintosh/.test(ua) && touch); // 아이패드는 맥이라고 알리기도 합니다
@@ -9,8 +9,8 @@ const samsung = /SamsungBrowser/.test(ua), kakao = /KAKAOTALK/i.test(ua);
 const inside = kakao || /Instagram|FBA[NV]|FB_IAB|NAVER\(inapp|\bLine\/|Padlet/i.test(ua) || (android && /; wv\)/.test(ua)) || (ios && !/Safari\//.test(ua));
 const isApp = navigator.standalone === true || ['standalone', 'fullscreen', 'minimal-ui'].some((m) => matchMedia(`(display-mode: ${m})`).matches);
 
-const button = $('#install');
-let ready = null; // 브라우저가 건네준 설치 창
+const buttons = new Set();
+let ready = null, done = false; // ready: 브라우저가 건네준 설치 창
 
 function steps() {
   if (inside) return ['지금 화면은 다른 앱 안에서 열려 있어 설치할 수 없습니다. 인터넷 브라우저에서 다시 열어 주세요.', ['아래의 주소 복사를 누릅니다.', ios ? '사파리를 엽니다.' : '크롬이나 삼성 인터넷을 엽니다.', '주소 칸에 붙여 넣고 들어갑니다.', '이 화면에서 앱 설치를 다시 누릅니다.']];
@@ -25,7 +25,7 @@ function steps() {
 async function copyText(text) {
   try { await navigator.clipboard.writeText(text); return true; } catch { /* 앱 안 브라우저는 막기도 합니다 */ }
   const box = el('textarea', { class: 'copy-box', readonly: true, value: text });
-  ($('dialog[open]') || document.body).append(box);
+  ([...document.querySelectorAll('dialog[open]')].pop() || document.body).append(box); // 맨 위에 열린 창에 넣어야 복사됩니다
   box.select();
   let ok = false;
   try { ok = document.execCommand('copy'); } catch { /* 복사 못 함 */ }
@@ -53,23 +53,28 @@ function guide() {
   d.setAttribute('aria-label', '앱 설치 방법');
 }
 
-function finish() {
-  ready = null;
-  button.textContent = '설치했습니다. 홈 화면에서 여세요';
-  if (!android) button.textContent = '앱을 설치했습니다';
+function mark(button) {
+  button.textContent = android ? '설치했습니다. 홈 화면에서 여세요' : '앱을 설치했습니다';
   button.disabled = true;
 }
-
-if (button && !isApp) { // 이미 앱으로 열었으면 버튼을 보이지 않습니다
+function use(button) {
+  if (isApp || !button) return; // 이미 앱으로 열었으면 버튼을 보이지 않습니다
+  buttons.add(button);
   button.hidden = false;
-  addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); ready = e; });
-  addEventListener('appinstalled', finish);
+  if (done) mark(button);
   button.addEventListener('click', async () => {
     if (!ready) return guide();
     const e = ready;
     ready = null; // 설치 창은 한 번만 열 수 있습니다
     try { await e.prompt(); await e.userChoice; } catch { guide(); }
   });
+}
+
+if (!isApp) {
+  addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); ready = e; });
+  addEventListener('appinstalled', () => { ready = null; done = true; buttons.forEach(mark); });
   // 설치 조건으로 서비스 워커를 보는 브라우저가 있어 등록합니다. 아무것도 저장하지 않습니다(sw.js).
   if (!inside) navigator.serviceWorker?.register('sw.js').catch(() => {});
 }
+use($('#install'));
+document.addEventListener('install-button', (e) => use(e.detail)); // common.js의 '내 계정' 창이 보냅니다

@@ -1,5 +1,5 @@
 // 모든 화면이 함께 쓰는 기능
-import { SERVER } from './config.js?v=20261227b';
+import { SERVER } from './config.js?v=20261227c';
 
 // 조금 오래된 브라우저(2022년 이전)에는 없는 기능을 채웁니다.
 AbortSignal.timeout ??= (ms) => { const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal; };
@@ -231,6 +231,7 @@ export function setupAccount(me) {
   button.onclick = () => {
     const error = el('p', { class: 'error', role: 'alert', hidden: true }), submit = el('button', { class: 'btn main' }, 'PIN 바꾸기');
     const pin = (label, name, auto) => el('label', { class: 'field' }, el('span', {}, label), el('input', { name, class: 'pin', type: 'password', inputmode: 'numeric', maxlength: 6, pattern: '\\d{6}', required: true, autocomplete: auto }));
+    const install = el('button', { type: 'button', class: 'btn account-install', hidden: true }, '앱 설치');
     const form = el('form', {
       onsubmit: async (e) => {
         e.preventDefault();
@@ -249,8 +250,9 @@ export function setupAccount(me) {
     pin('현재 PIN', 'pin', 'current-password'), pin('새 PIN', 'newPin', 'new-password'), pin('새 PIN 다시 입력', 'again', 'new-password'), error,
     el('div', { class: 'actions' },
       el('button', { type: 'button', class: 'btn danger left', onclick: async () => { try { await api('/api/logout'); session.clear(); location.href = 'login.html'; } catch (err) { toast(err.message); } } }, '이 기기에서 로그아웃'),
-      el('button', { type: 'button', class: 'btn', onclick: () => d.close() }, '닫기'), submit));
+      el('button', { type: 'button', class: 'btn', onclick: () => d.close() }, '닫기'), submit), install);
     const d = dialog(`${me.name} 님`, form);
+    document.dispatchEvent(new CustomEvent('install-button', { detail: install })); // install.js가 받습니다
   };
 }
 
