@@ -1,4 +1,4 @@
-import { $, colorOf, dressSite, el, loadView, onReturn, toast, warmPhotos, preview, session, setupAccount } from './common.js?v=20261226c';
+import { $, colorOf, dressSite, el, loadView, onReturn, toast, warmPhotos, preview, session, setupAccount } from './common.js?v=20261227a';
 
 const SVG = 'http://www.w3.org/2000/svg';
 const PATHS = { doc: 'M6 3h8l4 4v14H6zM9 12h6M9 16h6', site: 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6' };
@@ -18,7 +18,7 @@ function draw() {
   const groups = data.groups.map((g, i) => ({ ...g, color: colorOf(g, i) })).filter((g) => g.links.length);
   $('#groups').replaceChildren(...groups.map((g) => el('section', { class: 'group', 'data-color': g.color },
     el('h2', {}, g.name),
-    el('div', { class: 'links' }, g.links.map((l) => el('a', { class: 'link', href: l.url, ...external }, icon(l.url), el('span', {}, l.name), isNew(l.updated) && el('span', { class: 'tag' }, '새로 바뀜')))))));
+    el('div', { class: 'links' }, g.links.map((l) => el('a', { class: 'link', href: l.url, ...external }, icon(l.url), el('span', {}, l.name), isNew(l.updated) && el('span', { class: 'tag' }, 'new')))))));
   $('#empty').hidden = groups.length > 0;
   $('#empty').textContent = '아직 등록된 링크가 없습니다.';
 }

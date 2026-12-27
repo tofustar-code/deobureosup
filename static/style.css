@@ -183,9 +183,9 @@ dialog h2 { font-size: 20px; }
   .groups { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .group { padding: 16px; }
   .links { grid-template-columns: 1fr 1fr; }
-  .link { flex-wrap: wrap; gap: 2px 8px; padding: 8px 12px; }
+  .link { position: relative; gap: 2px 8px; padding: 8px 12px; }
+  .link .tag { position: absolute; top: -8px; right: 8px; }
   .link svg { display: none; }
-  .tag { margin-left: 0; }
   .gallery { grid-template-columns: 1fr 1fr; gap: 8px; }
   .tile-text { padding: 28px 10px 8px; font-size: 14px; }
 }

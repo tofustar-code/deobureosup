@@ -1,5 +1,5 @@
-import { COLORS, colorOf, $, admin, api, dialog, el, getPhoto, loadSmall, onReturn, shrinkSmall, toast } from './common.js?v=20261226c';
-import { qrSvg } from './qr.js?v=20261226c';
+import { COLORS, colorOf, $, admin, api, dialog, el, getPhoto, loadSmall, onReturn, shrinkSmall, toast } from './common.js?v=20261227a';
+import { qrSvg } from './qr.js?v=20261227a';
 
 const app = $('#app');
 const newId = () => crypto.randomUUID().slice(0, 8);
@@ -174,7 +174,7 @@ function editLink(group, link) {
     field('이름', 'name', link?.name, { required: true, maxlength: 50 }),
     field('주소', 'url', link?.url, { type: 'url', required: true, placeholder: 'https://' }),
     field('묶음', 'group', group.id, { options: groups.map((g) => [g.id, g.name]) }),
-    tick('"새로 바뀜" 표시를 7일간 붙이기', 'mark', !link), tick('교직원 화면에서 숨기기', 'hidden', link?.hidden),
+    tick('"new" 표시를 7일간 붙이기', 'mark', !link), tick('교직원 화면에서 숨기기', 'hidden', link?.hidden),
   ], (f) => {
     const url = checkUrl(f.url.trim(), true), target = groups.find((g) => g.id === f.group);
     const next = { id: link?.id || newId(), name: f.name.trim(), url, hidden: !!f.hidden, updated: f.mark ? state.today : link?.updated || '' };
