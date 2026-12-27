@@ -145,6 +145,14 @@ a.notice:hover { text-decoration: underline; text-underline-offset: 4px; }
 .gate-box img { display: block; width: 190px; height: auto; margin: 0 auto 8px; }
 .gate-box .school { text-align: center; color: var(--muted); }
 .gate-box .btn { width: 100%; min-height: 48px; margin-top: 20px; }
+.gate-box #install { margin-top: 10px; }
+.gate > dialog { position: fixed; }
+.install-intro { margin-top: 10px; }
+.install-out { width: 100%; margin: 16px 0 8px; }
+.install-steps { margin: 14px 0 0; padding-left: 24px; }
+.install-steps li { margin: 8px 0; }
+.install-url { margin-top: 14px; padding: 10px 12px; border-radius: var(--round-s); background: var(--beige); user-select: all; -webkit-user-select: all; }
+.copy-box { position: fixed; top: 0; left: 0; opacity: 0; }
 .gate > .admin-link { align-self: flex-end; height: 44px; padding: 0 20px; color: #55655d; font-size: 14px; line-height: 44px; }
 .gate > .admin-link:hover, .gate > .admin-link:focus-visible { color: var(--ink); }
 .pin { letter-spacing: .4em; }

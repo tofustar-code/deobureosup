@@ -1,13 +1,16 @@
 {
   "name": "더불어숲",
   "short_name": "더불어숲",
+  "description": "천안서여자중학교 교무업무 플랫폼",
+  "lang": "ko",
   "start_url": "../index.html",
   "scope": "../",
   "display": "standalone",
   "background_color": "#fbfaf7",
   "theme_color": "#ffffff",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }

@@ -9,16 +9,19 @@
 <meta name="theme-color" content="#e6efe4">
 <title>더불어숲 로그인</title>
 <link rel="icon" href="static/icon-192.png">
+<meta name="apple-mobile-web-app-title" content="더불어숲">
 <link rel="apple-touch-icon" href="static/icon-192.png">
 <link rel="manifest" href="static/manifest.webmanifest">
 <link rel="preconnect" href="https://script.google.com" crossorigin>
 <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
-<link rel="modulepreload" href="static/login.js?v=20261227a">
-<link rel="modulepreload" href="static/common.js?v=20261227a">
-<link rel="modulepreload" href="static/config.js?v=20261227a">
-<link rel="stylesheet" href="static/style.css?v=20261227a">
-<script type="module" src="static/forest.js?v=20261227a"></script>
-<script type="module" src="static/login.js?v=20261227a"></script>
+<link rel="modulepreload" href="static/login.js?v=20261227b">
+<link rel="modulepreload" href="static/common.js?v=20261227b">
+<link rel="modulepreload" href="static/install.js?v=20261227b">
+<link rel="modulepreload" href="static/config.js?v=20261227b">
+<link rel="stylesheet" href="static/style.css?v=20261227b">
+<script type="module" src="static/forest.js?v=20261227b"></script>
+<script type="module" src="static/login.js?v=20261227b"></script>
+<script type="module" src="static/install.js?v=20261227b"></script>
 </head>
 <body class="gate" data-forest>
 <main class="gate-box">
@@ -38,6 +41,7 @@
     <p id="error" class="error" role="alert" hidden></p>
     <button class="btn main">들어가기</button>
   </form>
+  <button id="install" class="btn" type="button" hidden>앱 설치</button>
 </main>
 <a class="admin-link" href="admin.html">관리자</a>
 </body>
