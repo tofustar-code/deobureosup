@@ -1,6 +1,6 @@
 // 관리자 화면의 '생기부' 탭: 초안 올리기, 볼 수 있는 사람 정하기, 담임 의견 보기, 지우기
-import { $, dialog, el, toast } from './common.js?v=20261229d';
-import { open as openBook } from './excel.js?v=20261229d';
+import { $, dialog, el, toast } from './common.js?v=20261229e';
+import { open as openBook } from './excel.js?v=20261229e';
 
 const AREAS = ['진로활동', '동아리활동', '자율·자치활동', '과목별 세특'], CLASSES = 12;
 const day = (ms) => new Date(ms).toLocaleDateString('ko-KR', { dateStyle: 'medium' }), tidy = (s) => String(s).replace(/\s/g, '');

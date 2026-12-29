@@ -1,12 +1,23 @@
-import { $, colorOf, dressSite, el, loadView, onReturn, toast, warmPhotos, preview, session, setupAccount } from './common.js?v=20261229d';
+import { $, colorOf, dressSite, el, loadView, onReturn, toast, warmPhotos, preview, session, setupAccount } from './common.js?v=20261229e';
+
+// 생기부 확인은 '업무 시스템' 묶음의 링크로 나옵니다. 묶음 이름을 바꿔 찾지 못하면 맨 끝에 같은 이름의 묶음을 만들어 보여 줍니다.
+// 볼 수 있는 사람에게만 보이고, 실제 권한은 서버가 다시 확인합니다. 저장된 링크 목록은 건드리지 않습니다.
+const RECORDS = 'records.html', WORK = '업무 시스템', squeeze = (s) => String(s).replace(/\s/g, '');
+function withRecords(groups, me) {
+  const list = groups.map((g) => ({ ...g, links: g.links.filter((l) => new URL(RECORDS, location.href).href !== l.url.split(/[?#]/)[0]) })); // 손으로 넣은 같은 링크가 있으면 두 번 나오지 않게 합니다
+  if (preview || !me.records) return list;
+  const link = { name: '생기부 확인', url: RECORDS }, home = list.find((g) => squeeze(g.name) === squeeze(WORK)) || list.find((g) => squeeze(g.name).includes(squeeze(WORK)));
+  if (home) home.links.push(link); else list.push({ id: 'records', name: WORK, links: [link] });
+  return list;
+}
 
 const SVG = 'http://www.w3.org/2000/svg';
-const PATHS = { doc: 'M6 3h8l4 4v14H6zM9 12h6M9 16h6', site: 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6' };
+const PATHS = { doc: 'M6 3h8l4 4v14H6zM9 12h6M9 16h6', site: 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6', record: 'M5 4h14v17H5zM9 2v4M15 2v4M9 14l2 2 4-5' };
 function icon(url) {
-  const doc = new URL(url).hostname === 'docs.google.com';
+  const kind = url === RECORDS ? 'record' : new URL(url).hostname === 'docs.google.com' ? 'doc' : 'site';
   const svg = document.createElementNS(SVG, 'svg'), path = document.createElementNS(SVG, 'path');
-  for (const [k, v] of Object.entries({ viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': 1.8, role: 'img', 'aria-label': doc ? '구글 문서' : '외부 사이트' })) svg.setAttribute(k, v);
-  path.setAttribute('d', PATHS[doc ? 'doc' : 'site']);
+  for (const [k, v] of Object.entries({ viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': 1.8, role: 'img', 'aria-label': { doc: '구글 문서', site: '외부 사이트', record: '더불어숲 화면' }[kind] })) svg.setAttribute(k, v);
+  path.setAttribute('d', PATHS[kind]);
   svg.append(path);
   return svg;
 }
@@ -15,6 +26,7 @@ const external = { target: '_blank', rel: 'noopener noreferrer' };
 // 그래서 탭이 정해진 문서는 doc.html 안에서 그 탭만 보여 줍니다. 컴퓨터에서는 원래 주소로 엽니다.
 const mobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
 function linkTo(url, name) {
+  if (url === RECORDS) return { href: url }; // 같은 사이트의 화면이라 이 창에서 엽니다
   if (mobile) try {
     const u = new URL(url), id = u.hostname === 'docs.google.com' && u.pathname.match(/\/document\/(?:u\/\d+\/)?d\/([\w-]{20,})/);
     const tab = u.searchParams.get('tab') || new URLSearchParams(u.hash.slice(1)).get('tab') || '';
@@ -26,7 +38,7 @@ function linkTo(url, name) {
 let data = null;
 const isNew = (d) => d && (Date.parse(data.today) - Date.parse(d)) / 864e5 < 7;
 function draw() {
-  const groups = data.groups.map((g, i) => ({ ...g, color: colorOf(g, i) })).filter((g) => g.links.length);
+  const groups = withRecords(data.groups, data.me).map((g, i) => ({ ...g, color: colorOf(g, i) })).filter((g) => g.links.length);
   $('#groups').replaceChildren(...groups.map((g) => el('section', { class: 'group', 'data-color': g.color },
     el('h2', {}, g.name),
     el('div', { class: 'links' }, g.links.map((l) => el('a', { class: 'link', ...linkTo(l.url, l.name) }, icon(l.url), el('span', {}, l.name), isNew(l.updated) && el('span', { class: 'tag' }, 'new')))))));
