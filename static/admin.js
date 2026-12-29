@@ -1,5 +1,5 @@
-import { COLORS, colorOf, $, admin, api, dialog, el, getPhoto, loadSmall, onReturn, shrinkSmall, toast } from './common.js?v=20261229a';
-import { qrSvg } from './qr.js?v=20261229a';
+import { COLORS, colorOf, $, admin, api, dialog, el, getPhoto, loadSmall, onReturn, shrinkSmall, toast } from './common.js?v=20261229b';
+import { qrSvg } from './qr.js?v=20261229b';
 
 const app = $('#app');
 const newId = () => crypto.randomUUID().slice(0, 8);
@@ -275,7 +275,7 @@ function editMemory(m) {
     let failed = 0;
     for (const { file, p } of jobs) {
       note.hidden = false; note.textContent = `사진을 올리고 있습니다. ${uploading}장 남았습니다.`;
-      try { const data = await shrink(file); p.photo = (await call('/api/admin/photo', { data, small: await shrinkSmall(data) })).id; } catch (e) { failed++; if (p !== first) posts.splice(posts.indexOf(p), 1); toast(e.message); }
+      try { const data = await shrink(file); p.photo = (await call('/api/admin/photo', { data, small: await shrinkSmall(data) })).id; } catch (e) { failed++; const at = posts.indexOf(p); if (p !== first && at >= 0) posts.splice(at, 1); toast(e.message); }
       uploading--; drawPosts();
     }
     if (!uploading) { note.textContent = failed ? `${failed}장은 올리지 못했습니다. 다시 골라 주세요.` : ''; note.hidden = !failed; }
