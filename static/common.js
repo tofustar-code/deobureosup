@@ -1,5 +1,5 @@
 // 모든 화면이 함께 쓰는 기능
-import { SERVER } from './config.js?v=20261229b';
+import { SERVER } from './config.js?v=20261229d';
 
 // 조금 오래된 브라우저(2022년 이전)에는 없는 기능을 채웁니다.
 AbortSignal.timeout ??= (ms) => { const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal; };
@@ -227,6 +227,8 @@ export function dressSite(site) {
 export function setupAccount(me) {
   const button = $('#account');
   button.textContent = me.name;
+  const records = $('#records-link'); // 생기부를 볼 수 있는 사람에게만 보입니다. 실제 권한은 서버가 확인합니다
+  if (records) records.hidden = preview || !me.records;
   if (preview) { button.disabled = true; $('.admin-link').hidden = true; for (const a of document.querySelectorAll('a[data-page]')) a.search = '?preview=1'; return; }
   button.onclick = () => {
     const error = el('p', { class: 'error', role: 'alert', hidden: true }), submit = el('button', { class: 'btn main' }, 'PIN 바꾸기');

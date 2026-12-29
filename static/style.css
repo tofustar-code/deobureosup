@@ -206,4 +206,4 @@ dialog h2 { font-size: 20px; }
   .gallery { grid-template-columns: 1fr 1fr; gap: 8px; }
   .tile-text { padding: 28px 10px 8px; font-size: 14px; }
 }
-@media print { body { display: block; background: #fff; } }
+@media print { body { display: block; min-height: 0; background: #fff; } }

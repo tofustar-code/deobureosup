@@ -1,0 +1,40 @@
+/* 생기부 확인 화면에서만 쓰는 모양 */
+.wrap > h1 { margin-bottom: 14px; font-size: 24px; }
+.record-gate { max-width: 360px; padding: 22px; border: 1px solid var(--line); border-radius: var(--round); background: var(--card); }
+.record-gate .btn { width: 100%; margin-top: 16px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { min-height: 40px; padding: 4px 14px; border: 1px solid var(--edge); border-radius: 99px; background: var(--card); font-weight: 500; }
+.chip:hover { background: var(--beige); }
+.chip[aria-pressed=true] { border-color: var(--green); background: var(--green); color: #fff; }
+.record-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 22px 0 6px; }
+.record-head h2 { margin-right: auto; font-size: 20px; }
+.record-tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 14px; }
+.record-tools input { min-height: 44px; padding: 6px 12px; border: 1px solid var(--edge); border-radius: var(--round-s); background: var(--card); }
+.record { margin-top: 16px; border: 1px solid var(--line); border-radius: var(--round); background: var(--card); overflow: hidden; }
+.record h3 { padding: 10px 18px; background: var(--green-soft); font-size: 17px; }
+.record-block { padding: 14px 18px; }
+.record-block + .record-block { border-top: 1px solid var(--line); }
+.record-top { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; }
+.record-top h4 { margin: 0; font-size: 16px; }
+.record-top small { margin-left: auto; color: var(--muted); font-size: 14px; }
+.record-top small.over { color: var(--danger); font-weight: 700; }
+.record-tag { padding: 1px 10px; border-radius: 99px; background: #f8f0d6; color: #655016; font-size: 13px; font-weight: 600; }
+.record-text { margin: 8px 0 12px; line-height: 1.8; white-space: pre-wrap; }
+.record-note { margin: 0 0 12px; padding: 8px 12px; border-radius: var(--round-s); background: var(--beige); white-space: pre-wrap; }
+.record-act { display: flex; flex-wrap: wrap; gap: 8px; }
+.record-act textarea { flex: 1 1 100%; padding: 8px 12px; border: 1px solid var(--edge); border-radius: var(--round-s); }
+#sign { display: none; }
+@media print {
+  body { min-height: 0; }
+  .top, .foot, .wrap > h1, .chips, .record-head .btn, .record-tools, .record-act, .hint, .toast { display: none !important; }
+  .wrap { width: auto; padding: 0; }
+  .record { border-color: #999; overflow: visible; }
+  .record-block, .record h3 { break-inside: avoid; }
+  #sign { display: block; margin-top: 12px; font-size: 12px; }
+}
+.record-tabs { flex: 1 1 100%; display: grid; gap: 10px; }
+.record-tab { display: flex; gap: 12px; align-items: baseline; }
+.record-tab > b { flex: 0 0 76px; font-size: 15px; }
+.record-now { flex: 1 1 100%; font-size: 18px; }
+@media (max-width: 560px) { .record-tab { display: block; } .record-tab .chips { margin-top: 6px; } }
+@media print { .record-now { display: block; } .record-tools { display: block !important; } .record-tools > :not(.record-now) { display: none !important; } }

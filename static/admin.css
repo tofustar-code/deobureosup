@@ -122,3 +122,8 @@ td .btn, button.name { white-space: nowrap; }
 .season.auto { --dot: conic-gradient(#f0b3bd 25%, #5fa574 0 50%, #dc9a3e 0 75%, #b4c9c9 0); }
 .season.spring { --dot: #86c391; } .season.summer { --dot: #5fa574; } .season.autumn { --dot: #dc9a3e; } .season.winter { --dot: #b4c9c9; }
 .season[aria-pressed=true] { border-color: var(--green); background: var(--green-soft); box-shadow: inset 0 0 0 1px var(--green); font-weight: 700; }
+
+/* 생기부 탭 */
+.record-show { display: flex; flex-wrap: wrap; gap: 4px 22px; }
+.record-show .check { margin-top: 8px; }
+.panel h3 { margin: 22px 0 6px; }
