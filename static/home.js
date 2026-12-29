@@ -1,4 +1,4 @@
-import { $, colorOf, dressSite, el, loadView, onReturn, toast, warmPhotos, preview, session, setupAccount } from './common.js?v=20261227c';
+import { $, colorOf, dressSite, el, loadView, onReturn, toast, warmPhotos, preview, session, setupAccount } from './common.js?v=20261229a';
 
 const SVG = 'http://www.w3.org/2000/svg';
 const PATHS = { doc: 'M6 3h8l4 4v14H6zM9 12h6M9 16h6', site: 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6' };
@@ -11,6 +11,17 @@ function icon(url) {
   return svg;
 }
 const external = { target: '_blank', rel: 'noopener noreferrer' };
+// 휴대폰과 태블릿에서 구글 문서를 열면 구글이 주소의 탭 번호(tab=)를 지워 늘 첫 탭이 나옵니다.
+// 그래서 탭이 정해진 문서는 doc.html 안에서 그 탭만 보여 줍니다. 컴퓨터에서는 원래 주소로 엽니다.
+const mobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+function linkTo(url, name) {
+  if (mobile) try {
+    const u = new URL(url), id = u.hostname === 'docs.google.com' && u.pathname.match(/\/document\/(?:u\/\d+\/)?d\/([\w-]{20,})/);
+    const tab = u.searchParams.get('tab') || new URLSearchParams(u.hash.slice(1)).get('tab') || '';
+    if (id && /^t\.[\w.-]+$/.test(tab)) return { href: `doc.html${preview ? '?preview=1' : ''}#${new URLSearchParams({ d: id[1], tab, name })}` };
+  } catch { /* 원래 주소로 엽니다 */ }
+  return { href: url, ...external };
+}
 
 let data = null;
 const isNew = (d) => d && (Date.parse(data.today) - Date.parse(d)) / 864e5 < 7;
@@ -18,7 +29,7 @@ function draw() {
   const groups = data.groups.map((g, i) => ({ ...g, color: colorOf(g, i) })).filter((g) => g.links.length);
   $('#groups').replaceChildren(...groups.map((g) => el('section', { class: 'group', 'data-color': g.color },
     el('h2', {}, g.name),
-    el('div', { class: 'links' }, g.links.map((l) => el('a', { class: 'link', href: l.url, ...external }, icon(l.url), el('span', {}, l.name), isNew(l.updated) && el('span', { class: 'tag' }, 'new')))))));
+    el('div', { class: 'links' }, g.links.map((l) => el('a', { class: 'link', ...linkTo(l.url, l.name) }, icon(l.url), el('span', {}, l.name), isNew(l.updated) && el('span', { class: 'tag' }, 'new')))))));
   $('#empty').hidden = groups.length > 0;
   $('#empty').textContent = '아직 등록된 링크가 없습니다.';
 }
@@ -30,7 +41,7 @@ function show(next) {
   $('#greeting').hidden = !data.greeting;
   $('#notices').hidden = !data.notices.length;
   $('#notices ul').replaceChildren(...data.notices.map((n) => el('li', {},
-    el(n.url ? 'a' : 'span', { class: 'notice', ...(n.url ? { href: n.url, ...external } : {}) }, el('span', {}, n.title),
+    el(n.url ? 'a' : 'span', { class: 'notice', ...(n.url ? linkTo(n.url, n.title) : {}) }, el('span', {}, n.title),
       n.end && el('small', {}, `${+n.end.slice(5, 7)}월 ${+n.end.slice(8)}일까지`)))));
   draw();
 }

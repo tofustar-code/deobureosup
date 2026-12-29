@@ -1,5 +1,5 @@
-import { COLORS, colorOf, $, admin, api, dialog, el, getPhoto, loadSmall, onReturn, shrinkSmall, toast } from './common.js?v=20261227c';
-import { qrSvg } from './qr.js?v=20261227c';
+import { COLORS, colorOf, $, admin, api, dialog, el, getPhoto, loadSmall, onReturn, shrinkSmall, toast } from './common.js?v=20261229a';
+import { qrSvg } from './qr.js?v=20261229a';
 
 const app = $('#app');
 const newId = () => crypto.randomUUID().slice(0, 8);
