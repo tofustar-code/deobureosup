@@ -1,6 +1,6 @@
-import { COLORS, colorOf, $, admin, api, dialog, el, getPhoto, loadSmall, onReturn, shrinkSmall, toast } from './common.js?v=20261229e';
-import { qrSvg } from './qr.js?v=20261229e';
-import { recordsTab } from './admin-records.js?v=20261229e';
+import { COLORS, colorOf, $, admin, api, dialog, el, getPhoto, loadSmall, onReturn, shrinkSmall, toast } from './common.js?v=20261230a';
+import { qrSvg } from './qr.js?v=20261230a';
+import { recordsTab } from './admin-records.js?v=20261230a';
 
 const app = $('#app');
 const newId = () => crypto.randomUUID().slice(0, 8);
@@ -43,7 +43,7 @@ function showLogin(message = '') {
 }
 
 // ---------- 틀 ----------
-const TABS = { screen: ['메인 화면', screenTab], memories: ['더불어추억', memoriesTab], users: ['교직원', usersTab], records: ['생기부', () => recordsTab({ call, button, attempt, open: () => tab === 'records' && state })], logs: ['접속 기록', logsTab], backup: ['백업·되돌리기', backupTab] };
+const TABS = { screen: ['메인 화면', screenTab], memories: ['더불어추억', memoriesTab], users: ['교직원', usersTab], records: ['진로활동', () => recordsTab({ call, button, attempt, open: () => tab === 'records' && state })], logs: ['접속 기록', logsTab], backup: ['백업·되돌리기', backupTab] };
 // 저장하지 못한 채 로그아웃되면 이 창에 잠시 두었다가, 다시 로그인하면 이어서 저장합니다.
 const LEFT = 'deobureosup-unsaved';
 async function start(given) {
@@ -242,7 +242,7 @@ function screenTab() {
       el('div', { class: 'seasons', role: 'group', 'aria-label': '배경 계절' }, SEASONS.map(([k, name]) => el('button', { type: 'button', class: `btn season ${k || 'auto'}`, 'aria-pressed': String((c.site.season || '') === k), onclick: () => pickSeason(k) }, name))),
       el('p', { class: 'hint' }, c.site.season ? '고른 계절이 계속 나옵니다. 달에 맞춰 바뀌게 하려면 자동을 고르세요.' : `달에 맞춰 바뀝니다. 지금은 ${seasonNow()}입니다. (봄 3~5월, 여름 6~8월, 가을 9~11월, 겨울 12~2월)`)),
     el('div', { class: 'panel-head' }, el('h2', {}, '링크 묶음'), button('묶음 추가', () => editGroup(), 'small')),
-    el('p', { class: 'hint' }, '이름을 누르면 수정하고, 끌어 놓으면 순서나 묶음이 바뀝니다.'),
+    el('p', { class: 'hint' }, '이름을 누르면 수정하고, 끌어 놓으면 순서나 묶음이 바뀝니다. 업무 시스템 묶음에 나오는 진로활동 확인은 진로활동 탭에서 고칩니다.'),
     el('div', { class: 'edit-groups' }, c.groups.map((g, i) => dropZone(el('section', { class: 'panel tint', 'data-color': shownColor(g) },
       el('div', { class: 'panel-head' }, el('h3', {}, g.name), arrows(c.groups, i, g.name), button('이름·색', () => editGroup(g), 'small')),
       g.links.map((l, j) => linkRow(g, l, j)), button('링크 추가', () => editLink(g), 'small add')), (from, moving) => { from.links.splice(from.links.indexOf(moving), 1); g.links.push(moving); }))));

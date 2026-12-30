@@ -1,6 +1,6 @@
-// 관리자 화면의 '생기부' 탭: 초안 올리기, 볼 수 있는 사람 정하기, 담임 의견 보기, 지우기
-import { $, dialog, el, toast } from './common.js?v=20261229e';
-import { open as openBook } from './excel.js?v=20261229e';
+// 관리자 화면의 '진로활동' 탭: 메뉴 이름과 보이기, 초안 올리기, 볼 수 있는 사람 정하기, 담임 의견 보기, 지우기
+import { $, dialog, el, toast } from './common.js?v=20261230a';
+import { open as openBook } from './excel.js?v=20261230a';
 
 const AREAS = ['진로활동', '동아리활동', '자율·자치활동', '과목별 세특'], CLASSES = 12;
 const day = (ms) => new Date(ms).toLocaleDateString('ko-KR', { dateStyle: 'medium' }), tidy = (s) => String(s).replace(/\s/g, '');
@@ -16,10 +16,14 @@ const redraw = (data) => { if (kit.open()) draw(data); };
 function draw(data) {
   const { button, attempt } = kit, file = el('input', { type: 'file', accept: '.xlsx,.xlsm', hidden: true, onchange: attempt(async (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) await check(f, data); }) });
   const table = (heads, rows) => el('div', { class: 'scroll' }, el('table', {}, el('thead', {}, el('tr', {}, heads.map((h) => el('th', {}, h)))), el('tbody', {}, rows.map((r) => el('tr', {}, r.map((c) => el('td', {}, c)))))));
-  const remove = (body, what) => attempt(async () => { if (confirm(`${what}의 생기부 초안을 지울까요? 담임 의견도 함께 지워지며 되돌릴 수 없습니다.`)) { redraw(await kit.call('/api/admin/records/remove', body)); toast('지웠습니다.'); } });
+  const remove = (body, what) => attempt(async () => { if (confirm(`${what}의 진로활동 초안을 지울까요? 담임 의견도 함께 지워지며 되돌릴 수 없습니다.`)) { redraw(await kit.call('/api/admin/records/remove', body)); toast('지웠습니다.'); } });
   const people = data.users.filter((u) => u.scope), what = (x) => (x.kind === '종합' ? ['종합', x.area, x.subject] : [x.kind, x.title]).filter(Boolean).join(' · ');
   const shows = data.kinds.map((k) => el('input', { type: 'checkbox', value: k, checked: data.show.includes(k), onchange: attempt(async () => { const show = shows.filter((b) => b.checked).map((b) => b.value); try { redraw(await kit.call('/api/admin/records/show', { show })); toast('보여 줄 항목을 바꿨습니다.'); } catch (e) { redraw(data); throw e; } }) }));
+  const menu = data.menu, label = el('input', { value: menu?.name || '', maxlength: 20, placeholder: '진로활동 확인' }), seen = el('input', { type: 'checkbox', checked: menu?.show });
   $('#view').replaceChildren(
+    menu ? el('section', { class: 'panel' }, el('div', { class: 'panel-head' }, el('h2', {}, '첫 화면 메뉴'), button('저장', attempt(async () => { redraw(await kit.call('/api/admin/records/menu', { name: label.value, show: seen.checked })); toast('첫 화면 메뉴를 바꿨습니다.'); }), 'main')),
+      el('label', { class: 'field' }, el('span', {}, '메뉴 이름'), label), el('label', { class: 'check' }, seen, el('span', {}, '첫 화면에 보이기')),
+      el('p', { class: 'hint' }, menu.show ? '지금 권한이 있는 사람의 첫 화면에 보입니다. 저장하면 게시를 누르지 않아도 바로 바뀝니다.' : '지금 숨겨져 있어 권한이 있는 사람도 열 수 없습니다. 올린 초안과 권한은 그대로 있습니다.')) : el('p', { class: 'hint' }, '메뉴 이름과 숨기기는 새 서버 코드를 배포하면 나옵니다.'),
     el('section', { class: 'panel' }, el('div', { class: 'panel-head' }, el('h2', {}, '올라간 초안'), data.classes.length > 0 && button('담임 화면으로 보기', look), data.classes.length > 0 && button('모두 지우기', remove({ all: true }, '모든 학급'), 'danger'), button('엑셀 올리기', () => file.click(), 'main'), file),
       el('p', { class: 'hint' }, '진로 플랫폼의 생기부 자동출력에서 내려받은 엑셀을 올립니다. 올린 내용은 학교 구글 시트에 저장되고, 아래에서 권한을 준 사람만 봅니다.'),
       el('h3', {}, '담임에게 보여 줄 항목'), el('div', { class: 'record-show', role: 'group', 'aria-label': '보여 줄 항목' }, shows.map((b) => el('label', { class: 'check' }, b, el('span', {}, b.value === '종합' ? '종합(영역별로 모은 글)' : b.value)))), el('p', { class: 'hint' }, '체크를 풀면 교장, 교감, 학년 부장, 담임 모두에게 바로 보이지 않습니다. 올린 내용은 지워지지 않습니다.'),
@@ -33,7 +37,7 @@ function draw(data) {
 }
 const name = (s) => (s === 'all' ? '모든 학급 (교장, 교감)' : s[0] === 'g' ? `${s[1]}학년 모든 반 (학년 부장)` : `${s.slice(1).replace('-', '학년 ')}반 (담임)`);
 function look() {
-  const d = dialog('담임 화면으로 보기', el('div', {}, el('div', { class: 'preview' }, el('iframe', { src: 'records.html?preview=1', title: '생기부 확인' })), el('div', { class: 'actions' }, kit.button('닫기', () => d.close(), 'main'))));
+  const d = dialog('담임 화면으로 보기', el('div', {}, el('div', { class: 'preview' }, el('iframe', { src: 'records.html?preview=1', title: '담임 화면' })), el('div', { class: 'actions' }, kit.button('닫기', () => d.close(), 'main'))));
   d.style.width = 'min(1200px, calc(100vw - 32px))';
 }
 
@@ -46,7 +50,7 @@ function scopes(data) {
     const changes = lines.filter((l) => l.pick.value !== l.u.scope).map((l) => ({ id: l.u.id, scope: l.pick.value }));
     if (changes.length) { const next = await kit.call('/api/admin/records/scope', { changes }); d.close(); redraw(next); toast(`${changes.length}명의 권한을 바꿨습니다.`); } else d.close();
   }), 'main');
-  const d = dialog('생기부 권한 정하기', el('div', {}, el('p', { class: 'hint' }, '한 사람에게 하나씩 정합니다. 담임을 겸하는 학년 부장은 학년 부장으로 정하면 됩니다.'),
+  const d = dialog('진로활동 권한 정하기', el('div', {}, el('p', { class: 'hint' }, '한 사람에게 하나씩 정합니다. 담임을 겸하는 학년 부장은 학년 부장으로 정하면 됩니다.'),
     el('div', { class: 'scroll' }, el('table', {}, el('tbody', {}, lines.map((l) => el('tr', {}, el('td', {}, l.u.name), el('td', {}, l.pick)))))), el('div', { class: 'actions' }, kit.button('취소', () => d.close()), save)));
 }
 
@@ -87,7 +91,7 @@ async function check(file, data) {
     go.disabled = !rows.length;
   }
   const tick = (box, text, hint) => el('label', { class: 'check' }, box, el('span', {}, text, hint && el('small', {}, hint)));
-  const d = dialog('생기부 초안 올리기', el('div', {}, note, odd ? el('p', { class: 'hint' }, `영역이나 활동 이름이 맞지 않는 ${odd}칸은 뺐습니다.`) : '', boxes.map((b) => tick(b, b.value)), units.some((u) => u.startsWith('종합')) ? el('p', { class: 'hint' }, '종합은 그 학급의 영역 전체가 새 것으로 바뀝니다. 한두 활동의 응답만으로 만든 파일이면 종합의 체크를 풀어 주세요.') : '',
+  const d = dialog('진로활동 초안 올리기', el('div', {}, note, odd ? el('p', { class: 'hint' }, `영역이나 활동 이름이 맞지 않는 ${odd}칸은 뺐습니다.`) : '', boxes.map((b) => tick(b, b.value)), units.some((u) => u.startsWith('종합')) ? el('p', { class: 'hint' }, '종합은 그 학급의 영역 전체가 새 것으로 바뀝니다. 한두 활동의 응답만으로 만든 파일이면 종합의 체크를 풀어 주세요.') : '',
     left ? tick(early, `교사 확인 전인 ${left}칸도 올리기`, '담임 화면에 확인 전이라고 나옵니다.') : '',
     el('label', { class: 'field' }, el('span', {}, '볼 수 있는 마지막 날'), until, el('small', {}, '이 날이 지나면 아무도 볼 수 없고 자동으로 지워집니다.')),
     el('div', { class: 'actions' }, kit.button('취소', () => d.close()), go)));

@@ -1,12 +1,12 @@
-import { $, colorOf, dressSite, el, loadView, onReturn, toast, warmPhotos, preview, session, setupAccount } from './common.js?v=20261229e';
+import { $, colorOf, dressSite, el, loadView, onReturn, toast, warmPhotos, preview, session, setupAccount } from './common.js?v=20261230a';
 
-// 생기부 확인은 '업무 시스템' 묶음의 링크로 나옵니다. 묶음 이름을 바꿔 찾지 못하면 맨 끝에 같은 이름의 묶음을 만들어 보여 줍니다.
-// 볼 수 있는 사람에게만 보이고, 실제 권한은 서버가 다시 확인합니다. 저장된 링크 목록은 건드리지 않습니다.
+// 진로활동 확인은 '업무 시스템' 묶음의 링크로 나옵니다. 묶음 이름을 바꿔 찾지 못하면 맨 끝에 같은 이름의 묶음을 만들어 보여 줍니다.
+// 이름과 보이기는 관리자 화면의 '진로활동' 탭에서 정합니다. 볼 수 있는 사람에게만 보이고, 실제 권한은 서버가 다시 확인합니다. 저장된 링크 목록은 건드리지 않습니다.
 const RECORDS = 'records.html', WORK = '업무 시스템', squeeze = (s) => String(s).replace(/\s/g, '');
 function withRecords(groups, me) {
   const list = groups.map((g) => ({ ...g, links: g.links.filter((l) => new URL(RECORDS, location.href).href !== l.url.split(/[?#]/)[0]) })); // 손으로 넣은 같은 링크가 있으면 두 번 나오지 않게 합니다
   if (preview || !me.records) return list;
-  const link = { name: '생기부 확인', url: RECORDS }, home = list.find((g) => squeeze(g.name) === squeeze(WORK)) || list.find((g) => squeeze(g.name).includes(squeeze(WORK)));
+  const link = { name: me.recordsName || '진로활동 확인', url: RECORDS }, home = list.find((g) => squeeze(g.name) === squeeze(WORK)) || list.find((g) => squeeze(g.name).includes(squeeze(WORK)));
   if (home) home.links.push(link); else list.push({ id: 'records', name: WORK, links: [link] });
   return list;
 }
@@ -23,14 +23,15 @@ function icon(url) {
 }
 const external = { target: '_blank', rel: 'noopener noreferrer' };
 // 휴대폰과 태블릿에서 구글 문서를 열면 구글이 주소의 탭 번호(tab=)를 지워 늘 첫 탭이 나옵니다.
-// 그래서 탭이 정해진 문서는 doc.html 안에서 그 탭만 보여 줍니다. 컴퓨터에서는 원래 주소로 엽니다.
+// 시트도 주소의 시트 번호(gid=)를 지웁니다. 그래서 탭이나 시트가 정해진 주소는 doc.html 안에서 그 탭을 보여 줍니다. 컴퓨터에서는 원래 주소로 엽니다.
 const mobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
 function linkTo(url, name) {
   if (url === RECORDS) return { href: url }; // 같은 사이트의 화면이라 이 창에서 엽니다
   if (mobile) try {
-    const u = new URL(url), id = u.hostname === 'docs.google.com' && u.pathname.match(/\/document\/(?:u\/\d+\/)?d\/([\w-]{20,})/);
-    const tab = u.searchParams.get('tab') || new URLSearchParams(u.hash.slice(1)).get('tab') || '';
-    if (id && /^t\.[\w.-]+$/.test(tab)) return { href: `doc.html${preview ? '?preview=1' : ''}#${new URLSearchParams({ d: id[1], tab, name })}` };
+    const u = new URL(url), id = u.hostname === 'docs.google.com' && u.pathname.match(/\/(document|spreadsheets)\/(?:u\/\d+\/)?d\/([\w-]{20,})/);
+    const get = (k) => u.searchParams.get(k) || new URLSearchParams(u.hash.slice(1)).get(k) || '', tab = get('tab'), gid = get('gid');
+    const want = !id ? null : id[1] === 'document' ? /^t\.[\w.-]+$/.test(tab) && { d: id[2], tab, name } : /^\d+$/.test(gid) && { s: id[2], gid, name };
+    if (want) return { href: `doc.html${preview ? '?preview=1' : ''}#${new URLSearchParams(want)}` };
   } catch { /* 원래 주소로 엽니다 */ }
   return { href: url, ...external };
 }

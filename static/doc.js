@@ -1,5 +1,5 @@
-// 휴대폰과 태블릿에서 구글 문서의 정해진 탭을 보여 줍니다. 주소는 home.js의 linkTo가 만듭니다.
-// 구글 문서 번호와 탭 번호만 받으므로 다른 사이트는 이 화면에 띄울 수 없습니다.
+// 휴대폰과 태블릿에서 구글 문서의 정해진 탭과 구글 시트의 정해진 시트를 보여 줍니다. 주소는 home.js의 linkTo가 만듭니다.
+// 구글 문서와 시트의 번호만 받으므로 다른 사이트는 이 화면에 띄울 수 없습니다.
 const $ = (id) => document.getElementById(id);
 
 if (new URLSearchParams(location.search).get('preview') === '1') $('back').href = 'index.html?preview=1';
@@ -23,10 +23,10 @@ $('size').onclick = () => { whole = !whole; fit(); };
 addEventListener('resize', fit);
 
 function show() {
-  const want = new URLSearchParams(location.hash.slice(1)), id = want.get('d') || '', tab = want.get('tab') || '';
+  const want = new URLSearchParams(location.hash.slice(1)), sheet = want.get('s') || '', id = sheet || want.get('d') || '', tab = want.get(sheet ? 'gid' : 'tab') || '';
   const old = document.querySelector('iframe');
   if (old) old.remove();
-  if (!/^[\w-]{20,}$/.test(id) || !/^t\.[\w.-]+$/.test(tab)) {
+  if (!/^[\w-]{20,}$/.test(id) || !(sheet ? /^\d+$/ : /^t\.[\w.-]+$/).test(tab)) {
     $('note').textContent = '문서 주소가 올바르지 않습니다. 첫 화면에서 다시 눌러 주세요.';
     $('open').hidden = $('size').hidden = true;
     return;
@@ -35,14 +35,16 @@ function show() {
   document.title = name;
   $('name').textContent = name;
   // mobilebasic 주소를 처음부터 쓰면 구글이 탭 번호를 지우지 않습니다.
-  const url = `https://docs.google.com/document/d/${id}/mobilebasic?tab=${encodeURIComponent(tab)}`;
-  $('open').href = url;
+  // 시트는 preview 주소를 쓰면 시트 번호가 남고, 아래에 다른 시트로 가는 단추도 나옵니다. 고치려면 '원본'을 누릅니다.
+  const url = sheet ? `https://docs.google.com/spreadsheets/d/${id}/preview?gid=${tab}#gid=${tab}` : `https://docs.google.com/document/d/${id}/mobilebasic?tab=${encodeURIComponent(tab)}`;
+  $('open').href = sheet ? `https://docs.google.com/spreadsheets/d/${id}/edit?gid=${tab}#gid=${tab}` : url;
+  $('open').textContent = sheet ? '원본' : '새 창';
   $('open').hidden = false;
   const frame = document.createElement('iframe');
   frame.title = name;
   frame.src = url;
   document.querySelector('.doc-body').append(frame);
-  whole = /일정|달력|시간표/.test(name);
+  whole = !sheet && /일정|달력|시간표/.test(name); // 시트는 안에서 옆으로 밀어 볼 수 있어 글자가 큰 쪽으로 엽니다
   fit();
 }
 show();

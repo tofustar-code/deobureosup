@@ -1,7 +1,7 @@
-// 생기부 확인: 권한이 있는 교직원이 맡은 학급의 초안을 보고 내려받습니다.
+// 진로활동 확인: 권한이 있는 교직원이 맡은 학급의 초안을 보고 내려받습니다.
 // 받은 내용은 이 창에만 있고 기기에 저장하지 않습니다. 무엇을 볼 수 있는지는 서버가 정합니다.
-import { $, api, dressSite, el, onReturn, preview, session, toast } from './common.js?v=20261229e';
-import { download, makeBook } from './excel.js?v=20261229e';
+import { $, api, dressSite, el, onReturn, preview, session, toast } from './common.js?v=20261230a';
+import { download, makeBook } from './excel.js?v=20261230a';
 
 const view = $('#view'), enc = new TextEncoder(), LIMIT = 1500;
 const bytes = (s) => enc.encode(s).length, day = (ms) => new Date(ms).toLocaleDateString('ko-KR', { month: 'long', day: 'numeric' });
@@ -9,6 +9,8 @@ let me = null, at = null, rows = [], find = '', tab = '';
 
 if (!preview && !session.token) location.replace('login.html');
 dressSite();
+const title = (name) => { if (name) { document.title = `${name} | 더불어숲`; $('h1').textContent = name; } }; // 관리자가 정한 이름
+title(!preview && session.lastHome?.me?.recordsName);
 async function call(path, body = {}) {
   try { return await api(path, { ...body, ticket: me?.ticket || '' }); } catch (e) {
     if (e.status === 401) { if (!preview) { session.clear(); location.replace('login.html'); } }
@@ -27,8 +29,8 @@ function lock(message = '') {
   pin.focus();
 }
 async function enter(pin) {
-  me = await call('/api/records/open', { pin });
-  if (!me.classes.length) { view.replaceChildren(el('p', { class: 'empty' }, '지금 볼 수 있는 생기부 초안이 없습니다.')); return; }
+  me = await call('/api/records/open', { pin }); title(me.menu);
+  if (!me.classes.length) { view.replaceChildren(el('p', { class: 'empty' }, '지금 볼 수 있는 초안이 없습니다.')); return; }
   await pick(me.classes[0].grade, me.classes[0].cls);
 }
 
@@ -70,7 +72,7 @@ function draw(loading) {
     el('div', { id: 'records' }));
   if (!loading) list();
   $('#sign')?.remove();
-  document.body.append(el('p', { id: 'sign' }, `${label()} 생기부 초안 · ${me.name} · ${new Date().toLocaleString('ko-KR')} · 학생 개인정보이므로 쓴 뒤 파기`));
+  document.body.append(el('p', { id: 'sign' }, `${label()} 진로활동 초안 · ${me.name} · ${new Date().toLocaleString('ko-KR')} · 학생 개인정보이므로 쓴 뒤 파기`));
 }
 function list() {
   const people = new Map();
@@ -105,7 +107,7 @@ async function save() {
   const all = tabs();
   if (!all.length) return toast('내려받을 내용이 없습니다.');
   await call('/api/records/saved', { ...at, kind: 'file' });
-  download(await makeBook(all.map((t) => ({ name: `${t.kind === '종합' ? '종합' : t.kind.replace(/^진로(?=검사)|활동$/g, '')}_${t.title}`, widths: [10, 10, 14, 12, 90, 9, 11], rows: [['학번', '성명', '영역', '과목', '특기사항', '바이트', '교사 확인'], ...t.rows.map((r) => [r.no, r.name, r.area, r.subject, r.text, bytes(r.text), r.checked ? '확인' : '확인 전'])] }))), `${label()} 생기부 초안.xlsx`);
+  download(await makeBook(all.map((t) => ({ name: `${t.kind === '종합' ? '종합' : t.kind.replace(/^진로(?=검사)|활동$/g, '')}_${t.title}`, widths: [10, 10, 14, 12, 90, 9, 11], rows: [['학번', '성명', '영역', '과목', '특기사항', '바이트', '교사 확인'], ...t.rows.map((r) => [r.no, r.name, r.area, r.subject, r.text, bytes(r.text), r.checked ? '확인' : '확인 전'])] }))), `${label()} 진로활동 초안.xlsx`);
 }
 async function print() { await call('/api/records/saved', { ...at, kind: 'print' }); window.print(); }
 
