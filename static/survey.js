@@ -1,6 +1,6 @@
 // 설문 결과 정리. 파일은 브라우저 안에서만 읽고 어디에도 저장하지 않습니다.
-import { $, dressSite, el } from './common.js?v=20261230c';
-import { download, makeBook, open } from './excel.js?v=20261230c';
+import { $, dressSite, el } from './common.js?v=20261230d';
+import { download, makeBook, open } from './excel.js?v=20261230d';
 
 dressSite();
 const KIND = { one: '객관식(하나 고르기)', many: '객관식(여러 개 고르기)', text: '주관식', skip: '빼기' }, MASK = '○○○', FEW = 5;
@@ -8,7 +8,7 @@ const tidy = (s) => String(s ?? '').normalize('NFC').replace(/\s+/g, ' ').trim()
 const squeeze = (s) => tidy(s).replace(/\s/g, '');
 
 // ---------- 개인정보 ----------
-const MAIL = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g, PHONE = /(?<!\d)0\d{1,2}[-.\s]?\d{3,4}[-.\s]?\d{4}(?!\d)/g, NUMBER = /(?<!\d)[1-3]\d{4}(?!\d)/g, SEAT = /[1-3]\s*학년\s*\d{1,2}\s*반\s*\d{1,2}\s*번|\d{1,2}\s*반\s*\d{1,2}\s*번/g;
+const MAIL = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g, PHONE = /(?<!\d)0\d{1,2}[-.\s]?\d{3,4}[-.\s]?\d{4}(?!\d)/g, NUMBER = /(?<!\d)(?:[1-3]\d{4}|[1-3][1-9](?:0[1-9]|[1-4]\d))(?!\d|\s*(?:년|원|명|점|개|시|분|번째))/g, SEAT = /[1-3]\s*학년\s*\d{1,2}\s*반\s*\d{1,2}\s*번|\d{1,2}\s*반\s*\d{1,2}\s*번/g;
 const PRIVATE = /이름|성명|학번|이메일|메일주소|e-?mail|전화|연락처|휴대폰|핸드폰|생년월일|주소|아이디|사용자|닉네임|username|서명/i;
 const WHEN = /타임스탬프|timestamp|(제출|응답|시작|완료)(한)?(시각|시간|일시)/i;
 const matches = (re, s) => { re.lastIndex = 0; return re.test(s); };
@@ -18,7 +18,7 @@ function privacy(head, values) {
   if (WHEN.test(h) && h.length <= 14) return { why: '응답한 시각', fixed: true };
   if (most(MAIL)) return { why: '이메일', fixed: true };
   if (most(PHONE)) return { why: '전화번호', fixed: true };
-  if (most(/^\s*[1-3]\d{4}\s*$/) || (most(NUMBER) && new Set(values).size / values.length > 0.8)) return { why: '학번', fixed: true };
+  if (most(/^\s*(?:[1-3]\d{4}|[1-3][1-9](?:0[1-9]|[1-4]\d))\s*$/) || (most(NUMBER) && new Set(values).size / values.length > 0.8)) return { why: '학번', fixed: true };
   if (/^(번호|출석번호|순번|연번|no\.?)$/i.test(h)) return { why: '번호' };
   if (PRIVATE.test(h) && (h.length <= 14 || /(본인|자신|학번|이름|성명).*(적|쓰|써|입력|작성|기재)/.test(h))) return { why: '이름이나 연락처' };
   return null;
@@ -240,7 +240,7 @@ async function give(make, ext) {
   try { download(await make(), `${fileName()}.${ext}`); say('#saved', `${fileName()}.${ext} 파일을 받았습니다. 보통 다운로드 폴더에 있습니다.`); } catch (e) { console.error(e); say('#saved', '파일을 만들지 못했습니다. 다시 눌러 주세요.', true); }
 }
 $('#xlsx').onclick = () => give(() => makeBook(sheets()), 'xlsx');
-$('#hwpx').onclick = () => give(async () => (await import('./hwpx.js?v=20261230c')).makeHwpx(title(), lines()), 'hwpx');
+$('#hwpx').onclick = () => give(async () => (await import('./hwpx.js?v=20261230d')).makeHwpx(title(), lines()), 'hwpx');
 
 // ---------- 연습용 자료(모두 지어낸 것) ----------
 const SAMPLE = [

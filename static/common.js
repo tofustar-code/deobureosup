@@ -1,5 +1,5 @@
 // 모든 화면이 함께 쓰는 기능
-import { SERVER } from './config.js?v=20261230c';
+import { SERVER } from './config.js?v=20261230d';
 
 // 조금 오래된 브라우저(2022년 이전)에는 없는 기능을 채웁니다.
 AbortSignal.timeout ??= (ms) => { const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal; };
@@ -263,4 +263,15 @@ export async function loadView(path) {
     if (e.status === 401) return leave();
     throw e;
   }
+}
+
+// ---------- 학번 ----------
+// 화면과 엑셀에서는 네 자리(1829)로 쓰고, 서버에는 예전처럼 다섯 자리(10829)로 둡니다. 이미 올린 초안과 끊어지지 않게 하려는 것입니다
+export const shortNo = (v) => String(v).replace(/^([1-3])0([1-9]\d{2})$/, '$1$2');
+export const longNo = (v) => String(v).trim().replace(/^([1-3])([1-9](?:0[1-9]|[1-4]\d))$/, (_, g, rest) => `${g}0${rest}`);
+// 만족도 결과 한 건을 표로 그립니다. 관리자 화면과 교직원 화면이 함께 씁니다
+export function surveyTable(s) {
+  const n = (x) => x.counts.reduce((a, b) => a + b, 0), mean = (x) => x.counts.reduce((a, c, i) => a + c * (5 - i), 0) / n(x), two = (v) => (Math.round(v * 100 + 1e-6) / 100).toFixed(2);
+  return el('div', { class: 'scroll' }, el('table', { class: 'survey-table' }, el('thead', {}, el('tr', {}, ['구분', '문항', '5점', '4점', '3점', '2점', '1점', '평균'].map((h) => el('th', {}, h)))),
+    el('tbody', {}, s.items.map((x) => el('tr', {}, el('td', {}, x.group), el('td', {}, x.q), x.counts.map((c) => el('td', {}, `${c}명 (${((c / n(x)) * 100).toFixed(1)}%)`)), el('td', {}, el('b', {}, two(mean(x)))))))));
 }

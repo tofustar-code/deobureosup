@@ -1,7 +1,7 @@
 // 진로활동 확인: 권한이 있는 교직원이 맡은 학급의 초안을 보고 내려받습니다.
 // 받은 내용은 이 창에만 있고 기기에 저장하지 않습니다. 무엇을 볼 수 있는지는 서버가 정합니다.
-import { $, api, dressSite, el, onReturn, preview, session, toast } from './common.js?v=20261230c';
-import { download, makeBook } from './excel.js?v=20261230c';
+import { $, api, dressSite, el, onReturn, preview, session, shortNo, surveyTable, toast } from './common.js?v=20261230d';
+import { download, makeBook } from './excel.js?v=20261230d';
 
 const view = $('#view'), enc = new TextEncoder(), LIMIT = 1500;
 const bytes = (s) => enc.encode(s).length, day = (ms) => new Date(ms).toLocaleDateString('ko-KR', { month: 'long', day: 'numeric' });
@@ -30,8 +30,18 @@ function lock(message = '') {
 }
 async function enter(pin) {
   me = await call('/api/records/open', { pin }); title(me.menu);
-  if (!me.classes.length) { view.replaceChildren(el('p', { class: 'empty' }, '지금 볼 수 있는 초안이 없습니다.')); return; }
+  if (!me.classes.length) { view.replaceChildren(surveys(), el('p', { class: 'empty' }, '지금 볼 수 있는 초안이 없습니다.')); return; }
   await pick(me.classes[0].grade, me.classes[0].cls);
+}
+
+// ---------- 만족도 결과(통계만) ----------
+let opened = false;
+function surveys() {
+  const all = me.surveys || []; // 예전 서버에는 없습니다
+  if (!all.length) return '';
+  const box = el('details', { class: 'record-survey', open: opened }, el('summary', {}, `만족도 조사 결과 ${all.length}건`), all.map((s) => el('section', {}, el('h3', {}, s.title), el('p', { class: 'hint' }, [s.date.replaceAll('-', '. '), s.target, `응답 ${s.people}명`].filter(Boolean).join(' · ')), surveyTable(s))));
+  box.addEventListener('toggle', () => { opened = box.open; });
+  return box;
 }
 
 // ---------- 학급 고르기 ----------
@@ -41,7 +51,7 @@ async function pick(grade, cls) {
   at = { grade, cls }; rows = []; draw(true);
   const got = await call('/api/records/list', at);
   if (mine !== turn) return; // 그 사이 다른 학급을 골랐으면 버립니다
-  rows = got.rows; if (!tabs().some((t) => t.key === tab)) tab = tabs()[0]?.key || ''; find = ''; draw();
+  rows = got.rows.map((r) => ({ ...r, no: shortNo(r.no) })); if (!tabs().some((t) => t.key === tab)) tab = tabs()[0]?.key || ''; find = ''; draw();
 }
 const quiet = (fn) => async (...a) => { try { await fn(...a); } catch (e) { if (e.status !== 423) toast(e.message); } };
 const label = () => `${at.grade}학년 ${at.cls ? `${at.cls}반` : '전체'}`;
@@ -59,7 +69,7 @@ function draw(loading) {
   const chip = (text, on, run) => el('button', { type: 'button', class: 'chip', 'aria-pressed': String(on), onclick: quiet(run) }, text);
   const c = me.classes.filter((x) => x.grade === at.grade && (!at.cls || x.cls === at.cls)), until = Math.min(...c.map((x) => x.until));
   const sheets = tabs(), now = sheets.find((t) => t.key === tab), kinds = [...new Set(sheets.map((t) => t.kind))];
-  view.replaceChildren(
+  view.replaceChildren(surveys(),
     me.classes.length > 1 || whole.length ? el('div', { class: 'chips', role: 'group', 'aria-label': '학급' }, grades.flatMap((g) => [whole.includes(g) && chip(`${g}학년 전체`, at.grade === g && !at.cls, () => pick(g, 0)), ...me.classes.filter((x) => x.grade === g).map((x) => chip(`${g}-${x.cls}`, at.grade === g && at.cls === x.cls, () => pick(g, x.cls)))])) : '',
     el('div', { class: 'record-head' }, el('h2', {}, label()), loading ? '' : [
       el('button', { type: 'button', class: 'btn main', onclick: quiet(save) }, '모든 시트 엑셀로 내려받기'), el('button', { type: 'button', class: 'btn', onclick: quiet(print) }, '이 시트 인쇄')]),
@@ -81,9 +91,10 @@ function list() {
 }
 // 활동별 시트에서 우리 반의 빠진 번호. 초안에 나온 가장 큰 번호까지만 셉니다
 function absent(now) {
-  const good = (l) => l.map((r) => String(r.no)).filter((n) => /^[1-3]\d{4}$/.test(n)), have = new Set(good(now.rows)), top = new Map();
-  for (const n of good(rows)) top.set(n.slice(0, 3), Math.max(top.get(n.slice(0, 3)) || 0, +n.slice(3)));
-  return [...new Set([...have].map((n) => n.slice(0, 3)))].sort().map((c) => [`${c[0]}-${+c.slice(1)}`, Array.from({ length: top.get(c) }, (_, i) => i + 1).filter((i) => !have.has(c + String(i).padStart(2, '0')))]).filter(([, l]) => l.length).map(([c, l]) => `${c}: ${l.join(', ')}번`).join(' / ');
+  const seats = (l) => l.map((r) => /^([1-3])([1-9]|1\d|20)(\d{2})$/.exec(shortNo(r.no))).filter(Boolean).map((m) => [`${m[1]}-${m[2]}`, +m[3]]), have = new Map(), top = new Map();
+  for (const [c, n] of seats(now.rows)) { if (!have.has(c)) have.set(c, new Set()); have.get(c).add(n); }
+  for (const [c, n] of seats(rows)) top.set(c, Math.max(top.get(c) || 0, n));
+  return [...have.keys()].sort((x, y) => x.localeCompare(y, 'ko', { numeric: true })).map((c) => [c, Array.from({ length: top.get(c) }, (_, i) => i + 1).filter((i) => !have.get(c).has(i))]).filter(([, l]) => l.length).map(([c, l]) => `${c}: ${l.join(', ')}번`).join(' / ');
 }
 function block(r) {
   const n = bytes(r.text), whole = r.kind === '종합', box = el('div', { class: 'record-block' });

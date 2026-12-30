@@ -1,6 +1,6 @@
 // 관리자 화면의 '진로활동' 탭: 메뉴 이름과 보이기, 초안 올리기, 볼 수 있는 사람 정하기, 담임 의견 보기, 지우기
-import { $, dialog, el, toast } from './common.js?v=20261230c';
-import { open as openBook } from './excel.js?v=20261230c';
+import { $, dialog, el, longNo, shortNo, surveyTable, toast } from './common.js?v=20261230d';
+import { open as openBook } from './excel.js?v=20261230d';
 
 const AREAS = ['진로활동', '동아리활동', '자율·자치활동', '과목별 세특'], CLASSES = 12;
 const day = (ms) => new Date(ms).toLocaleDateString('ko-KR', { dateStyle: 'medium' }), tidy = (s) => String(s).replace(/\s/g, '');
@@ -15,6 +15,7 @@ const redraw = (data) => { if (kit.open()) draw(data); };
 
 function draw(data) {
   const { button, attempt } = kit, file = el('input', { type: 'file', accept: '.xlsx,.xlsm', hidden: true, onchange: attempt(async (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) await check(f, data); }) });
+  const rate = el('input', { type: 'file', accept: '.xlsx,.xlsm', hidden: true, onchange: attempt(async (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) await checkSurvey(f); }) });
   const table = (heads, rows) => el('div', { class: 'scroll' }, el('table', {}, el('thead', {}, el('tr', {}, heads.map((h) => el('th', {}, h)))), el('tbody', {}, rows.map((r) => el('tr', {}, r.map((c) => el('td', {}, c)))))));
   const remove = (body, what) => attempt(async () => { if (confirm(`${what}의 진로활동 초안을 지울까요? 담임 의견도 함께 지워지며 되돌릴 수 없습니다.`)) { redraw(await kit.call('/api/admin/records/remove', body)); toast('지웠습니다.'); } });
   const people = data.users.filter((u) => u.scope), what = (x) => (x.kind === '종합' ? ['종합', x.area, x.subject] : [x.kind, x.title]).filter(Boolean).join(' · ');
@@ -30,7 +31,10 @@ function draw(data) {
       data.classes.length > 0 && el('h3', {}, '학급별'),
       data.classes.length ? table(['학급', '학생', '종합', '활동별 시트', '교사 확인 전', '올린 날', '볼 수 있는 날', ''], data.classes.map((c) => [`${c.grade}학년 ${c.cls}반`, `${c.people}명`, c.areas.join(', ') || '없음', `${c.tabs}장`, c.unchecked ? `${c.unchecked}칸` : '없음', day(c.at), `${day(c.until)}까지`, button('지우기', remove({ grade: c.grade, cls: c.cls }, `${c.grade}학년 ${c.cls}반`), 'small')])) : el('p', { class: 'hint' }, '아직 올린 초안이 없습니다.'),
       data.tabs.length ? [el('h3', {}, '활동별 시트'), table(['종류', '활동', '학급', '학생', '올린 날', '담임 화면', ''], data.tabs.map((t) => [t.kind, t.title, t.classes.join(', '), `${t.people}명`, day(t.at), data.show.includes(t.kind) ? '보임' : '숨김', button('지우기', remove({ kind: t.kind, title: t.title }, `${t.kind} '${t.title}'`), 'small')]))] : ''),
-    data.notes.length ? el('section', { class: 'panel' }, el('div', { class: 'panel-head' }, el('h2', {}, `담임 의견 ${data.notes.length}건`)), el('p', { class: 'hint' }, '고친 초안을 다시 올리면 그 글에 남긴 의견은 지워집니다.'), table(['학생', '글', '의견', '남긴 사람'], data.notes.map((n) => [`${n.no} ${n.name}`, what(n), n.note, n.by]))) : '',
+    data.surveys ? el('section', { class: 'panel' }, el('div', { class: 'panel-head' }, el('h2', {}, `만족도 결과 ${data.surveys.length}건`), button('만족도 엑셀 올리기', () => rate.click(), 'main'), rate),
+      el('p', { class: 'hint' }, `생기부 자동출력에서 내려받은 '만족도 조사 결과' 엑셀을 올립니다. 문항별 응답 수만 저장하고 학생 의견은 올리지 않습니다. ${data.show.includes('만족도') ? '지금 권한이 있는 사람에게 보입니다.' : "지금 숨겨져 있습니다. 위의 '담임에게 보여 줄 항목'에서 만족도를 고르면 보입니다."}`),
+      data.surveys.length ? table(['활동', '활동일', '대상', '응답', '볼 수 있는 날', ''], data.surveys.map((s) => [s.title, s.date || '-', s.target, `${s.people}명`, `${day(s.until)}까지`, button('지우기', attempt(async () => { if (confirm(`'${s.title}' 만족도 결과를 지울까요? 되돌릴 수 없습니다.`)) { redraw(await kit.call('/api/admin/records/survey/remove', { id: s.id })); toast('지웠습니다.'); } }), 'small')])) : '') : el('p', { class: 'hint' }, '만족도 결과 올리기는 새 서버 코드를 배포하면 나옵니다.'),
+    data.notes.length ? el('section', { class: 'panel' }, el('div', { class: 'panel-head' }, el('h2', {}, `담임 의견 ${data.notes.length}건`)), el('p', { class: 'hint' }, '고친 초안을 다시 올리면 그 글에 남긴 의견은 지워집니다.'), table(['학생', '글', '의견', '남긴 사람'], data.notes.map((n) => [`${shortNo(n.no)} ${n.name}`, what(n), n.note, n.by]))) : '',
     el('section', { class: 'panel' }, el('div', { class: 'panel-head' }, el('h2', {}, `볼 수 있는 사람 ${people.length}명`), button('권한 정하기', () => scopes(data), 'main')),
       el('p', { class: 'hint' }, `${data.year}학년도 권한입니다. 3월 1일이 되면 저절로 끝나므로 새 학년에 다시 정합니다. 이 관리자 화면에서는 모든 학급을 볼 수 있습니다.`),
       people.length ? table(['성명', '볼 수 있는 학급'], people.map((u) => [u.name, name(u.scope)])) : el('p', { class: 'hint' }, '아직 권한을 준 사람이 없습니다.')));
@@ -63,11 +67,25 @@ function read(book) {
     for (let c = 1; c <= sheet.cols; c++) at[tidy(sheet.top(c, r))] ??= c;
     if (!at.학번 || !at.성명 || !at.영역 || !at.특기사항) continue;
     const get = (k, n) => (at[k] ? sheet.text(at[k], n).trim() : '');
-    for (let n = r + 1; n <= sheet.rows; n++) { const x = { no: get('학번', n), name: get('성명', n), area: get('영역', n), subject: get('과목', n), kind: get('활동종류', n) || '종합', title: get('활동', n), text: get('특기사항', n), checked: !at.교사확인 || get('교사확인', n) === '확인' }; if (x.no || x.name || x.text) rows.push(x); }
+    for (let n = r + 1; n <= sheet.rows; n++) { const x = { no: longNo(get('학번', n)), name: get('성명', n), area: get('영역', n), subject: get('과목', n), kind: get('활동종류', n) || '종합', title: get('활동', n), text: get('특기사항', n), checked: !at.교사확인 || get('교사확인', n) === '확인' }; if (x.no || x.name || x.text) rows.push(x); }
     break;
   }
   if (!rows.length) throw new Error('학번, 성명, 영역, 특기사항 열을 찾지 못했습니다. 생기부 자동출력에서 내려받은 엑셀을 올려 주세요.');
   return rows;
+}
+// 만족도 엑셀에서 '만족도 개요'와 '문항별 결과' 시트만 읽습니다. 의견 시트는 읽지도 보내지도 않습니다
+async function checkSurvey(file) {
+  const book = await openBook(file), about = book.sheets.find((s) => s.name === '만족도 개요'), sheet = book.sheets.find((s) => s.name === '문항별 결과');
+  if (!about || !sheet) throw new Error("'만족도 개요'와 '문항별 결과' 시트를 찾지 못했습니다. 생기부 자동출력에서 받은 만족도 엑셀을 올려 주세요.");
+  const info = {}; for (let r = 1; r <= about.rows; r++) info[tidy(about.text(1, r))] = about.text(2, r).trim();
+  const at = {}; for (let c = 1; c <= sheet.cols; c++) at[tidy(sheet.text(c, 1))] ??= c;
+  if (['구분', '문항', '5점', '4점', '3점', '2점', '1점'].some((k) => !at[k])) throw new Error('문항별 결과의 제목 줄이 다릅니다. 내려받은 엑셀을 고치지 않고 올려 주세요.');
+  const items = []; for (let r = 2; r <= sheet.rows; r++) if (sheet.text(at.문항, r).trim()) items.push({ group: sheet.text(at.구분, r).trim(), q: sheet.text(at.문항, r).trim(), counts: [5, 4, 3, 2, 1].map((k) => +sheet.text(at[`${k}점`], r) || 0) });
+  const s = { title: info.활동 || '', date: info.활동일 || '', target: info.대상 || '전체', people: +info.응답수 || 0, items }, iso = (ms) => new Date(ms + 324e5).toISOString().slice(0, 10);
+  const until = el('input', { type: 'date', value: iso(Date.now() + 60 * 864e5), min: iso(Date.now()), max: iso(Date.now() + 365 * 864e5), required: true });
+  const go = kit.button('올리기', kit.attempt(async () => { const next = await kit.call('/api/admin/records/survey', { ...s, until: until.value }); d.close(); redraw(next); toast('만족도 결과를 올렸습니다.'); }), 'main');
+  const d = dialog('만족도 결과 올리기', el('div', {}, el('p', {}, el('b', {}, s.title), ` · ${s.target} · 응답 ${s.people}명`), surveyTable(s), el('p', { class: 'hint' }, '이 표만 올라갑니다. 같은 활동, 같은 날, 같은 대상의 결과가 있으면 새 것으로 바뀝니다.'),
+    el('label', { class: 'field' }, el('span', {}, '볼 수 있는 마지막 날'), until), el('div', { class: 'actions' }, kit.button('취소', () => d.close()), go)), { wide: true });
 }
 async function check(file, data) {
   // 고르는 단위: 종합은 영역마다, 활동별 시트는 종류마다
