@@ -1,5 +1,5 @@
 // 가정통신문 초안. 정해 둔 문장에 입력한 내용을 넣어 만듭니다. 적지 않은 내용은 지어내지 않고 그 줄을 뺍니다.
-import { $, dressSite, el, toast } from './common.js?v=20261230b';
+import { $, dressSite, el, toast } from './common.js?v=20261230c';
 
 dressSite();
 const KEY = 'deobureosup-letter', FROM = '천안서여자중학교장';

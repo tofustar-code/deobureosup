@@ -1,6 +1,6 @@
-import { COLORS, colorOf, $, admin, api, dialog, el, getPhoto, loadSmall, onReturn, shrinkSmall, toast } from './common.js?v=20261230b';
-import { qrSvg } from './qr.js?v=20261230b';
-import { recordsTab } from './admin-records.js?v=20261230b';
+import { COLORS, colorOf, $, admin, api, dialog, el, getPhoto, loadSmall, onReturn, shrinkSmall, toast } from './common.js?v=20261230c';
+import { qrSvg } from './qr.js?v=20261230c';
+import { recordsTab } from './admin-records.js?v=20261230c';
 
 const app = $('#app');
 const newId = () => crypto.randomUUID().slice(0, 8);
@@ -43,7 +43,7 @@ function showLogin(message = '') {
 }
 
 // ---------- 틀 ----------
-const TABS = { screen: ['메인 화면', screenTab], memories: ['더불어추억', memoriesTab], users: ['교직원', usersTab], records: ['진로활동', () => recordsTab({ call, button, attempt, open: () => tab === 'records' && state })], logs: ['접속 기록', logsTab], backup: ['백업·되돌리기', backupTab] };
+const TABS = { screen: ['메인 화면', screenTab], memories: ['더불어 추억', memoriesTab], users: ['교직원', usersTab], records: ['진로활동', () => recordsTab({ call, button, attempt, open: () => tab === 'records' && state })], logs: ['접속 기록', logsTab], backup: ['백업·되돌리기', backupTab] };
 // 저장하지 못한 채 로그아웃되면 이 창에 잠시 두었다가, 다시 로그인하면 이어서 저장합니다.
 const LEFT = 'deobureosup-unsaved';
 async function start(given) {
@@ -218,7 +218,7 @@ function noticeState(n) {
 // 화면 글자: 비워 두면 기본 글자가 나옵니다.
 const SITE = [
   ['title', '첫 화면 제목', '천안서여자중학교 교무업무 플랫폼', 60], ['school', '로그인 화면 이름', '천안서여자중학교 교직원', 40], ['footer', '바닥글', '천안서여자중학교 더불어숲', 60],
-  ['memories', '사진 메뉴 이름', '더불어추억', 14], ['memoriesHint', '사진 화면 안내', '사진을 누르면 크게 볼 수 있습니다.', 100],
+  ['memories', '사진 메뉴 이름', '더불어 추억', 14], ['memoriesHint', '사진 화면 안내', '사진을 누르면 크게 볼 수 있습니다.', 100],
   ['slip', '접속 안내장 아래 문구', '받은 날부터 14일 안에 접속해 주세요. 접속한 뒤에는 이 안내장을 폐기해 주세요.', 200]];
 const siteText = (key) => state?.content.site[key] || SITE.find(([k]) => k === key)[2];
 const editSite = () => editor('화면 글자 수정', SITE.map(([k, label, first, max]) => field(label, k, state.content.site[k] || '', { maxlength: max, placeholder: first })).concat(el('p', { class: 'hint' }, '비워 두면 흐리게 보이는 기본 글자가 나옵니다.')), (f) => {
@@ -323,7 +323,7 @@ async function fillSmalls() {
 function memoriesTab() {
   fillSmalls();
   const sorted = [...state.content.memories].sort((a, b) => b.start.localeCompare(a.start));
-  $('#view').replaceChildren(bar(), el('section', { class: 'panel' }, el('div', { class: 'panel-head' }, el('h2', {}, '더불어추억'), button('추억 추가', () => editMemory(), 'small')), smallNote,
+  $('#view').replaceChildren(bar(), el('section', { class: 'panel' }, el('div', { class: 'panel-head' }, el('h2', {}, '더불어 추억'), button('추억 추가', () => editMemory(), 'small')), smallNote,
     sorted.length ? sorted.map((m) => el('div', { class: `row ${m.hidden ? 'off' : ''}` }, el('button', { type: 'button', class: 'open', onclick: () => editMemory(m) }, m.title,
       el('small', {}, `${m.start}${m.end ? ` ~ ${m.end}` : ''} · 사진 ${m.posts.filter((p) => p.photo).length}장${m.hidden ? ' · 숨김' : ''}`)))) : el('p', { class: 'hint' }, '등록된 추억이 없습니다.')));
 }
