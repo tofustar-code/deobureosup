@@ -33,6 +33,14 @@
 .note:empty { display: none; }
 .tool .more { margin-top: 18px; } .tool .more summary { padding: 8px 0; font-weight: 700; cursor: pointer; }
 
+/* 가정통신문 */
+.letter, .letter .field input, .letter textarea { font-size: 20px; } .letter .field input, .letter .btn { min-height: 58px; } .letter .btn { font-size: 19px; }
+.letter .hint, .letter .field small { font-size: 18px; } .letter .how ol { font-size: 20px; }
+#plan h3 { margin-top: 20px; }
+.plan-rows { margin: 0; padding: 0; list-style: none; }
+.plan-rows li { display: flex; flex-wrap: wrap; gap: 0 12px; align-items: end; padding: 0 0 14px; border-bottom: 1px solid var(--line); }
+.plan-rows .field { flex: 0 1 165px; min-width: 0; } .plan-rows .field:has([maxlength]) { flex: 1 1 190px; } .plan-rows .btn { margin-top: 12px; } .plan-rows input { width: 100%; }
+
 /* 설문 결과 정리 */
 .drop { display: grid; gap: 4px; margin-top: 14px; padding: 34px 20px; border: 3px dashed var(--edge); border-radius: var(--round); background: var(--paper); font-size: 21px; text-align: center; cursor: pointer; }
 .drop:hover, .drop.over, .drop:focus-within { border-color: var(--green); background: var(--green-soft); }
@@ -57,5 +65,7 @@
 @media (max-width: 640px) {
   .step { padding: 18px 14px; } .tool h1 { font-size: 26px; }
   .pair, .cols li, .answers li { grid-template-columns: 1fr; }
+  .letter .plan-rows [type=time] { padding-inline: 8px 4px; font-size: 18px; }
+  .plan-rows .field { flex: 1 1 calc(50% - 6px); } .plan-rows .field:has([type=date]), .plan-rows .field:has([maxlength]), .plan-rows .btn { flex: 1 1 100%; }
   .result .gauge { display: none; } .result th, .result td { padding: 8px; } .result .n { width: 70px; }
 }

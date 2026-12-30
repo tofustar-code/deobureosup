@@ -1,7 +1,7 @@
 // 한글 파일(.hwpx) 만들기. '0. 공용 자료\한글 문서 만들기\한글 문서 만들기.mjs'를 브라우저용으로 줄인 것입니다.
 // makeHwpx(제목, 줄들) → Blob. 줄: { h: 큰 항목 } { s: 작은 항목 } { p: 글 } { li: 목록 } { small: 작은 글씨 } { table: 줄들, widths: 비율, right: 오른쪽에 맞출 열 }
-import { crc32, pack, writeZip } from './excel.js?v=20261230f';
-import * as frame from './hwpx-frame.js?v=20261230f';
+import { crc32, pack, writeZip } from './excel.js?v=20261230g';
+import * as frame from './hwpx-frame.js?v=20261230g';
 
 const X = '<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>', MAIN = '#234B43', LINE = '#B9C4BF', WIDTH = 47624;
 const esc = (t) => String(t).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g, '').replace(/\s*\n\s*/g, ' ').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
