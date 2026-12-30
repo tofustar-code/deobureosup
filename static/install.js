@@ -1,5 +1,5 @@
 // 로그인 화면과 '내 계정' 창의 앱 설치 버튼. 바로 설치할 수 있는 브라우저에서는 설치 창을 열고, 아니면 기기에 맞는 방법을 알려 줍니다.
-import { $, dialog, el } from './common.js?v=20261230a';
+import { $, dialog, el } from './common.js?v=20261230b';
 
 const ua = navigator.userAgent, touch = navigator.maxTouchPoints > 1;
 const iphone = /iPhone|iPod/.test(ua), ios = iphone || /iPad/.test(ua) || (/Macintosh/.test(ua) && touch); // 아이패드는 맥이라고 알리기도 합니다

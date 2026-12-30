@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<!-- connect-src가 없으므로(기본값 none) 이 화면은 어떤 자료도 밖으로 보낼 수 없습니다. 바꾸지 마세요. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#ffffff">
+<title>설문 결과 정리 | 더불어숲</title>
+<link rel="icon" href="../static/icon-192.png">
+<link rel="stylesheet" href="../static/style.css?v=20261230b">
+<link rel="stylesheet" href="../static/tools.css?v=20261230b">
+<script type="module" src="../static/survey.js?v=20261230b"></script>
+</head>
+<body>
+<header class="top"><div class="top-in">
+  <a class="logo" href="../index.html"><img src="../static/logo.webp" alt="더불어숲" width="97" height="42"></a>
+  <nav class="menu" aria-label="주 메뉴"><a href="../index.html">첫 화면</a><a href="../tools.html" aria-current="page">업무 도구</a><a href="../memories.html" data-site="memories">더불어추억</a></nav>
+</div></header>
+<main class="wrap tool">
+  <a class="back" href="../tools.html">← 업무 도구 목록</a>
+  <h1>설문 결과 정리</h1>
+  <section class="how"><h2>이렇게 쓰세요</h2>
+    <ol><li>설문 응답 엑셀 파일을 올립니다.</li><li>문항별 표와 의견 묶음을 보고, 고칠 곳을 고칩니다.</li><li>엑셀이나 한글 파일로 받습니다.</li></ol>
+  </section>
+
+  <section class="step"><h2>1단계. 엑셀 파일 올리기</h2>
+    <p class="hint">구글 설문에서 받은 .xlsx 파일을 올립니다. <b>파일은 이 기기 안에서만 읽습니다.</b> 서버로 보내거나 저장하지 않고, 창을 닫으면 사라집니다.</p>
+    <label class="drop" id="drop"><input type="file" id="file" accept=".xlsx,.xlsm"><b>여기를 눌러 엑셀 파일 고르기</b><small>파일을 끌어다 놓아도 됩니다</small></label>
+    <div class="bar"><button class="btn small" type="button" id="try">연습용 자료로 해 보기</button><button class="btn small" type="button" id="sample">연습용 엑셀 받기</button></div>
+    <label class="field" id="sheetBox" hidden><span>시트 고르기</span><select id="sheet"></select></label>
+    <div class="note" id="message" role="status"></div>
+  </section>
+
+  <section class="step" id="s2" hidden><h2>2단계. 문항 확인하기</h2>
+    <p class="hint">문항의 종류를 짐작해 골라 두었습니다. 다르면 바꿔 주세요. 이름, 학번, 이메일처럼 개인을 알아볼 수 있는 열은 뺐습니다.</p>
+    <ul class="cols" id="cols"></ul>
+  </section>
+
+  <section class="step" id="s3" hidden><h2>3단계. 결과 보기</h2>
+    <label class="field"><span>결과 제목</span><input id="title" maxlength="80" placeholder="예: 진로체험 만족도 조사 결과"></label>
+    <div class="note" id="few" role="status"></div>
+    <div id="results"></div>
+  </section>
+
+  <section class="step" id="s4" hidden><h2>4단계. 내려받기</h2>
+    <p>의견에 이름이나 누구인지 알 수 있는 말이 남아 있으면 아래 칸에 적어 가립니다. 적은 말은 모두 ○○○으로 바뀝니다.</p>
+    <div class="bar"><input id="word" class="word" maxlength="20" placeholder="가릴 말" aria-label="가릴 말"><button class="btn small" type="button" id="hide">가리기</button></div>
+    <div class="chips" id="hidden"></div>
+    <div id="suspects"></div>
+    <label class="check"><input type="checkbox" id="sure"><span class="confirm">개인을 알아볼 수 있는 말이 없는지 읽어 보았습니다.</span></label>
+    <div class="bar"><button class="btn main big" type="button" id="xlsx" disabled>엑셀로 받기</button><button class="btn main big" type="button" id="hwpx" disabled>한글로 받기</button></div>
+    <div class="note" id="saved" role="status"></div>
+  </section>
+</main>
+<footer class="foot"><div class="foot-in"><span data-site="footer">천안서여자중학교 더불어숲</span></div></footer>
+</body>
+</html>

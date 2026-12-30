@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<!-- connect-src가 없으므로(기본값 none) 이 화면은 어떤 자료도 밖으로 보낼 수 없습니다. 바꾸지 마세요. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#ffffff">
+<title>가정통신문 초안 | 더불어숲</title>
+<link rel="icon" href="../static/icon-192.png">
+<link rel="stylesheet" href="../static/style.css?v=20261230b">
+<link rel="stylesheet" href="../static/tools.css?v=20261230b">
+<script type="module" src="../static/letter.js?v=20261230b"></script>
+</head>
+<body>
+<header class="top"><div class="top-in">
+  <a class="logo" href="../index.html"><img src="../static/logo.webp" alt="더불어숲" width="97" height="42"></a>
+  <nav class="menu" aria-label="주 메뉴"><a href="../index.html">첫 화면</a><a href="../tools.html" aria-current="page">업무 도구</a><a href="../memories.html" data-site="memories">더불어추억</a></nav>
+</div></header>
+<main class="wrap tool">
+  <a class="back" href="../tools.html">← 업무 도구 목록</a>
+  <h1>가정통신문 초안</h1>
+  <section class="how"><h2>이렇게 쓰세요</h2>
+    <ol><li>행사 내용을 적습니다. 초안이 저절로 만들어집니다.</li><li>초안을 읽고 고칠 곳을 바로 고칩니다.</li><li>복사하기를 눌러 한글 문서에 붙여넣습니다.</li></ol>
+  </section>
+
+  <section class="step"><h2>1단계. 입력하기</h2>
+    <div class="kinds" id="kinds" role="group" aria-label="가정통신문 종류"></div>
+    <label class="field"><span>행사명</span><input data-f="name" id="name" maxlength="80" placeholder="예: 찾아가는 진로교육"></label>
+    <div class="pair">
+      <label class="field"><span>행사 날짜</span><input type="date" data-f="start" id="start" max="2099-12-31"></label>
+      <label class="field"><span>마지막 날 <small>(하루면 비워 두세요)</small></span><input type="date" data-f="end" max="2099-12-31"></label>
+      <label class="field"><span>시작 시각 <small>(선택)</small></span><input type="time" data-f="from"></label>
+      <label class="field"><span>끝 시각 <small>(선택)</small></span><input type="time" data-f="to"></label>
+      <label class="field"><span>장소</span><input data-f="place" id="place" maxlength="80" placeholder="예: 본교 시청각실"></label>
+      <label class="field"><span>대상</span><input data-f="target" id="target" maxlength="60" placeholder="예: 1학년 학생"></label>
+    </div>
+    <label class="field"><span>준비물 <small>(선택)</small></span><input data-f="bring" maxlength="120" placeholder="예: 필기도구, 물"></label>
+    <div class="pair">
+      <label class="field"><span>신청 방법 <small>(선택)</small></span><input data-f="apply" maxlength="120" placeholder="예: 신청서를 담임교사에게 제출"></label>
+      <label class="field"><span>신청 마감일 <small>(선택)</small></span><input type="date" data-f="due" max="2099-12-31"></label>
+      <label class="field"><span>문의처 <small>(선택)</small></span><input data-f="ask" maxlength="80" placeholder="예: 진로상담부"></label>
+      <label class="field"><span>보내는 날짜</span><input type="date" data-f="sent" id="sent" max="2099-12-31"></label>
+    </div>
+    <label class="field"><span>행사 소개 한두 문장 <small>(선택)</small></span><textarea data-f="intro" rows="2" maxlength="400" placeholder="예: 직업인을 직접 만나 여러 직업을 알아보는 시간입니다."></textarea></label>
+    <div class="note" id="warn" role="status"></div>
+  </section>
+
+  <section class="step"><h2>2단계. 초안 확인하기</h2>
+    <p class="hint">칸 안의 글은 바로 고칠 수 있습니다. 직접 고친 칸은 위의 입력을 바꿔도 그대로 둡니다.</p>
+    <div id="parts"></div>
+    <div class="note" id="copied" role="status"></div>
+    <div class="bar"><button class="btn main big" type="button" id="copy">복사하기</button><button class="btn" type="button" id="fresh">새로 쓰기</button></div>
+    <p class="hint">적은 내용은 이 창에만 남고, 창을 닫으면 사라집니다. 보내기 전에 날짜와 문의처를 한 번 더 확인하세요.</p>
+  </section>
+</main>
+<footer class="foot"><div class="foot-in"><span data-site="footer">천안서여자중학교 더불어숲</span></div></footer>
+</body>
+</html>

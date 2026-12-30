@@ -206,4 +206,11 @@ dialog h2 { font-size: 20px; }
   .gallery { grid-template-columns: 1fr 1fr; gap: 8px; }
   .tile-text { padding: 28px 10px 8px; font-size: 14px; }
 }
+/* 메뉴가 세 개라 휴대폰에서는 메뉴를 둘째 줄에 놓습니다 */
+@media (max-width: 480px) {
+  .top-in { flex-wrap: wrap; gap: 0 16px; }
+  .logo { padding: 8px 0; }
+  .menu { order: 3; width: 100%; gap: 22px; }
+  .menu a { min-height: 42px; font-size: 16px; }
+}
 @media print { body { display: block; min-height: 0; background: #fff; } }

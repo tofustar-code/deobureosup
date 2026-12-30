@@ -172,3 +172,4 @@ export function download(blob, name) {
   a.href = url; a.download = name; document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
+export { crc32, pack, writeZip }; // 한글 파일 만들기(hwpx.js)가 함께 씁니다

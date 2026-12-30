@@ -1,6 +1,6 @@
 // 관리자 화면의 '진로활동' 탭: 메뉴 이름과 보이기, 초안 올리기, 볼 수 있는 사람 정하기, 담임 의견 보기, 지우기
-import { $, dialog, el, toast } from './common.js?v=20261230a';
-import { open as openBook } from './excel.js?v=20261230a';
+import { $, dialog, el, toast } from './common.js?v=20261230b';
+import { open as openBook } from './excel.js?v=20261230b';
 
 const AREAS = ['진로활동', '동아리활동', '자율·자치활동', '과목별 세특'], CLASSES = 12;
 const day = (ms) => new Date(ms).toLocaleDateString('ko-KR', { dateStyle: 'medium' }), tidy = (s) => String(s).replace(/\s/g, '');

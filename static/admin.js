@@ -1,6 +1,6 @@
-import { COLORS, colorOf, $, admin, api, dialog, el, getPhoto, loadSmall, onReturn, shrinkSmall, toast } from './common.js?v=20261230a';
-import { qrSvg } from './qr.js?v=20261230a';
-import { recordsTab } from './admin-records.js?v=20261230a';
+import { COLORS, colorOf, $, admin, api, dialog, el, getPhoto, loadSmall, onReturn, shrinkSmall, toast } from './common.js?v=20261230b';
+import { qrSvg } from './qr.js?v=20261230b';
+import { recordsTab } from './admin-records.js?v=20261230b';
 
 const app = $('#app');
 const newId = () => crypto.randomUUID().slice(0, 8);
