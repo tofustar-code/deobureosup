@@ -1,6 +1,7 @@
-import { COLORS, colorOf, $, admin, api, dialog, el, getPhoto, loadSmall, onReturn, shrinkSmall, toast } from './common.js?v=20261230g';
-import { qrSvg } from './qr.js?v=20261230g';
-import { recordsTab } from './admin-records.js?v=20261230g';
+import { COLORS, colorOf, $, admin, api, dialog, el, getPhoto, loadSmall, onReturn, shrinkSmall, toast } from './common.js?v=20261231b';
+import { qrSvg } from './qr.js?v=20261231b';
+import { recordsTab } from './admin-records.js?v=20261231b';
+import { videosTab } from './admin-videos.js?v=20261231b';
 
 const app = $('#app');
 const newId = () => crypto.randomUUID().slice(0, 8);
@@ -43,7 +44,7 @@ function showLogin(message = '') {
 }
 
 // ---------- 틀 ----------
-const TABS = { screen: ['메인 화면', screenTab], memories: ['더불어 추억', memoriesTab], users: ['교직원', usersTab], records: ['진로활동', () => recordsTab({ call, button, attempt, open: () => tab === 'records' && state })], logs: ['접속 기록', logsTab], backup: ['백업·되돌리기', backupTab] };
+const TABS = { screen: ['메인 화면', screenTab], videos: ['영상', () => videosTab({ call, button, attempt, field, editor, open: () => tab === 'videos' && state })], memories: ['더불어 추억', memoriesTab], users: ['교직원', usersTab], records: ['진로활동', () => recordsTab({ call, button, attempt, open: () => tab === 'records' && state })], logs: ['접속 기록', logsTab], backup: ['백업·되돌리기', backupTab] };
 // 저장하지 못한 채 로그아웃되면 이 창에 잠시 두었다가, 다시 로그인하면 이어서 저장합니다.
 const LEFT = 'deobureosup-unsaved';
 async function start(given) {
@@ -235,7 +236,7 @@ function screenTab() {
   const c = state.content;
   $('#view').replaceChildren(bar(),
     el('section', { class: 'panel' }, el('div', { class: 'panel-head' }, el('h2', {}, '주요공지'), button('주요공지 추가', () => editNotice(), 'small')),
-      c.notices.length ? c.notices.map((n, i) => el('div', { class: 'row' }, el('button', { type: 'button', class: 'open', onclick: () => editNotice(n) }, n.title, el('small', {}, noticeState(n))), arrows(c.notices, i, n.title))) : el('p', { class: 'hint' }, '등록된 공지가 없습니다.')),
+      c.notices.length ? c.notices.map((n, i) => el('div', { class: 'row' }, el('button', { type: 'button', class: 'open', onclick: () => editNotice(n) }, n.title, el('small', {}, noticeState(n))), arrows(c.notices, i, n.title))) : el('p', { class: 'hint' }, '등록된 공지가 없습니다.'), el('p', { class: 'hint' }, '영상은 영상 탭에서 올리고 내립니다.')),
     el('section', { class: 'panel' }, el('div', { class: 'panel-head' }, el('h2', {}, '상단 문구'), button('수정', () => editor('상단 문구 수정', [field('문구', 'greeting', c.greeting, { maxlength: 100 }, '비워 두면 표시하지 않습니다.')], (f) => { c.greeting = f.greeting.trim(); save(); }), 'small')), el('p', { class: 'hint' }, c.greeting || '표시하지 않음')),
     el('section', { class: 'panel' }, el('div', { class: 'panel-head' }, el('h2', {}, '화면 글자'), button('수정', editSite, 'small')), el('dl', { class: 'site-list' }, SITE.slice(0, 5).flatMap(([k, label]) => [el('dt', {}, label), el('dd', {}, siteText(k))]))),
     el('section', { class: 'panel' }, el('div', { class: 'panel-head' }, el('h2', {}, '배경 계절')),

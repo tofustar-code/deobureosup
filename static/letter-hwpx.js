@@ -1,6 +1,6 @@
 // 본교 가정통신문 양식의 한글 파일(.hwpx)을 만듭니다. 글자와 문단 모양 번호는 letter-frame.js의 예시 문서 것입니다.
-import { crc32, pack, writeZip } from './excel.js?v=20261230g';
-import * as frame from './letter-frame.js?v=20261230g';
+import { crc32, pack, writeZip } from './excel.js?v=20261231b';
+import * as frame from './letter-frame.js?v=20261231b';
 
 const X = '<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>';
 const esc = (t) => String(t).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g, '').replace(/\s*\n\s*/g, ' ').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');

@@ -1,4 +1,4 @@
-import { $, colorOf, dressSite, el, loadView, onReturn, toast, warmPhotos, preview, session, setupAccount } from './common.js?v=20261230g';
+import { $, colorOf, dressSite, el, loadView, onReturn, toast, warmPhotos, preview, session, setupAccount } from './common.js?v=20261231b';
 
 // 진로활동 확인은 '업무 시스템' 묶음의 링크로 나옵니다. 묶음 이름을 바꿔 찾지 못하면 맨 끝에 같은 이름의 묶음을 만들어 보여 줍니다.
 // 이름과 보이기는 관리자 화면의 '진로활동' 탭에서 정합니다. 볼 수 있는 사람에게만 보이고, 실제 권한은 서버가 다시 확인합니다. 저장된 링크 목록은 건드리지 않습니다.
@@ -46,16 +46,22 @@ function draw() {
   $('#empty').hidden = groups.length > 0;
   $('#empty').textContent = '아직 등록된 링크가 없습니다.';
 }
+// 영상은 기간이 끝나면 지난번 화면을 보여 줄 때도 나오지 않게 합니다.
+const live = (list) => (list || []).filter((n) => !n.until || n.until > Date.now());
+function notices(box, list) {
+  box.hidden = !list.length;
+  $('ul', box).replaceChildren(...list.map((n) => el('li', {},
+    el(n.url || n.video ? 'a' : 'span', { class: 'notice', ...(n.video ? { href: `video.html${preview ? '?preview=1' : ''}#${n.video}` } : n.url ? linkTo(n.url, n.title) : {}) }, el('span', {}, n.title, n.video && el('span', { class: 'play' }, '영상')),
+      n.end && el('small', {}, `${+n.end.slice(5, 7)}월 ${+n.end.slice(8)}일까지`)))));
+}
 function show(next) {
   data = next;
   setupAccount(data.me);
   dressSite(data.site || {});
   $('#greeting').textContent = data.greeting;
   $('#greeting').hidden = !data.greeting;
-  $('#notices').hidden = !data.notices.length;
-  $('#notices ul').replaceChildren(...data.notices.map((n) => el('li', {},
-    el(n.url ? 'a' : 'span', { class: 'notice', ...(n.url ? linkTo(n.url, n.title) : {}) }, el('span', {}, n.title),
-      n.end && el('small', {}, `${+n.end.slice(5, 7)}월 ${+n.end.slice(8)}일까지`)))));
+  notices($('#notices'), live(data.notices));
+  notices($('#board'), live(data.board));
   draw();
 }
 

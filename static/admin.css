@@ -127,3 +127,13 @@ td .btn, button.name { white-space: nowrap; }
 .record-show { display: flex; flex-wrap: wrap; gap: 4px 22px; }
 .record-show .check { margin-top: 8px; }
 .panel h3 { margin: 22px 0 6px; }
+
+/* 영상 탭 */
+.video-row { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
+.video-what { flex: 1 1 260px; min-width: 0; overflow-wrap: anywhere; }
+.video-what small { display: block; color: var(--muted); }
+.video-do { display: flex; flex-wrap: wrap; gap: 6px; }
+.video-bar { display: block; width: 100%; height: 12px; margin: 12px 0 8px; accent-color: var(--green); }
+.video-form { min-width: 0; margin: 0; padding: 0; border: 0; }
+.video-form:disabled { opacity: .55; }
+.video-form ~ .hint { margin-top: 12px; }

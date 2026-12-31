@@ -1,5 +1,5 @@
 // 모든 화면이 함께 쓰는 기능
-import { SERVER } from './config.js?v=20261230g';
+import { SERVER } from './config.js?v=20261231b';
 
 // 조금 오래된 브라우저(2022년 이전)에는 없는 기능을 채웁니다.
 AbortSignal.timeout ??= (ms) => { const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal; };
@@ -57,7 +57,7 @@ function deviceName() {
 }
 
 // ---------- 서버 요청 ----------
-const READS = new Set(['home', 'memories', 'photo', 'photos', 'smalls', 'admin/small/missing', 'admin/state', 'admin/users', 'admin/logs']);
+const READS = new Set(['home', 'memories', 'photo', 'photos', 'smalls', 'video', 'admin/videos', 'admin/video/resume', 'admin/small/missing', 'admin/state', 'admin/users', 'admin/logs']);
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 export async function api(path, body = {}) {
   if (!SERVER) throw Object.assign(new Error('아직 설정이 끝나지 않았습니다. config.js에 구글 웹 앱 주소를 넣어 주세요.'), { status: 503 });
@@ -256,10 +256,10 @@ export function setupAccount(me) {
   };
 }
 
-export async function loadView(path) {
+export async function loadView(path, body) {
   const leave = () => { if (preview) admin.token = ''; else session.clear(); location.replace(preview ? 'admin.html' : 'login.html'); return new Promise(() => {}); };
   if (!(preview ? admin.token : session.token)) return leave();
-  try { return await api(path); } catch (e) {
+  try { return await api(path, body); } catch (e) {
     if (e.status === 401) return leave();
     throw e;
   }
