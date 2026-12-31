@@ -1,4 +1,4 @@
-import { $, colorOf, dressSite, el, loadView, onReturn, toast, warmPhotos, preview, recent, session, setupAccount } from './common.js?v=20270101a';
+import { $, colorOf, dressSite, el, loadView, onReturn, toast, warmPhotos, preview, recent, session, setupAccount } from './common.js?v=20270101b';
 
 // 진로활동 확인은 '업무 시스템' 묶음의 링크로 나옵니다. 묶음 이름을 바꿔 찾지 못하면 맨 끝에 같은 이름의 묶음을 만들어 보여 줍니다.
 // 이름과 보이기는 관리자 화면의 '진로활동' 탭에서 정합니다. 볼 수 있는 사람에게만 보이고, 실제 권한은 서버가 다시 확인합니다. 저장된 링크 목록은 건드리지 않습니다.
@@ -68,7 +68,7 @@ function school(s) {
   for (let d = addDay(now, 1); d <= end; d = addDay(d, 1)) { const list = s.events.filter((e) => e.d === d); if (list.length) later.push(row(sayDay(d), list)); }
   weekOpen ??= !!s.open;
   $('h2', box).textContent = ['이번 주 학교', '오늘 학교 일정'].includes(s.title) ? '학교일정' : s.title; // 예전 서버가 보내는 처음 제목
-  $('ul', box).replaceChildren(row(`오늘 ${+now.slice(8)}일(${DAYS[w]})`, today, 'today'), ...(weekOpen ? later : []),
+  $('ul', box).replaceChildren(row(`오늘 ${sayDay(now)}`, today, 'today'), ...(weekOpen ? later : []),
     ...(later.length ? [el('li', {}, el('button', { type: 'button', class: 'week-more', 'aria-expanded': String(weekOpen), onclick: () => { weekOpen = !weekOpen; school(s); $('.week-more').focus(); } }, weekOpen ? '오늘만 보기' : `${w === 6 || w === 0 ? '다음 주' : '이번 주'} 일정 더 보기`))] : []));
 }
 function asks(n) {

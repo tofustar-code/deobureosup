@@ -1,7 +1,7 @@
 // 진로활동 확인: 권한이 있는 교직원이 맡은 학급의 초안을 보고 내려받습니다.
 // 받은 내용은 이 창에만 있고 기기에 저장하지 않습니다. 무엇을 볼 수 있는지는 서버가 정합니다.
-import { $, api, dressSite, el, onReturn, preview, session, shortNo, surveyTable, toast } from './common.js?v=20270101a';
-const excel = () => import('./excel.js?v=20270101a'); // 파일을 만들 때만 불러옵니다
+import { $, api, dressSite, el, onReturn, preview, session, shortNo, surveyTable, toast } from './common.js?v=20270101b';
+const excel = () => import('./excel.js?v=20270101b'); // 파일을 만들 때만 불러옵니다
 
 const view = $('#view'), enc = new TextEncoder(), LIMIT = 1500;
 const bytes = (s) => enc.encode(s).length, day = (ms) => new Date(ms).toLocaleDateString('ko-KR', { month: 'long', day: 'numeric' });

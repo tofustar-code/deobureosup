@@ -1,6 +1,6 @@
 // 업무 도구 목록. 처음 값은 tool-list.js에 있고, 관리자 화면의 '업무 도구' 탭에서 바꾼 것이 먼저입니다.
-import { $, COLORS, dressSite, el, loadView, preview, recent, session, setupAccount, toast } from './common.js?v=20270101a';
-import { BUILT, OUTSIDE } from './tool-list.js?v=20270101a';
+import { $, COLORS, dressSite, el, loadView, preview, recent, session, setupAccount, toast } from './common.js?v=20270101b';
+import { BUILT, OUTSIDE } from './tool-list.js?v=20270101b';
 
 const safe = (url) => (/^https?:\/\//.test(url) ? url : '#');
 function draw(set) {

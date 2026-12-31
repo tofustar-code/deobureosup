@@ -224,7 +224,7 @@ dialog h2 { font-size: 20px; }
 
 /* 학교일정: 주요공지와 같은 모양 */
 .school li { display: flex; gap: 4px 16px; padding: 6px 0; line-height: 1.5; }
-.school .when { flex: none; width: 112px; color: var(--muted); font-weight: 500; }
+.school .when { flex: none; width: 144px; color: var(--muted); font-weight: 500; }
 .school .today .when { color: var(--green); font-weight: 700; }
 .school .plans { flex: 1; min-width: 0; } .school .plans > span { display: block; } .school .today .plans { font-weight: 500; }
 .school .part { margin-right: 6px; color: var(--green); font-size: 14px; font-weight: 600; }

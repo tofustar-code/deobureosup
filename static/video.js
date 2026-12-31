@@ -1,5 +1,5 @@
 // 공지에서 고른 영상을 보여 줍니다. 로그인한 교직원에게만 서버가 영상 번호를 알려 주고, 게시 기간이 끝나면 알려 주지 않습니다.
-import { $, el, loadView, preview } from './common.js?v=20270101a';
+import { $, el, loadView, preview } from './common.js?v=20270101b';
 
 if (preview) $('#back').href = 'index.html?preview=1';
 async function show() {

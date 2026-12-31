@@ -1,5 +1,5 @@
-import { COLORS, colorOf, $, admin, api, dialog, el, getPhoto, loadSmall, onReturn, shrinkSmall, toast } from './common.js?v=20270101a';
-import { qrSvg } from './qr.js?v=20270101a';
+import { COLORS, colorOf, $, admin, api, dialog, el, getPhoto, loadSmall, onReturn, shrinkSmall, toast } from './common.js?v=20270101b';
+import { qrSvg } from './qr.js?v=20270101b';
 
 const app = $('#app');
 const newId = () => crypto.randomUUID().slice(0, 8);
@@ -48,11 +48,11 @@ const lazy = (name, file, run) => async () => {
   const m = await file().catch(() => { throw new Error('화면 파일을 받지 못했습니다. 인터넷 연결을 확인하고 새로 고쳐 주세요.'); });
   if (tab === name && state) return m[run](kitOf(name));
 };
-const more = () => import('./admin-share.js?v=20270101a');
+const more = () => import('./admin-share.js?v=20270101b');
 const TABS = {
-  screen: ['메인 화면', screenTab], videos: ['영상', lazy('videos', () => import('./admin-videos.js?v=20270101a'), 'videosTab')], school: ['학교일정', lazy('school', more, 'schoolTab')], share: ['나눔 서랍', lazy('share', more, 'shareTab')],
-  tools: ['업무 도구', lazy('tools', more, 'toolsTab')], memories: ['더불어 추억', memoriesTab], users: ['교직원', usersTab], records: ['진로활동', lazy('records', () => import('./admin-records.js?v=20270101a'), 'recordsTab')],
-  logs: ['접속 기록', logsTab], backup: ['백업·되돌리기', backupTab], care: ['사이트 점검', lazy('care', () => import('./admin-care.js?v=20270101a'), 'careTab')],
+  screen: ['메인 화면', screenTab], videos: ['영상', lazy('videos', () => import('./admin-videos.js?v=20270101b'), 'videosTab')], school: ['학교일정', lazy('school', more, 'schoolTab')], share: ['나눔 서랍', lazy('share', more, 'shareTab')],
+  tools: ['업무 도구', lazy('tools', more, 'toolsTab')], memories: ['더불어 추억', memoriesTab], users: ['교직원', usersTab], records: ['진로활동', lazy('records', () => import('./admin-records.js?v=20270101b'), 'recordsTab')],
+  logs: ['접속 기록', logsTab], backup: ['백업·되돌리기', backupTab], care: ['사이트 점검', lazy('care', () => import('./admin-care.js?v=20270101b'), 'careTab')],
 };
 // 저장하지 못한 채 로그아웃되면 이 창에 잠시 두었다가, 다시 로그인하면 이어서 저장합니다.
 const LEFT = 'deobureosup-unsaved';
