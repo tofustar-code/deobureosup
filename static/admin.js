@@ -1,8 +1,5 @@
-import { COLORS, colorOf, $, admin, api, dialog, el, getPhoto, loadSmall, onReturn, shrinkSmall, toast } from './common.js?v=20261231c';
-import { qrSvg } from './qr.js?v=20261231c';
-import { recordsTab } from './admin-records.js?v=20261231c';
-import { videosTab } from './admin-videos.js?v=20261231c';
-import { schoolTab, shareTab, toolsTab } from './admin-share.js?v=20261231c';
+import { COLORS, colorOf, $, admin, api, dialog, el, getPhoto, loadSmall, onReturn, shrinkSmall, toast } from './common.js?v=20270101a';
+import { qrSvg } from './qr.js?v=20270101a';
 
 const app = $('#app');
 const newId = () => crypto.randomUUID().slice(0, 8);
@@ -46,7 +43,17 @@ function showLogin(message = '') {
 
 // ---------- 틀 ----------
 const kitOf = (name) => ({ call, button, attempt, field, editor, open: () => tab === name && state, links: () => state.content.groups.flatMap((g) => g.links) });
-const TABS = { screen: ['메인 화면', screenTab], videos: ['영상', () => videosTab({ call, button, attempt, field, editor, open: () => tab === 'videos' && state })], school: ['이번 주 학교', () => schoolTab(kitOf('school'))], share: ['나눔 서랍', () => shareTab(kitOf('share'))], tools: ['업무 도구', () => toolsTab(kitOf('tools'))], memories: ['더불어 추억', memoriesTab], users: ['교직원', usersTab], records: ['진로활동', () => recordsTab({ call, button, attempt, open: () => tab === 'records' && state })], logs: ['접속 기록', logsTab], backup: ['백업·되돌리기', backupTab] };
+// 탭의 코드는 그 탭을 열 때만 불러옵니다.
+const lazy = (name, file, run) => async () => {
+  const m = await file().catch(() => { throw new Error('화면 파일을 받지 못했습니다. 인터넷 연결을 확인하고 새로 고쳐 주세요.'); });
+  if (tab === name && state) return m[run](kitOf(name));
+};
+const more = () => import('./admin-share.js?v=20270101a');
+const TABS = {
+  screen: ['메인 화면', screenTab], videos: ['영상', lazy('videos', () => import('./admin-videos.js?v=20270101a'), 'videosTab')], school: ['학교일정', lazy('school', more, 'schoolTab')], share: ['나눔 서랍', lazy('share', more, 'shareTab')],
+  tools: ['업무 도구', lazy('tools', more, 'toolsTab')], memories: ['더불어 추억', memoriesTab], users: ['교직원', usersTab], records: ['진로활동', lazy('records', () => import('./admin-records.js?v=20270101a'), 'recordsTab')],
+  logs: ['접속 기록', logsTab], backup: ['백업·되돌리기', backupTab], care: ['사이트 점검', lazy('care', () => import('./admin-care.js?v=20270101a'), 'careTab')],
+};
 // 저장하지 못한 채 로그아웃되면 이 창에 잠시 두었다가, 다시 로그인하면 이어서 저장합니다.
 const LEFT = 'deobureosup-unsaved';
 async function start(given) {
@@ -213,8 +220,9 @@ function editNotice(n) {
     save();
   }, n && (() => { arr.splice(arr.indexOf(n), 1); save(); }));
 }
+const isOver = (n) => n.end && n.end < state.today;
 function noticeState(n) {
-  if (n.end && n.end < state.today) return '게시 종료';
+  if (isOver(n)) return '게시 종료';
   if (n.start && n.start > state.today) return `${n.start} 게시 예정`;
   return n.end ? `${n.end}까지 게시` : '계속 게시';
 }
@@ -222,9 +230,12 @@ function noticeState(n) {
 const SITE = [
   ['title', '첫 화면 제목', '천안서여자중학교 교무업무 플랫폼', 60], ['school', '로그인 화면 이름', '천안서여자중학교 교직원', 40], ['footer', '바닥글', '천안서여자중학교 더불어숲', 60],
   ['memories', '사진 메뉴 이름', '더불어 추억', 14], ['memoriesHint', '사진 화면 안내', '사진을 누르면 크게 볼 수 있습니다.', 100],
-  ['slip', '접속 안내장 아래 문구', '받은 날부터 14일 안에 접속해 주세요. 접속한 뒤에는 이 안내장을 폐기해 주세요.', 200]];
+  ['slip', '접속 안내장 아래 문구', '받은 날부터 14일 안에 접속해 주세요. 접속한 뒤에는 이 안내장을 폐기해 주세요.', 200],
+  ['home', '메뉴: 첫 화면', '첫 화면', 14], ['tools', '메뉴: 업무 도구', '업무 도구', 14], ['notices', '첫 화면 칸: 주요공지', '주요공지', 14], ['asks', '첫 화면 칸: 의견 묻기', '의견 묻기', 14], ['board', '첫 화면 칸: 공지사항', '공지사항', 14],
+  ['toolsHint', '업무 도구 안내', '쓸 도구를 고르세요.', 80], ['toolsNote', '업무 도구의 파일 안내', '올린 파일은 서버로 보내지 않고 이 기기의 브라우저 안에서만 읽습니다. 함께 쓰는 컴퓨터에서는 내려받은 파일을 지워 주세요.', 200],
+  ['outside', '외부 도구 제목', '외부 도구', 20], ['outsideHint', '외부 도구 안내', '학교 밖에서 운영하는 사이트입니다. 학생 이름 같은 개인정보는 넣지 마세요.', 100], ['shareHint', '나눔 서랍 안내', '함께 쓰면 좋은 것을 꺼내고 넣는 곳입니다.', 80]];
 const siteText = (key) => state?.content.site[key] || SITE.find(([k]) => k === key)[2];
-const editSite = () => editor('화면 글자 수정', SITE.map(([k, label, first, max]) => field(label, k, state.content.site[k] || '', { maxlength: max, placeholder: first })).concat(el('p', { class: 'hint' }, '비워 두면 흐리게 보이는 기본 글자가 나옵니다.')), (f) => {
+const editSite = () => editor('화면 글자 수정', SITE.map(([k, label, first, max]) => field(label, k, state.content.site[k] || '', { maxlength: max, placeholder: first })).concat(el('p', { class: 'hint' }, '비워 두면 흐리게 보이는 기본 글자가 나옵니다. 나눔 서랍의 메뉴 이름은 나눔 서랍 탭에서, 학교일정의 제목은 그 탭에서 바꿉니다.')), (f) => {
   const { season } = state.content.site;
   state.content.site = Object.fromEntries(SITE.map(([k]) => [k, f[k].trim()]).filter(([, v]) => v));
   if (season) state.content.site.season = season;
@@ -237,10 +248,10 @@ const pickSeason = (key) => { if (key) state.content.site.season = key; else del
 function screenTab() {
   const c = state.content;
   $('#view').replaceChildren(bar(),
-    el('section', { class: 'panel' }, el('div', { class: 'panel-head' }, el('h2', {}, '주요공지'), button('주요공지 추가', () => editNotice(), 'small')),
+    el('section', { class: 'panel' }, el('div', { class: 'panel-head' }, el('h2', {}, '주요공지'), c.notices.some(isOver) && button('지난 공지 정리', () => { const n = c.notices.filter(isOver).length; if (!confirm(`기간이 지난 주요공지 ${n}개를 목록에서 지울까요?`)) return; c.notices = c.notices.filter((x) => !isOver(x)); save(); }, 'small'), button('주요공지 추가', () => editNotice(), 'small')),
       c.notices.length ? c.notices.map((n, i) => el('div', { class: 'row' }, el('button', { type: 'button', class: 'open', onclick: () => editNotice(n) }, n.title, el('small', {}, noticeState(n))), arrows(c.notices, i, n.title))) : el('p', { class: 'hint' }, '등록된 공지가 없습니다.'), el('p', { class: 'hint' }, '영상은 영상 탭에서 올리고 내립니다.')),
     el('section', { class: 'panel' }, el('div', { class: 'panel-head' }, el('h2', {}, '상단 문구'), button('수정', () => editor('상단 문구 수정', [field('문구', 'greeting', c.greeting, { maxlength: 100 }, '비워 두면 표시하지 않습니다.')], (f) => { c.greeting = f.greeting.trim(); save(); }), 'small')), el('p', { class: 'hint' }, c.greeting || '표시하지 않음')),
-    el('section', { class: 'panel' }, el('div', { class: 'panel-head' }, el('h2', {}, '화면 글자'), button('수정', editSite, 'small')), el('dl', { class: 'site-list' }, SITE.slice(0, 5).flatMap(([k, label]) => [el('dt', {}, label), el('dd', {}, siteText(k))]))),
+    el('section', { class: 'panel' }, el('div', { class: 'panel-head' }, el('h2', {}, '화면 글자'), button('수정', editSite, 'small')), el('dl', { class: 'site-list' }, SITE.slice(0, 5).flatMap(([k, label]) => [el('dt', {}, label), el('dd', {}, siteText(k))])), el('p', { class: 'hint' }, '메뉴 이름, 첫 화면 칸의 제목, 업무 도구와 나눔 서랍의 안내 글도 수정에서 바꿉니다.')),
     el('section', { class: 'panel' }, el('div', { class: 'panel-head' }, el('h2', {}, '배경 계절')),
       el('div', { class: 'seasons', role: 'group', 'aria-label': '배경 계절' }, SEASONS.map(([k, name]) => el('button', { type: 'button', class: `btn season ${k || 'auto'}`, 'aria-pressed': String((c.site.season || '') === k), onclick: () => pickSeason(k) }, name))),
       el('p', { class: 'hint' }, c.site.season ? '고른 계절이 계속 나옵니다. 달에 맞춰 바뀌게 하려면 자동을 고르세요.' : `달에 맞춰 바뀝니다. 지금은 ${seasonNow()}입니다. (봄 3~5월, 여름 6~8월, 가을 9~11월, 겨울 12~2월)`)),
@@ -533,6 +544,16 @@ async function logsTab() {
 }
 
 // ---------- 백업 ----------
+// 게시 내용과 따로 저장되는 설정: 학교일정, 나눔 서랍, 업무 도구. 나눔 서랍에 올라온 글은 담지 않습니다.
+async function readSettings() {
+  const [school, share, tools] = await Promise.all(['school', 'share', 'tools'].map((k) => call(`/api/admin/${k}`)));
+  return { school: school.set, drawers: { name: share.menu.name, show: share.menu.show, items: share.menu.items, picks: share.picks }, tools };
+}
+async function putSettings(s) { // 하나가 막혀도 나머지는 되돌립니다
+  const failed = [];
+  for (const [name, path, body] of [['나눔 서랍', 'share/set', s.drawers], ['업무 도구', 'tools/save', s.tools], ['학교일정', 'school/save', s.school]]) if (body) try { await call(`/api/admin/${path}`, body); } catch (e) { if (e.status === 401) throw e; failed.push(name); }
+  return failed;
+}
 function backupTab() {
   const file = el('input', { type: 'file', accept: '.json,application/json', hidden: true, onchange: attempt(async () => {
     const f = file.files[0];
@@ -542,18 +563,22 @@ function backupTab() {
     try { content = JSON.parse(await f.text()); } catch { throw new Error('더불어숲 백업 파일이 아닙니다.'); }
     if (!Array.isArray(content?.groups)) throw new Error('더불어숲 백업 파일이 아닙니다.');
     if (!confirm('지금 작업 중인 내용을 이 파일의 내용으로 바꿀까요? 게시하기 전까지 교직원 화면은 그대로입니다.')) return;
+    const { settings, ...body } = content;
+    const too = settings && confirm('이 파일에는 학교일정, 나눔 서랍, 업무 도구의 설정도 들어 있습니다. 설정도 되돌릴까요? 설정은 게시를 누르지 않아도 바로 교직원 화면에 나갑니다.');
     await saving;
-    await call('/api/admin/draft', { content, rev: state.rev });
+    await call('/api/admin/draft', { content: body, rev: state.rev });
+    const failed = too ? await putSettings(settings) : [];
     tab = 'screen';
     await start();
-    toast('불러왔습니다. 확인한 뒤 게시를 눌러 주세요.');
+    toast(failed.length ? `내용은 불러왔지만 ${failed.join(', ')} 설정은 되돌리지 못했습니다.` : '불러왔습니다. 확인한 뒤 게시를 눌러 주세요.');
   }) });
   $('#view').replaceChildren(
-    el('section', { class: 'panel' }, el('div', { class: 'panel-head' }, el('h2', {}, '백업 파일'), button('내려받기', () => {
-      const a = el('a', { href: URL.createObjectURL(new Blob([JSON.stringify(state.content, null, 2)], { type: 'application/json' })), download: `더불어숲-백업-${state.today}.json` });
+    el('section', { class: 'panel' }, el('div', { class: 'panel-head' }, el('h2', {}, '백업 파일'), button('내려받기', attempt(async () => {
+      const settings = await readSettings();
+      const a = el('a', { href: URL.createObjectURL(new Blob([JSON.stringify({ ...state.content, settings }, null, 2)], { type: 'application/json' })), download: `더불어숲-백업-${state.today}.json` });
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-    }), button('불러오기', () => file.click()), file), el('p', { class: 'hint' }, '주요공지, 링크, 추억의 글과 주소가 담깁니다. 사진 파일과 교직원 명단은 들어가지 않습니다.')),
+    })), button('불러오기', () => file.click()), file), el('p', { class: 'hint' }, '주요공지, 링크, 화면 글자, 추억의 글과 주소, 학교일정과 나눔 서랍과 업무 도구의 설정이 담깁니다. 사진 파일, 영상, 나눔 서랍에 올라온 글, 교직원 명단은 들어가지 않습니다.')),
     el('section', { class: 'panel' }, el('div', { class: 'panel-head' }, el('h2', {}, '이전에 게시한 내용')),
       state.versions.length ? state.versions.map((v, i) => el('div', { class: 'row' }, el('span', { class: 'open' }, when(v.at), el('small', {}, i === 0 ? `${v.note} · 현재 화면` : v.note)),
         i > 0 && button('이 상태로 되돌리기', attempt(async () => { if (!confirm('교직원 화면을 이 상태로 바로 되돌릴까요? 게시하지 않은 변경 내용은 사라집니다.')) return; await saving; await start((await call('/api/admin/revert', { id: v.id })).state); toast('되돌렸습니다.'); }), 'small'))) : el('p', { class: 'hint' }, '아직 게시한 내용이 없습니다.')));

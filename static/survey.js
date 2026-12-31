@@ -1,8 +1,8 @@
 // 설문 결과 정리. 파일은 브라우저 안에서만 읽고 어디에도 저장하지 않습니다.
-import { $, dressSite, el } from './common.js?v=20261231c';
-import { download, makeBook, open } from './excel.js?v=20261231c';
+import { $, dressSite, el, session } from './common.js?v=20270101a';
+import { download, makeBook, open } from './excel.js?v=20270101a';
 
-dressSite();
+dressSite(session.lastHome?.site);
 const KIND = { one: '객관식(하나 고르기)', many: '객관식(여러 개 고르기)', text: '주관식', skip: '빼기' }, MASK = '○○○', FEW = 5;
 const tidy = (s) => String(s ?? '').normalize('NFC').replace(/\s+/g, ' ').trim();
 const squeeze = (s) => tidy(s).replace(/\s/g, '');
@@ -240,7 +240,7 @@ async function give(make, ext) {
   try { download(await make(), `${fileName()}.${ext}`); say('#saved', `${fileName()}.${ext} 파일을 받았습니다. 보통 다운로드 폴더에 있습니다.`); } catch (e) { console.error(e); say('#saved', '파일을 만들지 못했습니다. 다시 눌러 주세요.', true); }
 }
 $('#xlsx').onclick = () => give(() => makeBook(sheets()), 'xlsx');
-$('#hwpx').onclick = () => give(async () => (await import('./hwpx.js?v=20261231c')).makeHwpx(title(), lines()), 'hwpx');
+$('#hwpx').onclick = () => give(async () => (await import('./hwpx.js?v=20270101a')).makeHwpx(title(), lines()), 'hwpx');
 
 // ---------- 연습용 자료(모두 지어낸 것) ----------
 const SAMPLE = [

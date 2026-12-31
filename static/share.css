@@ -79,3 +79,6 @@
 .leaf-list button:hover { box-shadow: inset 0 0 0 2px var(--deep); } .leaf-list small { color: var(--muted); }
 .letter-leaf > p { margin: 14px 0 8px; padding: 18px; border-radius: 24px 8px 24px 8px; background: var(--green-soft); font-size: 18px; white-space: pre-line; } .letter-leaf small { color: var(--muted); }
 @media (max-width: 640px) { .drawer { padding: 20px 14px; border-radius: 26px 8px 26px 8px; } .drawers a { min-height: 44px; padding: 6px 14px; } .two { grid-template-columns: 1fr; } }
+/* 나무와 잎의 색 */
+.tt { fill: #7d6251; } .tw path { fill: none; stroke: #7d6251; stroke-linecap: round; } .tc { fill: #7fae86; opacity: .38; } .tg { fill: #294b45; opacity: .12; }
+.t0, .t0 .tl { fill: #f2b84b; } .t1, .t1 .tl { fill: #f09a72; } .t2, .t2 .tl { fill: #f3a3ae; } .t3, .t3 .tl { fill: #b7d37a; } .t4, .t4 .tl { fill: #8fcbb0; } .t5, .t5 .tl { fill: #f6d978; }

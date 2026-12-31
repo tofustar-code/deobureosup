@@ -1,4 +1,4 @@
-import { $, dressSite, el, keepOnly, loadPhoto, loadSmall, loadView, onReturn, preview, session, setupAccount, toast } from './common.js?v=20261231c';
+import { $, dressSite, el, keepOnly, loadPhoto, loadSmall, loadView, onReturn, preview, recent, session, setupAccount, toast } from './common.js?v=20270101a';
 
 const external = { target: '_blank', rel: 'noopener noreferrer' };
 const day = (d) => `${+d.slice(0, 4)}. ${+d.slice(5, 7)}. ${+d.slice(8)}.`;
@@ -81,5 +81,5 @@ async function refresh() {
   if (!last?.memories) $('#empty').textContent = e.message; else toast('새 내용을 받지 못해 지난번 화면을 보여 드립니다.');
  }
 }
-refresh();
+if (!(last?.memories && recent())) refresh();
 onReturn(refresh);

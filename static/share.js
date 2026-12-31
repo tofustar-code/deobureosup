@@ -1,8 +1,7 @@
 // 나눔 서랍: 수업 나눔, 맛집 나눔, 간단 의견 묻기, 고마워요 나뭇잎, 물품 나눔, 업무 꿀팁.
 // 서랍의 이름과 순서, 보이기는 관리자 화면의 '나눔 서랍' 탭에서 정합니다.
-import { $, api, dialog, dressSite, el, loadView, onReturn, preview, session, setupAccount, toast } from './common.js?v=20261231c';
-import { PER_TREE, drawTree } from './tree.js?v=20261231c';
-import { pollHwpx, pollXlsx, rate } from './poll.js?v=20261231c';
+import { $, api, dialog, dressSite, el, loadView, onReturn, preview, session, setupAccount, toast } from './common.js?v=20270101a';
+import { PER_TREE, drawTree } from './tree.js?v=20270101a';
 
 const COLOR = { lesson: 'sage', food: 'peach', poll: 'sky', leaf: 'mint', goods: 'butter', tip: 'lilac' };
 const external = { target: '_blank', rel: 'noopener noreferrer' };
@@ -11,6 +10,7 @@ let data = null, now = '', find = {}, tree = 0, asList = false, fresh = '';
 
 const day = (ms) => new Date(ms).toLocaleDateString('ko-KR', { timeZone: 'Asia/Seoul', month: 'long', day: 'numeric' });
 const time = (ms) => new Date(ms).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', month: 'long', day: 'numeric', weekday: 'short', hour: 'numeric', minute: '2-digit' });
+const rate = (n, all) => (all ? `${((n / all) * 100).toFixed(1)}%` : '0.0%');
 const sir = (name) => name || '익명';
 const btn = (label, onclick, cls = '', props = {}) => el('button', { type: 'button', class: `btn ${cls}`, onclick, ...props }, label);
 
@@ -35,7 +35,7 @@ const act = (path, body, done, ask) => async (e) => {
 const field = (label, node, hint) => el('label', { class: 'field' }, el('span', {}, label), node, hint && el('small', {}, hint));
 const input = (name, value = '', props = {}) => el('input', { name, value, autocomplete: 'off', ...props });
 const area = (name, value = '', props = {}) => { const n = el('textarea', { name, rows: 4, ...props }); n.value = value; return n; };
-const select = (name, key, value) => el('select', { name }, data.picks[key].map((o) => el('option', { value: o, selected: o === value }, o)));
+const select = (name, key, value) => el('select', { name }, (value && !data.picks[key].includes(value) ? [value, ...data.picks[key]] : data.picks[key]).map((o) => el('option', { value: o, selected: o === value }, o)));
 const tick = (name, label, small, checked) => el('label', { class: 'check' }, el('input', { type: 'checkbox', name, checked }), el('span', {}, label, small && el('small', {}, small)));
 function form(title, fields, read, path, label = '올리기') {
   const error = el('p', { class: 'error', role: 'alert', hidden: true }), submit = el('button', { class: 'btn main' }, label);
@@ -174,13 +174,14 @@ function poll(p) {
   else body.push(el('ul', { class: 'plain' }, p.options.map((o, i) => el('li', { class: p.my?.picks.includes(i) ? 'mine' : null }, o, p.my?.picks.includes(i) && el('small', {}, '내가 고름')))));
   if (p.result && p.notes.length) body.push(el('details', {}, el('summary', {}, `한마디 ${p.notes.length}개`), el('ul', { class: 'last' }, p.notes.map((n) => el('li', {}, n.name && el('b', {}, `${n.name} `), n.text)))));
   if (p.rest?.length) body.push(el('details', {}, el('summary', {}, `아직 답하지 않은 분 ${p.rest.length}명`), el('p', {}, p.rest.join(', '))));
-  const give = (make) => async () => { try { await make(p); toast('파일을 받았습니다. 보통 다운로드 폴더에 있습니다.'); } catch (e) { console.error(e); toast('파일을 만들지 못했습니다. 다시 눌러 주세요.'); } };
+  const give = (make) => async () => { try { await (await import('./poll.js?v=20270101a'))[make](p); // 받을 때만 불러옵니다
+    toast('파일을 받았습니다. 보통 다운로드 폴더에 있습니다.'); } catch (e) { console.error(e); toast('파일을 만들지 못했습니다. 다시 눌러 주세요.'); } };
   return el('article', { class: `post poll${p.closed ? ' done' : ''}` },
     el('div', { class: 'tags' }, el('span', { class: answer ? 'hot' : null }, p.closed ? '마감' : answer ? '답을 기다려요' : p.my ? '답했어요' : '진행 중'), el('span', {}, p.target), el('span', {}, `${p.total}명 가운데 ${p.count}명 답함`)),
     el('h3', {}, p.title), p.memo && el('p', { class: 'memo' }, p.memo), body,
     el('div', { class: 'post-foot' }, el('small', {}, `${sir(p.name)} · ${time(p.until)} ${p.closed ? '마감함' : '마감'}`),
       open && p.my && !again.has(p.id) && btn('다시 고르기', () => { again.add(p.id); draw(); }, 'small'),
-      p.closed && btn('엑셀로 받기', give(pollXlsx), 'small main'), p.closed && btn('한글로 받기', give(pollHwpx), 'small main'),
+      p.closed && btn('엑셀로 받기', give('pollXlsx'), 'small main'), p.closed && btn('한글로 받기', give('pollHwpx'), 'small main'),
       open && p.mine && btn('지금 마감', act('share/close', { id: p.id }, '마감했습니다. 이제 결과를 받을 수 있습니다.', '지금 마감할까요? 마감하면 다시 열 수 없습니다.'), 'small'),
       open && p.mine && btn('마감 바꾸기', () => { const at = new Date(p.until + 9 * 36e5).toISOString(); form('마감 바꾸기', [el('div', { class: 'two' }, field('날짜', input('date', at.slice(0, 10), { type: 'date', required: true })), field('시각', input('time', at.slice(11, 16), { type: 'time', required: true })))], (f) => ({ id: p.id, until: `${f.date}T${f.time}` }), 'share/close', '바꾸기'); }, 'small'),
       p.mine && btn('지우기', act('share/remove', { id: p.id }, '지웠습니다.', '이 물음과 모인 의견을 모두 지울까요?'), 'small')));

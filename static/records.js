@@ -1,7 +1,7 @@
 // 진로활동 확인: 권한이 있는 교직원이 맡은 학급의 초안을 보고 내려받습니다.
 // 받은 내용은 이 창에만 있고 기기에 저장하지 않습니다. 무엇을 볼 수 있는지는 서버가 정합니다.
-import { $, api, dressSite, el, onReturn, preview, session, shortNo, surveyTable, toast } from './common.js?v=20261231c';
-import { download, makeBook } from './excel.js?v=20261231c';
+import { $, api, dressSite, el, onReturn, preview, session, shortNo, surveyTable, toast } from './common.js?v=20270101a';
+const excel = () => import('./excel.js?v=20270101a'); // 파일을 만들 때만 불러옵니다
 
 const view = $('#view'), enc = new TextEncoder(), LIMIT = 1500;
 const bytes = (s) => enc.encode(s).length, day = (ms) => new Date(ms).toLocaleDateString('ko-KR', { month: 'long', day: 'numeric' });
@@ -153,6 +153,7 @@ async function saveDraft() {
   const l = drafts(), all = people(), mark = (r) => (r.checked ? '확인' : '확인 전');
   await call('/api/records/saved', { ...at, kind: 'file' });
   const jobs = off.has('job') ? [] : all.filter((p) => TERMS.some((t) => p.jobs[t])), used = all.flatMap((p) => p.list.filter((r) => !off.has(r.kind) && !off.has(r.key)));
+  const { download, makeBook } = await excel();
   download(await makeBook([
     { name: '생기부 초안', widths: [10, 10, 22, 90, 9, 50, 11], rows: [['학번', '성명', '희망분야', '진로활동 특기사항', '바이트', '넣은 항목', '교사 확인'], ...l.map((d) => [d.no, d.name, d.job, d.text, bytes(d.text), d.what, d.ok ? '확인' : '확인 전'])] },
     ...(jobs.length ? [{ name: '희망 직업', widths: [10, 10, 24, 24], rows: [['학번', '성명', ...TERMS], ...jobs.map((p) => [p.no, p.name, ...TERMS.map((t) => p.jobs[t]?.text || '')])] }] : []),
@@ -188,6 +189,7 @@ async function save() {
   const all = tabs();
   if (!all.length) return toast('내려받을 내용이 없습니다.');
   await call('/api/records/saved', { ...at, kind: 'file' });
+  const { download, makeBook } = await excel();
   download(await makeBook(all.map((t) => ({ name: `${t.kind === '종합' ? '종합' : t.kind.replace(/^진로(?=검사)|활동$/g, '')}_${t.title}`, widths: [10, 10, 14, 12, 90, 9, 11], rows: [['학번', '성명', '영역', '과목', '특기사항', '바이트', '교사 확인'], ...t.rows.map((r) => [r.no, r.name, r.area, r.subject, r.text, bytes(r.text), r.checked ? '확인' : '확인 전'])] }))), `${label()} 진로활동 초안.xlsx`);
 }
 async function print() { await call('/api/records/saved', { ...at, kind: 'print' }); window.print(); }

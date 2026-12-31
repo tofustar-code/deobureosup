@@ -1,17 +1,19 @@
-// 관리자 화면의 '이번 주 학교', '나눔 서랍', '업무 도구' 탭. 여기서 저장한 것은 '게시'를 누르지 않아도 바로 교직원 화면에 나갑니다.
-import { $, dialog, el, toast } from './common.js?v=20261231c';
-import { GROUPS, TIMES, TOOLS, itemsOf } from './event-base.js?v=20261231c';
-import { pollHwpx, pollXlsx } from './poll.js?v=20261231c';
+// 관리자 화면의 '학교일정', '나눔 서랍', '업무 도구' 탭. 여기서 저장한 것은 '게시'를 누르지 않아도 바로 교직원 화면에 나갑니다.
+import { $, COLORS, dialog, el, toast } from './common.js?v=20270101a';
+import { GROUPS, TIMES, itemsOf } from './event-base.js?v=20270101a';
+import { BUILT, FROM, HELLO, OUTSIDE } from './tool-list.js?v=20270101a';
 
 const DAYS = '일월화수목금토', external = { target: '_blank', rel: 'noopener noreferrer' };
 const when = (ms) => new Date(ms).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 const sayDay = (d) => `${+d.slice(5, 7)}월 ${+d.slice(8)}일(${DAYS[new Date(d).getUTCDay()]})`;
 const load = (kit, path) => kit.call(path).catch((e) => { throw e.status === 404 ? new Error('서버 코드가 예전 것입니다. 새 서버 코드를 먼저 배포해 주세요.') : e; });
 const tick = (label, name, checked, props = {}) => el('label', { class: 'check' }, el('input', { type: 'checkbox', name, checked, ...props }), el('span', {}, label));
+const lineBox = (label, lines, hint, rows = 14) => { const n = el('textarea', { name: 'lines', rows }); n.value = lines.join('\n'); return [n, el('label', { class: 'field' }, el('span', {}, label), n, hint && el('small', {}, hint))]; };
+const splitLines = (n) => n.value.split('\n').map((l) => l.trim()).filter(Boolean);
 const panel = (title, tools, ...kids) => el('section', { class: 'panel' }, el('div', { class: 'panel-head' }, el('h2', {}, title), tools), ...kids);
 const icon = (label, sign, onclick, disabled) => el('button', { type: 'button', class: 'icon', 'aria-label': label, disabled, onclick }, sign);
 
-// ---------- 이번 주 학교 ----------
+// ---------- 학교일정 ----------
 export async function schoolTab(kit) {
   const data = await load(kit, '/api/admin/school');
   if (kit.open()) drawSchool(kit, data);
@@ -34,7 +36,7 @@ function drawSchool(kit, data) {
     toast(next.files.some((f) => f.error) ? '저장했습니다. 읽지 못한 파일이 있으니 아래를 확인해 주세요.' : '저장했습니다. 바로 교직원 화면에 나옵니다.');
   });
   $('#view').replaceChildren(
-    panel('이번 주 학교', button('저장', save, 'main'), el('p', { class: 'hint' }, '첫 화면의 주요공지 아래에 오늘의 행사를 보여 줍니다. 구글 파일을 고치면 1시간 안에 저절로 바뀝니다. 새 학년도에는 주소만 바꿔 주세요.'), show, open, title,
+    panel('학교일정', button('저장', save, 'main'), el('p', { class: 'hint' }, '첫 화면의 주요공지 위에 오늘의 행사를 보여 줍니다. 구글 파일을 고치면 1시간 안에 저절로 바뀝니다. 새 학년도에는 주소만 바꿔 주세요.'), show, open, title,
       el('div', { class: 'field' }, el('span', {}, '학사일정 파일 주소(4개까지)'), box, el('small', {}, '구글 문서, 구글 시트, 드라이브에 올린 한글 파일(hwpx)을 읽습니다. 문서에 탭이 여러 개면 보여 줄 탭을 연 뒤 주소창의 주소를 넣어 주세요.')),
       near.map((l) => button(`'${l.name}' 링크 넣기`, () => { const f = files.find((x) => !x.url) || files[files.push({ url: '', year: 0 }) - 1]; f.url = l.url; rows(); }))),
     set.files.length > 0 && panel('읽은 결과', button('지금 다시 읽기', attempt(async () => { const next = await kit.call('/api/admin/school/read', {}); if (kit.open()) drawSchool(kit, next); toast('다시 읽었습니다.'); })),
@@ -46,6 +48,7 @@ function drawSchool(kit, data) {
 
 // ---------- 나눔 서랍 ----------
 const NAME = (p) => p.title || `${p.to}께`, ALL = ['lesson', 'food', 'poll', 'leaf', 'goods', 'tip'];
+const PICKS = [['subject', '수업 나눔의 교과'], ['grade', '수업 나눔의 학년'], ['menu', '맛집 나눔의 종류'], ['use', '맛집 나눔의 어울리는 자리'], ['way', '물품 나눔의 방식'], ['area', '업무 꿀팁의 분야']];
 let pick = '';
 export async function shareTab(kit) {
   const data = await load(kit, '/api/admin/share');
@@ -62,39 +65,67 @@ function drawShare(kit, data) {
       icon(`${it.name} 위로`, '▲', swap(-1), i === 0), icon(`${it.name} 아래로`, '▼', swap(1), i === items.length - 1));
   }));
   rows();
-  const save = attempt(async () => { const next = await kit.call('/api/admin/share/set', { name: $('input', name).value, show: $('input', show).checked, items }); if (kit.open()) drawShare(kit, next); toast('저장했습니다. 바로 교직원 화면에 나옵니다.'); });
+  const send = async (extra) => { const next = await kit.call('/api/admin/share/set', { name: $('input', name).value, show: $('input', show).checked, items, ...extra }); if (kit.open()) drawShare(kit, next); toast('저장했습니다. 바로 교직원 화면에 나옵니다.'); }, save = attempt(() => send());
+  const editPick = (key, label) => {
+    const [box, line] = lineBox('한 줄에 하나씩', data.picks[key], '30개까지 넣을 수 있습니다. 모두 지우고 저장하면 처음 값으로 돌아갑니다. 이미 올라온 글의 보기는 바뀌지 않습니다.');
+    kit.editor(`고르는 보기: ${label}`, [line], async () => { const all = splitLines(box); if (all.length > 30) throw new Error('30개까지 넣을 수 있습니다.'); if (all.some((v) => v.length > 20)) throw new Error('보기 하나는 20자까지 적을 수 있습니다.'); await send({ picks: { ...data.picks, [key]: all } }); });
+  };
   const nameOf = (k) => data.menu.items.find((i) => i.kind === k).name, posts = ALL.filter((k) => !pick || k === pick).flatMap((k) => data.posts[k].map((p) => ({ kind: k, ...p }))).sort((a, b) => b.at - a.at);
   const read = (p) => {
-    const give = (make) => attempt(async () => { await make(p); toast('파일을 받았습니다.'); });
+    const give = (make) => attempt(async () => { await (await import('./poll.js?v=20270101a'))[make](p); toast('파일을 받았습니다.'); });
     const d = dialog(NAME(p), el('div', {}, el('p', { class: 'hint' }, `${nameOf(p.kind)} · ${p.name || '익명'} · ${when(p.at)}`), (p.memo || p.text) && el('p', { class: 'pre' }, p.memo || p.text), p.url && el('p', {}, el('a', { href: p.url, ...external }, p.url)),
       p.kind === 'poll' && el('div', {}, el('p', {}, `${p.target} · ${p.total}명 가운데 ${p.count}명 답함 · ${when(p.until)} ${p.closed ? '마감함' : '마감'}`), el('ul', {}, p.options.map((o, i) => el('li', {}, o, p.result && ` ${p.result[i]}명`))), !p.result && el('p', { class: 'hint' }, '이름을 모으지 않는 물음의 결과는 마감 뒤에 나옵니다.'),
-        el('div', { class: 'actions' }, p.closed ? [button('엑셀로 받기', give(pollXlsx)), button('한글로 받기', give(pollHwpx))] : button('지금 마감', () => { d.close(); return act({ id: p.id, act: 'close' }, '마감했습니다.', '지금 마감할까요? 다시 열 수 없습니다.')(); }))),
+        el('div', { class: 'actions' }, p.closed ? [button('엑셀로 받기', give('pollXlsx')), button('한글로 받기', give('pollHwpx'))] : button('지금 마감', () => { d.close(); return act({ id: p.id, act: 'close' }, '마감했습니다.', '지금 마감할까요? 다시 열 수 없습니다.')(); }))),
       p.replies?.length > 0 && el('div', {}, el('h3', { class: 'sub' }, '한마디'), p.replies.map((r) => el('div', { class: 'row' }, el('div', { class: 'open' }, r.text, el('small', {}, `${r.name} · ${when(r.at)}`)), button('지우기', () => { d.close(); return act({ reply: r.id }, '한마디를 지웠습니다.', '이 한마디를 지울까요?')(); })))),
       el('div', { class: 'actions' }, button('닫기', () => d.close(), 'main'))));
   };
-  $('#view').replaceChildren(
+  $('#view').replaceChildren(...[
     panel('나눔 서랍', button('저장', save, 'main'), el('p', { class: 'hint' }, '체크를 끄면 그 서랍이 숨겨지고, 글은 그대로 남습니다. 순서는 화살표로 바꿉니다. 이름이나 설명을 비우면 처음 값으로 돌아갑니다.'), show, name, list),
+    data.picks && panel('글을 쓸 때 고르는 보기', null, el('p', { class: 'hint' }, '선생님이 글을 올릴 때 고르는 항목입니다. 우리 학교에 맞게 바꿉니다.'), PICKS.map(([k, label]) => el('div', { class: 'row' }, el('button', { type: 'button', class: 'open', onclick: () => editPick(k, label) }, label, el('small', {}, data.picks[k].join(', '))), button('고치기', () => editPick(k, label))))),
     panel(`올라온 글 ${posts.length}개`, el('select', { class: 'kind-pick', 'aria-label': '서랍 고르기', onchange: (e) => { pick = e.target.value; drawShare(kit, data); } }, el('option', { value: '' }, '모든 서랍'), ALL.map((k) => el('option', { value: k, selected: k === pick }, `${nameOf(k)} ${data.posts[k].length}`))),
       el('p', { class: 'hint' }, '익명으로 쓴 나뭇잎과 이름을 모으지 않는 물음은 누가 썼는지 관리자에게도 나오지 않습니다.'),
       posts.length ? posts.map((p) => el('div', { class: `row ${p.hidden ? 'off' : ''}` }, el('button', { type: 'button', class: 'open', onclick: () => read(p) }, NAME(p), el('small', {}, [nameOf(p.kind), p.name || '익명', when(p.at), p.hidden && '숨김'].filter(Boolean).join(' · '))),
-        button(p.hidden ? '보이기' : '숨기기', act({ id: p.id, act: p.hidden ? 'show' : 'hide' }, p.hidden ? '다시 보입니다.' : '숨겼습니다.')), button('삭제', act({ id: p.id, act: 'remove' }, '지웠습니다.', `'${NAME(p)}' 글을 지울까요? 달린 한마디와 의견도 함께 지워지고 되돌릴 수 없습니다.`), 'danger'))) : el('p', { class: 'hint' }, '아직 글이 없습니다.')));
+        button(p.hidden ? '보이기' : '숨기기', act({ id: p.id, act: p.hidden ? 'show' : 'hide' }, p.hidden ? '다시 보입니다.' : '숨겼습니다.')), button('삭제', act({ id: p.id, act: 'remove' }, '지웠습니다.', `'${NAME(p)}' 글을 지울까요? 달린 한마디와 의견도 함께 지워지고 되돌릴 수 없습니다.`), 'danger'))) : el('p', { class: 'hint' }, '아직 글이 없습니다.'))].filter(Boolean));
 }
 
 // ---------- 업무 도구 ----------
 export async function toolsTab(kit) {
   const data = await load(kit, '/api/admin/tools');
+  if (!data.names) throw new Error('서버 코드가 예전 것입니다. 새 서버 코드를 먼저 배포해 주세요.');
   if (kit.open()) drawTools(kit, data);
 }
 function drawTools(kit, data) {
-  const { button, attempt } = kit;
-  const save = async (next, done) => { const got = await kit.call('/api/admin/tools/save', { hide: data.hide, check: data.check, ...next }); if (kit.open()) drawTools(kit, got); toast(done); };
-  const boxes = TOOLS.map(([k, name]) => tick(name, k, !data.hide.includes(k)));
-  // 묶음 하나를 '때 | 할 일' 줄로 고칩니다
+  const { button, attempt } = kit, saved = '저장했습니다. 바로 교직원 화면에 나옵니다.';
+  const save = async (next, done = saved) => { const got = await kit.call('/api/admin/tools/save', { ...data, ...next }); if (kit.open()) drawTools(kit, got); toast(done); };
+  // 우리 학교 도구: 숨기기, 이름, 설명
+  const rows = BUILT.map((t) => ({ t, on: el('input', { type: 'checkbox', checked: !data.hide.includes(t.id), 'aria-label': `${t.name} 보이기` }), name: el('input', { value: data.names[t.id]?.name || '', maxlength: 40, placeholder: t.name, 'aria-label': `${t.name} 이름` }), hint: el('input', { class: 'long', value: data.names[t.id]?.hint || '', maxlength: 120, placeholder: t.hint, 'aria-label': `${t.name} 설명` }) }));
+  const saveBuilt = attempt(() => save({ hide: [...data.hide.filter((k) => !BUILT.some((t) => t.id === k)), ...rows.filter((r) => !r.on.checked).map((r) => r.t.id)], names: Object.fromEntries(rows.map((r) => [r.t.id, { name: r.name.value, hint: r.hint.value }])) }));
+  // 외부 도구: 처음 고칠 때 처음 값을 옮겨 적고, 그 뒤로는 저장한 목록만 씁니다
+  const outer = (data.outside || OUTSIDE).map((t) => ({ ...t, hidden: !!t.hidden || data.hide.includes(t.id) })), putOuter = (list, done) => save({ outside: list, hide: data.hide.filter((k) => BUILT.some((t) => t.id === k)) }, done);
+  const editOuter = (t) => kit.editor(t ? '외부 도구 고치기' : '외부 도구 더하기', [
+    kit.field('이름', 'name', t?.name, { required: true, maxlength: 40 }), kit.field('설명', 'hint', t?.hint, { maxlength: 120 }), kit.field('주소', 'url', t?.url, { type: 'url', required: true, placeholder: 'https://' }),
+    kit.field('색', 'color', t?.color || 'sage', { options: COLORS }), tick('교직원 화면에서 숨기기', 'hidden', t?.hidden)], async (f) => {
+    const next = { id: t?.id || crypto.randomUUID().slice(0, 8), name: f.name.trim(), hint: f.hint.trim(), url: f.url.trim(), color: f.color, hidden: !!f.hidden };
+    if (!next.name) throw new Error('이름을 입력해 주세요.');
+    if (!/^https?:\/\//.test(next.url)) throw new Error('https://로 시작하는 주소를 입력해 주세요.');
+    await putOuter(t ? outer.map((x) => (x === t ? next : x)) : [...outer, next]);
+  }, t && (() => attempt(() => putOuter(outer.filter((x) => x !== t), '지웠습니다.'))()));
+  const swap = (i, step) => attempt(() => { const next = [...outer]; [next[i], next[i + step]] = [next[i + step], next[i]]; return putOuter(next); });
+  // 가정통신문: 보내는 이와 달마다의 인사
+  const editLetter = () => {
+    const [box, line] = lineBox('달마다의 인사(1월부터 12줄)', HELLO.map((h, i) => data.letter.hello[i] || h), '"안녕하세요?" 다음에 들어갑니다. 한 줄에 한 달씩, 12줄로 적습니다.', 12);
+    kit.editor('가정통신문 문구', [kit.field('보내는 이', 'from', data.letter.from, { maxlength: 40, placeholder: FROM }, "'학교장'으로 끝나게 적어야 한글 파일의 맨 아래 큰 글씨 자리에 들어갑니다."), line], async (f) => {
+      const all = splitLines(box);
+      if (all.length !== 12) throw new Error(`열두 달을 한 줄씩 적어 주세요. 지금 ${all.length}줄입니다.`);
+      if (all.some((h) => h.length > 40)) throw new Error('인사 한 줄은 40자까지 적을 수 있습니다.');
+      await save({ letter: { from: f.from, hello: all.map((h, i) => (h === HELLO[i] ? '' : h)) } });
+    });
+  };
+  // 점검표 묶음 하나를 '때 | 할 일' 줄로 고칩니다
   const edit = (key, name) => {
-    const text = el('textarea', { name: 'lines', rows: 14 }), times = TIMES.map((t) => t[1]);
-    text.value = itemsOf(key, data.check).map(([t, w]) => `${TIMES.find((x) => x[0] === t)?.[1] || t} | ${w}`).join('\n');
-    kit.editor(`기본 항목: ${name}`, [el('label', { class: 'field' }, el('span', {}, '한 줄에 하나씩, 때 | 할 일'), text, el('small', {}, `때는 ${times.join(', ')} 가운데 하나로 적습니다.`))], async () => {
-      const items = text.value.split('\n').map((l) => l.trim()).filter(Boolean).map((l, i) => {
+    const [box, line] = lineBox('한 줄에 하나씩, 때 | 할 일', itemsOf(key, data.check).map(([t, w]) => `${TIMES.find((x) => x[0] === t)?.[1] || t} | ${w}`), `때는 ${TIMES.map((t) => t[1]).join(', ')} 가운데 하나로 적습니다.`);
+    kit.editor(`기본 항목: ${name}`, [line], async () => {
+      const items = splitLines(box).map((l, i) => {
         const at = l.indexOf('|'), t = TIMES.find((x) => x[1].replace(/\s/g, '') === l.slice(0, at).replace(/\s/g, '')), what = l.slice(at + 1).trim();
         if (at < 0 || !t || !what) throw new Error(`${i + 1}번째 줄을 확인해 주세요. '1주 전 | 자료 인쇄'처럼 적습니다.`);
         return [t[0], what];
@@ -104,7 +135,11 @@ function drawTools(kit, data) {
     });
   };
   $('#view').replaceChildren(
-    panel('업무 도구 목록', button('저장', attempt(() => save({ hide: TOOLS.map(([k]) => k).filter((k, i) => !$('input', boxes[i]).checked) }, '저장했습니다. 바로 교직원 화면에 나옵니다.')), 'main'), el('p', { class: 'hint' }, '체크를 끄면 업무 도구 화면의 목록에서 숨겨집니다.'), el('div', { class: 'tool-ticks' }, boxes)),
+    panel('우리 학교 도구', button('저장', saveBuilt, 'main'), el('p', { class: 'hint' }, '체크를 끄면 업무 도구 화면에서 숨겨집니다. 이름과 설명을 비우면 흐리게 보이는 처음 값이 나옵니다.'), rows.map((r) => el('div', { class: 'file-row' }, el('label', { class: 'check' }, r.on), r.name, r.hint))),
+    panel('외부 도구', [data.outside && button('처음 값으로', attempt(async () => { if (confirm('외부 도구를 처음 목록으로 되돌릴까요? 더하거나 고친 내용은 사라집니다.')) await save({ outside: null, hide: data.hide.filter((k) => BUILT.some((t) => t.id === k)) }, '처음 값으로 되돌렸습니다.'); })), button('외부 도구 더하기', () => editOuter(), 'main')],
+      el('p', { class: 'hint' }, '이름을 누르면 주소와 설명을 고치거나 지웁니다. 순서는 화살표로 바꿉니다.'),
+      outer.length ? outer.map((t, i) => el('div', { class: `row ${t.hidden ? 'off' : ''}` }, el('button', { type: 'button', class: 'open', onclick: () => editOuter(t) }, t.name, el('small', {}, `${t.hidden ? '숨김 · ' : ''}${t.url}`)), icon(`${t.name} 위로`, '▲', swap(i, -1), i === 0), icon(`${t.name} 아래로`, '▼', swap(i, 1), i === outer.length - 1))) : el('p', { class: 'hint' }, '등록한 외부 도구가 없습니다.')),
+    panel('가정통신문 초안의 문구', button('고치기', editLetter), el('p', { class: 'hint' }, `보내는 이: ${data.letter.from || FROM}`)),
     panel('행사 점검표의 기본 항목', null, el('p', { class: 'hint' }, '선생님이 고른 종류와 해당 사항에 따라 아래 묶음이 합쳐져 점검표가 됩니다. 우리 학교에 맞게 고쳐 두면 새로 만드는 점검표부터 쓰입니다.'),
       GROUPS.map(([k, name]) => el('div', { class: 'row' }, el('button', { type: 'button', class: 'open', onclick: () => edit(k, name) }, name, el('small', {}, `${itemsOf(k, data.check).length}개${data.check[k] ? ' · 고침' : ''}`)),
         button('고치기', () => edit(k, name)), data.check[k] && button('처음 값으로', attempt(async () => { if (!confirm(`'${name}' 묶음을 처음 값으로 되돌릴까요?`)) return; const check = { ...data.check }; delete check[k]; await save({ check }, '처음 값으로 되돌렸습니다.'); }))))));

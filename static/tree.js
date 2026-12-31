@@ -1,28 +1,8 @@
-// 고마워요 나무. 첫 화면의 숲(growHome)과 나눔 서랍(drawTree)이 함께 씁니다.
+// 고마워요 나무. 나눔 서랍의 '고마워요 나뭇잎'에서 그립니다.
 const SVG = 'http://www.w3.org/2000/svg';
-export const make = (tag, props, ...kids) => { const n = document.createElementNS(SVG, tag); for (const [k, v] of Object.entries(props)) if (v != null) n.setAttribute(k, v); n.append(...kids); return n; };
+const make = (tag, props, ...kids) => { const n = document.createElementNS(SVG, tag); for (const [k, v] of Object.entries(props)) if (v != null) n.setAttribute(k, v); n.append(...kids); return n; };
 const TONES = 6, tone = (id) => [...String(id)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 997, 7) % TONES;
 
-// ---------- 첫 화면 ----------
-// 숲 그림과 같은 크기의 그림을 위에 겹칩니다. 나무만 누를 수 있고 나머지는 비칩니다.
-const HOME_MAX = 60;
-export function growHome(count, href, name) {
-  const hero = document.querySelector('.hero');
-  hero.querySelector('.thanks')?.remove();
-  if (count == null) return;
-  const x = 1000, y = 172, leaves = Array.from({ length: Math.min(count, HOME_MAX) }, (_, i) => {
-    const a = i * 2.39996, r = Math.sqrt((i + 0.6) / HOME_MAX), px = x + Math.cos(a) * r * 92, py = y + Math.sin(a) * r * 62;
-    return make('path', { class: `tl t${i % TONES}`, d: 'M0 0C5 -9 15 -10 22 0C15 10 5 9 0 0z', transform: `translate(${px.toFixed(1)} ${py.toFixed(1)}) rotate(${((a * 57) % 360).toFixed(0)}) scale(.82)` });
-  });
-  const label = `${name} ${count}`, w = 34 + [...label].reduce((n, c) => n + (/[가-힣]/.test(c) ? 18 : 10), 0);
-  hero.append(make('svg', { class: 'thanks', viewBox: '0 0 1600 320', preserveAspectRatio: 'xMidYMax slice' },
-    make('a', { href, 'aria-label': `${name} 나무, 잎 ${count}장. 눌러서 보기` },
-      make('path', { class: 'tt', d: `M${x - 10} 304C${x - 4} 268 ${x - 6} 236 ${x - 34} 196l7 -5C${x - 10} 212 ${x - 6} 220 ${x - 2} 226V170h7V222C${x + 12} 212 ${x + 22} 204 ${x + 36} 188l7 6C${x + 14} 232 ${x + 8} 266 ${x + 14} 304z` }),
-      make('ellipse', { class: 'tc', cx: x, cy: y, rx: 112, ry: 80 }), ...leaves,
-      make('rect', { class: 'tb', x: x - w / 2, y: 276, width: w, height: 32, rx: 16 }), Object.assign(make('text', { class: 'tn', x, y: 298, 'text-anchor': 'middle' }), { textContent: label }))));
-}
-
-// ---------- 나눔 서랍 ----------
 // 나무 한 그루에 잎 30장. 줄마다 놓는 잎의 수로 나무 모양을 만들고, 가운데부터 채웁니다.
 export const PER_TREE = 30;
 const SHAPES = { wide: { w: 900, h: 640, rows: [4, 6, 7, 7, 6], dx: 112, dy: 82, top: 84, size: 1 }, narrow: { w: 400, h: 620, rows: [3, 4, 5, 5, 5, 5, 3], dx: 75, dy: 66, top: 56, size: 0.74 } };

@@ -1,5 +1,4 @@
-import { growHome } from './tree.js?v=20261231c';
-import { $, colorOf, dressSite, el, loadView, onReturn, toast, warmPhotos, preview, session, setupAccount } from './common.js?v=20261231c';
+import { $, colorOf, dressSite, el, loadView, onReturn, toast, warmPhotos, preview, recent, session, setupAccount } from './common.js?v=20270101a';
 
 // 진로활동 확인은 '업무 시스템' 묶음의 링크로 나옵니다. 묶음 이름을 바꿔 찾지 못하면 맨 끝에 같은 이름의 묶음을 만들어 보여 줍니다.
 // 이름과 보이기는 관리자 화면의 '진로활동' 탭에서 정합니다. 볼 수 있는 사람에게만 보이고, 실제 권한은 서버가 다시 확인합니다. 저장된 링크 목록은 건드리지 않습니다.
@@ -55,7 +54,7 @@ function notices(box, list) {
     el(n.url || n.video ? 'a' : 'span', { class: 'notice', ...(n.video ? { href: `video.html${preview ? '?preview=1' : ''}#${n.video}` } : n.url ? linkTo(n.url, n.title) : {}) }, el('span', {}, n.title, n.video && el('span', { class: 'play' }, '영상')),
       n.end && el('small', {}, `${+n.end.slice(5, 7)}월 ${+n.end.slice(8)}일까지`)))));
 }
-// 이번 주 학교: 오늘은 늘 보이고, 나머지 날은 단추를 눌러 폅니다. 날짜는 한국 시각으로 이 화면에서 셉니다. 지난번 화면을 먼저 보여 줄 때도 '오늘'이 맞습니다.
+// 학교일정: 오늘은 늘 보이고, 나머지 날은 단추를 눌러 폅니다. 날짜는 한국 시각으로 이 화면에서 셉니다. 지난번 화면을 먼저 보여 줄 때도 '오늘'이 맞습니다.
 const DAYS = '일월화수목금토', addDay = (d, n) => new Date(Date.parse(d) + n * 864e5).toISOString().slice(0, 10), sayDay = (d) => `${+d.slice(5, 7)}월 ${+d.slice(8)}일(${DAYS[new Date(d).getUTCDay()]})`;
 let weekOpen = null;
 function school(s) {
@@ -68,7 +67,7 @@ function school(s) {
   const today = s.events.filter((e) => e.d <= now && (e.e || e.d) >= now), later = [];
   for (let d = addDay(now, 1); d <= end; d = addDay(d, 1)) { const list = s.events.filter((e) => e.d === d); if (list.length) later.push(row(sayDay(d), list)); }
   weekOpen ??= !!s.open;
-  $('h2', box).textContent = s.title;
+  $('h2', box).textContent = ['이번 주 학교', '오늘 학교 일정'].includes(s.title) ? '학교일정' : s.title; // 예전 서버가 보내는 처음 제목
   $('ul', box).replaceChildren(row(`오늘 ${+now.slice(8)}일(${DAYS[w]})`, today, 'today'), ...(weekOpen ? later : []),
     ...(later.length ? [el('li', {}, el('button', { type: 'button', class: 'week-more', 'aria-expanded': String(weekOpen), onclick: () => { weekOpen = !weekOpen; school(s); $('.week-more').focus(); } }, weekOpen ? '오늘만 보기' : `${w === 6 || w === 0 ? '다음 주' : '이번 주'} 일정 더 보기`))] : []));
 }
@@ -85,7 +84,6 @@ function show(next) {
   notices($('#notices'), live(data.notices));
   school(data.school);
   asks(data.asks);
-  growHome(data.leaves, `share.html${preview ? '?preview=1' : ''}#leaf`, '고마워요');
   notices($('#board'), live(data.board));
   draw();
 }
@@ -93,15 +91,16 @@ function show(next) {
 // 자동 접속 기기에서는 지난번 화면을 먼저 보여 주고, 새 내용이 있으면 바꿉니다.
 let last = preview ? null : session.lastHome;
 if (last) show(last); else dressSite();
+const warm = () => warmPhotos((last.memories || []).flatMap((m) => m.posts.map((p) => p.photo).filter(Boolean)).slice(0, 20));
 async function refresh() {
  try {
   const fresh = await loadView('/api/home');
   if (JSON.stringify(fresh) !== JSON.stringify(last)) show(fresh);
   last = fresh;
-  if (!preview) { session.lastHome = fresh; warmPhotos((fresh.memories || []).flatMap((m) => m.posts.map((p) => p.photo).filter(Boolean)).slice(0, 20)); }
+  if (!preview) { session.lastHome = fresh; warm(); }
  } catch (e) {
   if (!last) { $('#empty').textContent = e.message; $('#empty').hidden = false; } else toast('새 내용을 받지 못해 지난번 화면을 보여 드립니다.');
  }
 }
-refresh();
+if (last && recent()) warm(); else refresh();
 onReturn(refresh);

@@ -1,5 +1,5 @@
 // 모든 화면이 함께 쓰는 기능
-import { SERVER } from './config.js?v=20261231c';
+import { SERVER } from './config.js?v=20270101a';
 
 // 조금 오래된 브라우저(2022년 이전)에는 없는 기능을 채웁니다.
 AbortSignal.timeout ??= (ms) => { const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal; };
@@ -30,18 +30,25 @@ export function el(tag, props = {}, ...children) {
 
 // ---------- 로그인 정보 ----------
 // 자동 접속을 고르면 이 기기에, 아니면 창을 닫을 때까지만 보관합니다.
-const KEY = 'deobureosup-token', HOME = 'deobureosup-home', ADMIN = 'deobureosup-admin', PHOTOS = 'deobureosup-photos', SMALL = 'deobureosup-small-';
+const KEY = 'deobureosup-token', HOME = 'deobureosup-home', ADMIN = 'deobureosup-admin', PHOTOS = 'deobureosup-photos', HOME_AT = 'deobureosup-home-at', CHANGED = 'deobureosup-changed', SMALL = 'deobureosup-small-';
 const smallKeys = () => Object.keys(sessionStorage).filter((k) => k.startsWith(SMALL));
 const dropPhotos = () => { try { caches.delete(PHOTOS).catch(() => {}); } catch { /* 지원하지 않는 브라우저 */ } };
 export const session = {
   get token() { return sessionStorage.getItem(KEY) || localStorage.getItem(KEY) || ''; },
   save(token, keep) { this.clear(); (keep ? localStorage : sessionStorage).setItem(KEY, token); },
-  clear() { for (const s of [localStorage, sessionStorage]) { s.removeItem(KEY); s.removeItem(HOME); } smallKeys().forEach((k) => sessionStorage.removeItem(k)); dropPhotos(); },
+  clear() { for (const s of [localStorage, sessionStorage]) { s.removeItem(KEY); s.removeItem(HOME); s.removeItem(HOME_AT); } smallKeys().forEach((k) => sessionStorage.removeItem(k)); dropPhotos(); },
   // 화면을 바로 보여 주려고 마지막 내용을 보관합니다. 로그인 정보와 같은 곳에 두므로, 자동 접속이 아니면 창을 닫을 때 사라집니다.
   get store() { return sessionStorage.getItem(KEY) ? sessionStorage : localStorage; },
   get lastHome() { try { return JSON.parse(this.store.getItem(HOME)); } catch { return null; } },
-  set lastHome(data) { try { if (this.token) this.store.setItem(HOME, JSON.stringify(data)); } catch { /* 저장 공간이 부족하면 건너뜁니다 */ } },
+  set lastHome(data) { try { if (this.token) { this.store.setItem(HOME, JSON.stringify(data)); this.store.setItem(HOME_AT, Date.now()); } } catch { /* 저장 공간이 부족하면 건너뜁니다 */ } },
 };
+// 받은 지 1분이 안 됐고, 그 사이 이 기기에서 바꾼 것이 없으면 메뉴를 옮길 때마다 서버에 다시 묻지 않습니다. 새로 고침을 누르면 늘 새로 받습니다.
+export function recent() {
+  try {
+    const at = +session.store.getItem(HOME_AT) || 0, age = Date.now() - at;
+    return !preview && at > 0 && age >= 0 && age < 60000 && at >= (+localStorage.getItem(CHANGED) || 0) && performance.getEntriesByType('navigation')[0]?.type !== 'reload';
+  } catch { return false; }
+}
 export const admin = {
   get token() { return sessionStorage.getItem(ADMIN) || ''; },
   set token(v) { if (v) sessionStorage.setItem(ADMIN, v); else sessionStorage.removeItem(ADMIN); },
@@ -57,7 +64,7 @@ function deviceName() {
 }
 
 // ---------- 서버 요청 ----------
-const READS = new Set(['home', 'share', 'admin/share', 'admin/school', 'admin/tools', 'memories', 'photo', 'photos', 'smalls', 'video', 'admin/videos', 'admin/video/resume', 'admin/small/missing', 'admin/state', 'admin/users', 'admin/logs']);
+const READS = new Set(['home', 'share', 'admin/share', 'admin/school', 'admin/tools', 'admin/health', 'memories', 'photo', 'photos', 'smalls', 'video', 'admin/videos', 'admin/video/resume', 'admin/small/missing', 'admin/state', 'admin/users', 'admin/logs']);
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 export async function api(path, body = {}) {
   if (!SERVER) throw Object.assign(new Error('아직 설정이 끝나지 않았습니다. config.js에 구글 웹 앱 주소를 넣어 주세요.'), { status: 503 });
@@ -73,6 +80,7 @@ export async function api(path, body = {}) {
       if (left > 0) { await wait(600 + Math.random() * 1200); continue; }
       throw Object.assign(new Error(READS.has(action) ? '서버에 연결하지 못했습니다. 인터넷 연결을 확인해 주세요.' : '처리 결과를 확인하지 못했습니다. 화면을 새로 고쳐 확인해 주세요.'), { status: 0 });
     }
+    if (!READS.has(action)) try { localStorage.setItem(CHANGED, Date.now()); } catch { /* 저장하지 못하면 다음에 새로 받습니다 */ }
     if (data.error) throw Object.assign(new Error(data.error), { status: data.status });
     return data;
   }

@@ -1,6 +1,7 @@
 // 본교 가정통신문 양식의 한글 파일(.hwpx)을 만듭니다. 글자와 문단 모양 번호는 letter-frame.js의 예시 문서 것입니다.
-import { crc32, pack, writeZip } from './excel.js?v=20261231c';
-import * as frame from './letter-frame.js?v=20261231c';
+import { crc32, pack, writeZip } from './excel.js?v=20270101a';
+
+let frame = { title: '', consent: '' }; // 양식 틀은 215KB라 파일을 만들 때만 불러옵니다. 한 쪽을 넘는지 세는 데는 필요 없습니다
 
 const X = '<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>';
 const esc = (t) => String(t).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g, '').replace(/\s*\n\s*/g, ' ').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -82,6 +83,7 @@ function compose({ title, hello, body, close, marks = [], plan, note, consent },
 export const isLong = (letter) => build(letter).long;
 
 export async function makeLetter(letter) {
+  frame = await import('./letter-frame.js?v=20270101a');
   const { xml, long } = build(letter);
   let head = fill(fill(frame.head, 'YEAR', letter.year), 'NO', letter.no);
   // 한 쪽을 넘으면 큰 칸이 다음 쪽으로 이어지게 합니다(글자처럼 두면 넘친 글이 잘립니다)

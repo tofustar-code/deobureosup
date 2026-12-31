@@ -1,15 +1,16 @@
 // 가정통신문 초안. 정해 둔 문장에 입력한 내용을 넣어 만듭니다. 적지 않은 내용은 지어내지 않고 그 줄을 뺍니다.
 // 한글 파일은 letter-hwpx.js가 본교 양식(letter-frame.js)에 맞춰 만듭니다.
-import { $, dressSite, el, toast } from './common.js?v=20261231c';
-import { download } from './excel.js?v=20261231c';
-import { isLong, makeLetter } from './letter-hwpx.js?v=20261231c';
+import { $, dressSite, el, session, toast } from './common.js?v=20270101a';
+import { FROM as FIRST, HELLO } from './tool-list.js?v=20270101a';
+import { isLong, makeLetter } from './letter-hwpx.js?v=20270101a';
 
-dressSite();
-const KEY = 'deobureosup-letter', FROM = '천안서여자중학교장';
+const home = session.lastHome, mine = home?.tools?.letter; // 관리자가 '업무 도구' 탭에서 바꾼 보내는 이와 인사. 첫 화면에서 받아 둔 것을 읽습니다
+dressSite(home?.site);
+const KEY = 'deobureosup-letter', FROM = mine?.from || FIRST;
 const KINDS = { info: '행사 안내', apply: '참가 신청', meet: '설명회·연수' };
 const PARTS = { title: '제목', hello: '인사말', body: '본문', close: '마무리' };
 // 보내는 달에 맞춘 인사
-const SEASON = ['희망찬 새해를 맞아', '새봄을 기다리는 2월,', '새 학년이 시작되는 3월,', '꽃이 피어나는 4월,', '푸르름이 더해 가는 5월,', '초록이 짙어지는 6월,', '무더위가 시작되는 7월,', '늦더위가 이어지는 8월,', '선선한 바람이 부는 9월,', '단풍이 물드는 10월,', '가을이 깊어 가는 11월,', '한 해를 마무리하는 12월,'];
+const SEASON = HELLO.map((h, i) => mine?.hello?.[i] || h);
 
 const today = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
 const blank = () => ({ kind: 'info', name: '', start: '', end: '', from: '', to: '', place: '', target: '', bring: '', bus: '', lunch: '', apply: '', due: '', ask: '', sent: today(), intro: '', year: '', no: '', plan: false, rows: [], note: '진행 상황에 따라 일정이 변경될 수 있습니다.', consent: false, mine: {} });
@@ -150,6 +151,7 @@ $('#hwpx').onclick = async () => {
   if (!ready()) return;
   try {
     const l = letter(), name = fileName(l);
+    const { download } = await import('./excel.js?v=20270101a');
     download(await makeLetter(l), name);
     tell(`한글 파일을 내려받았어요! 파일 이름: ${name}`, 'ok');
   } catch (e) { console.error(e); tell('한글 파일을 만들지 못했습니다. 새로 고친 뒤 다시 눌러 주세요. 급하면 글만 복사하기를 쓰세요.', 'bad'); }

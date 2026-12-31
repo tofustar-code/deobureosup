@@ -222,7 +222,7 @@ dialog h2 { font-size: 20px; }
 .video-body iframe { flex: 0 1 auto; width: 100%; max-width: calc((100dvh - 150px) * 16 / 9); aspect-ratio: 16 / 9; margin: 0 auto; border: 0; background: #000; }
 .video-body p { padding: 12px 16px; color: var(--muted); text-align: center; }
 
-/* 이번 주 학교: 주요공지와 같은 모양 */
+/* 학교일정: 주요공지와 같은 모양 */
 .school li { display: flex; gap: 4px 16px; padding: 6px 0; line-height: 1.5; }
 .school .when { flex: none; width: 112px; color: var(--muted); font-weight: 500; }
 .school .today .when { color: var(--green); font-weight: 700; }
@@ -230,11 +230,5 @@ dialog h2 { font-size: 20px; }
 .school .part { margin-right: 6px; color: var(--green); font-size: 14px; font-weight: 600; }
 .school .plans small { margin-left: 6px; color: var(--muted); font-size: 14px; font-weight: 400; }
 .week-more { align-self: flex-start; min-height: 40px; padding: 0; border: 0; background: none; color: var(--green); font-size: 15px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
-/* 고마워요 나무의 색 */
-.thanks { position: absolute; inset: auto 0 0; width: 100%; height: 280px; pointer-events: none; }
-.thanks a { pointer-events: auto; } .thanks a:focus-visible .tb { stroke: var(--green); stroke-width: 4; } .thanks a:focus { outline: none; }
-.tt { fill: #7d6251; } .tw path { fill: none; stroke: #7d6251; stroke-linecap: round; } .tc { fill: #7fae86; opacity: .38; } .tg { fill: #294b45; opacity: .12; }
-.tb { fill: #fff; opacity: .94; } .thanks a:hover .tb { fill: #fff6dc; } .tn { fill: #294b45; font-size: 19px; font-weight: 700; }
-.t0, .t0 .tl { fill: #f2b84b; } .t1, .t1 .tl { fill: #f09a72; } .t2, .t2 .tl { fill: #f3a3ae; } .t3, .t3 .tl { fill: #b7d37a; } .t4, .t4 .tl { fill: #8fcbb0; } .t5, .t5 .tl { fill: #f6d978; }
-@media (max-width: 640px) { .thanks { height: 190px; } .school li { flex-direction: column; } .school .when { width: auto; } }
+@media (max-width: 640px) { .school li { flex-direction: column; } .school .when { width: auto; } }
 @media (max-width: 480px) { .menu { justify-content: space-between; gap: 10px; } .menu a { font-size: 15px; } }
