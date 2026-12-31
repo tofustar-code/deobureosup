@@ -12,35 +12,37 @@
 <meta name="apple-mobile-web-app-title" content="더불어숲">
 <link rel="apple-touch-icon" href="static/icon-192.png">
 <link rel="manifest" href="static/manifest.webmanifest">
-<link rel="stylesheet" href="static/style.css?v=20261231b">
-<link rel="stylesheet" href="static/tools.css?v=20261231b">
-<script type="module" src="static/forest.js?v=20261231b"></script>
-<script type="module" src="static/tools.js?v=20261231b"></script>
-<script type="module" src="static/install.js?v=20261231b"></script>
+<link rel="stylesheet" href="static/style.css?v=20261231c">
+<link rel="stylesheet" href="static/tools.css?v=20261231c">
+<script type="module" src="static/forest.js?v=20261231c"></script>
+<script type="module" src="static/tools.js?v=20261231c"></script>
+<script type="module" src="static/install.js?v=20261231c"></script>
 </head>
 <body>
 <header class="top"><div class="top-in">
   <a class="logo" href="index.html" data-page><img src="static/logo.webp" alt="더불어숲" width="97" height="42"></a>
-  <nav class="menu" aria-label="주 메뉴"><a href="index.html" data-page>첫 화면</a><a href="memories.html" data-page data-site="memories">더불어 추억</a><a href="tools.html" data-page aria-current="page">업무 도구</a></nav>
+  <nav class="menu" aria-label="주 메뉴"><a href="index.html" data-page>첫 화면</a><a href="memories.html" data-page data-site="memories">더불어 추억</a><a href="tools.html" data-page aria-current="page">업무 도구</a><a href="share.html" data-page data-site="drawer" data-drawer>나눔 서랍</a></nav>
   <button id="account" class="btn" type="button">내 계정</button>
 </div></header>
 <section class="hero low" data-forest><div class="hero-in"><h1>업무 도구</h1><p>쓸 도구를 고르세요.</p></div></section>
 <main class="wrap">
   <div class="tool-cards">
-    <a class="tool-card" data-color="sage" href="https://tofustar-code.github.io/record-check/"><h2>학교생활기록부 점검</h2><p>나이스 엑셀이나 PDF를 올리면 고칠 곳을 찾아 줍니다.</p><span>열기</span></a>
-    <a class="tool-card" data-color="butter" href="tools/letter.html"><h2>가정통신문 초안</h2><p>행사명, 날짜, 장소를 적으면 본교 양식의 한글 파일로 만듭니다.</p><span>열기</span></a>
-    <a class="tool-card" data-color="sky" href="tools/survey.html"><h2>설문 결과 정리</h2><p>만족도 설문 엑셀을 올리면 문항별 표와 의견 묶음으로 정리합니다.</p><span>열기</span></a>
+    <a class="tool-card" data-tool="record" data-color="sage" href="https://tofustar-code.github.io/record-check/"><h2>학교생활기록부 점검</h2><p>나이스 엑셀이나 PDF를 올리면 고칠 곳을 찾아 줍니다.</p><span>열기</span></a>
+    <a class="tool-card" data-tool="letter" data-color="butter" href="tools/letter.html"><h2>가정통신문 초안</h2><p>행사명, 날짜, 장소를 적으면 본교 양식의 한글 파일로 만듭니다.</p><span>열기</span></a>
+    <a class="tool-card" data-tool="survey" data-color="sky" href="tools/survey.html"><h2>설문 결과 정리</h2><p>만족도 설문 엑셀을 올리면 문항별 표와 의견 묶음으로 정리합니다.</p><span>열기</span></a>
+    <a class="tool-card" data-tool="event" data-color="mint" href="tools/event.html"><h2>행사 점검표</h2><p>행사 이름과 날짜를 적으면 준비부터 정리까지 할 일을 만들어 줍니다.</p><span>열기</span></a>
+    <a class="tool-card" data-tool="count" data-color="lilac" href="tools/count.html"><h2>글자 수 세기</h2><p>생활기록부에 넣을 글의 글자 수와 바이트를 셉니다.</p><span>열기</span></a>
   </div>
   <p class="hint tool-note">올린 파일은 서버로 보내지 않고 이 기기의 브라우저 안에서만 읽습니다. 함께 쓰는 컴퓨터에서는 내려받은 파일을 지워 주세요.</p>
   <section class="outside" aria-labelledby="outside">
     <h2 id="outside">외부 도구</h2>
     <p class="hint">학교 밖에서 운영하는 사이트입니다. 학생 이름 같은 개인정보는 넣지 마세요.</p>
     <div class="tool-cards">
-      <a class="tool-card" data-color="rose" href="https://hirame-ki.netlify.app/student-record/" target="_blank" rel="noopener noreferrer"><h3>생기부 공장&nbsp;<b role="img" aria-label="새 탭에서 열림">↗&#xFE0E;</b></h3><p>관찰한 내용을 적으면 생활기록부용 AI 명령문을 만들어 줍니다.</p><span>열기</span></a>
-      <a class="tool-card" data-color="lilac" href="https://hirame-ki.netlify.app/" target="_blank" rel="noopener noreferrer"><h3>수업 공장 Ver.5&nbsp;<b role="img" aria-label="새 탭에서 열림">↗&#xFE0E;</b></h3><p>수업 내용을 적으면 수업 자료용 AI 명령문을 만들어 줍니다.</p><span>열기</span></a>
-      <a class="tool-card" data-color="mint" href="https://kimju.kr/card/" target="_blank" rel="noopener noreferrer"><h3>카드뉴스 &amp; 인포그래픽 스튜디오&nbsp;<b role="img" aria-label="새 탭에서 열림">↗&#xFE0E;</b></h3><p>주제와 디자인을 고르면 AI에게 보낼 제작 요청문을 만들어 줍니다.</p><span>열기</span></a>
-      <a class="tool-card" data-color="peach" href="https://whatquiz.co.kr/home" target="_blank" rel="noopener noreferrer"><h3>왓퀴즈&nbsp;<b role="img" aria-label="새 탭에서 열림">↗&#xFE0E;</b></h3><p>생기부, 수업 자료, 채점을 돕는 교사용 AI 도구입니다.</p><span>열기</span></a>
-      <a class="tool-card" data-color="sand" href="https://school.sciencessaem.com/forms/" target="_blank" rel="noopener noreferrer"><h3>양식 그대로&nbsp;<b role="img" aria-label="새 탭에서 열림">↗&#xFE0E;</b></h3><p>한글, PDF, 엑셀 양식을 모양 그대로 작성하고 서명합니다.</p><span>열기</span></a>
+      <a class="tool-card" data-tool="factory" data-color="rose" href="https://hirame-ki.netlify.app/student-record/" target="_blank" rel="noopener noreferrer"><h3>생기부 공장&nbsp;<b role="img" aria-label="새 탭에서 열림">↗&#xFE0E;</b></h3><p>관찰한 내용을 적으면 생활기록부용 AI 명령문을 만들어 줍니다.</p><span>열기</span></a>
+      <a class="tool-card" data-tool="lesson" data-color="lilac" href="https://hirame-ki.netlify.app/" target="_blank" rel="noopener noreferrer"><h3>수업 공장 Ver.5&nbsp;<b role="img" aria-label="새 탭에서 열림">↗&#xFE0E;</b></h3><p>수업 내용을 적으면 수업 자료용 AI 명령문을 만들어 줍니다.</p><span>열기</span></a>
+      <a class="tool-card" data-tool="card" data-color="mint" href="https://kimju.kr/card/" target="_blank" rel="noopener noreferrer"><h3>카드뉴스 &amp; 인포그래픽 스튜디오&nbsp;<b role="img" aria-label="새 탭에서 열림">↗&#xFE0E;</b></h3><p>주제와 디자인을 고르면 AI에게 보낼 제작 요청문을 만들어 줍니다.</p><span>열기</span></a>
+      <a class="tool-card" data-tool="quiz" data-color="peach" href="https://whatquiz.co.kr/home" target="_blank" rel="noopener noreferrer"><h3>왓퀴즈&nbsp;<b role="img" aria-label="새 탭에서 열림">↗&#xFE0E;</b></h3><p>생기부, 수업 자료, 채점을 돕는 교사용 AI 도구입니다.</p><span>열기</span></a>
+      <a class="tool-card" data-tool="forms" data-color="sand" href="https://school.sciencessaem.com/forms/" target="_blank" rel="noopener noreferrer"><h3>양식 그대로&nbsp;<b role="img" aria-label="새 탭에서 열림">↗&#xFE0E;</b></h3><p>한글, PDF, 엑셀 양식을 모양 그대로 작성하고 서명합니다.</p><span>열기</span></a>
     </div>
   </section>
 </main>

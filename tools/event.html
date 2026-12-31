@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<!-- connect-src가 없으므로(기본값 none) 이 화면은 어떤 자료도 밖으로 보낼 수 없습니다. 바꾸지 마세요. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#ffffff">
+<title>행사 점검표 | 더불어숲</title>
+<link rel="icon" href="../static/icon-192.png">
+<link rel="stylesheet" href="../static/style.css?v=20261231c">
+<link rel="stylesheet" href="../static/tools.css?v=20261231c">
+<script type="module" src="../static/event.js?v=20261231c"></script>
+</head>
+<body>
+<header class="top"><div class="top-in">
+  <a class="logo" href="../index.html"><img src="../static/logo.webp" alt="더불어숲" width="97" height="42"></a>
+  <nav class="menu" aria-label="주 메뉴"><a href="../index.html">첫 화면</a><a href="../memories.html" data-site="memories">더불어 추억</a><a href="../tools.html" aria-current="page">업무 도구</a><a href="../share.html" data-site="drawer" data-drawer>나눔 서랍</a></nav>
+</div></header>
+<main class="wrap tool event">
+  <a class="back" href="../tools.html">← 업무 도구 목록</a>
+  <h1>행사 점검표</h1>
+  <section class="how"><h2>이렇게 쓰세요</h2>
+    <ol><li><b>1단계</b>에 행사 이름과 날짜를 적고, 종류와 해당하는 것을 누릅니다. 점검표가 저절로 만들어집니다.</li><li><b>2단계</b>에서 항목을 고치고 담당을 적습니다.</li><li><b>3단계</b>에서 인쇄하거나 한글, 엑셀 파일로 받습니다.</li></ol>
+  </section>
+  <section class="step"><h2>1단계. 간단히 적기</h2>
+    <div class="kinds" id="events" role="group" aria-label="저장한 행사"></div>
+    <div class="bar"><button type="button" class="btn small" id="new">+ 새 행사</button><button type="button" class="btn small" id="copy">이 행사 복사</button><button type="button" class="btn small" id="del">이 행사 지우기</button></div>
+    <label class="field"><span>행사나 업무 이름</span><input id="name" autocomplete="off" maxlength="60" placeholder="예: 학교 공개의 날"></label>
+    <div class="pair"><label class="field"><span>날짜</span><input id="date" autocomplete="off" type="date" max="2099-12-31"><small>적으면 준비할 날짜가 나옵니다.</small></label><label class="field"><span>마지막 날 <small>(하루면 비워 두세요)</small></span><input id="end" autocomplete="off" type="date" max="2099-12-31"></label><label class="field"><span>시각 <small>(선택)</small></span><input id="time" autocomplete="off" maxlength="30" placeholder="예: 14:00~16:00"></label><label class="field"><span>장소 <small>(선택)</small></span><input id="place" autocomplete="off" maxlength="60"></label><label class="field"><span>대상 <small>(선택)</small></span><input id="target" autocomplete="off" maxlength="40" placeholder="예: 1학년, 보호자, 교직원"></label><label class="field"><span>인원 <small>(선택)</small></span><input id="count" autocomplete="off" inputmode="numeric" maxlength="5"></label><label class="field"><span>담당 <small>(선택)</small></span><input id="owner" autocomplete="off" maxlength="40" placeholder="예: 연구부"></label></div>
+    <h3 class="ask">어떤 일인가요?</h3><div class="kinds" id="kind" role="group" aria-label="종류"></div>
+    <h3 class="ask">해당하는 것을 모두 누르세요</h3><div class="kinds" id="more" role="group" aria-label="해당하는 것"></div>
+    <p class="hint" id="custom" hidden>우리 학교에서 바꾼 기본 항목을 함께 씁니다.</p>
+  </section>
+  <section class="step"><h2>2단계. 점검표 다듬기</h2>
+    <p class="hint">글을 누르면 고칠 수 있습니다. 주말에 걸리는 날짜는 앞의 금요일로 당겼습니다. 항목은 흔히 하는 일을 모은 것이니 학교 지침에 맞게 고쳐 주세요.</p>
+    <div id="list"></div>
+  </section>
+  <section class="step"><h2>3단계. 인쇄하고 받기</h2>
+    <div class="bar"><button type="button" class="btn main big" id="print">인쇄하기</button><button type="button" class="btn big" id="hwpx">한글 파일로 받기</button><button type="button" class="btn big" id="xlsx">엑셀 파일로 받기</button></div>
+    <p class="note" id="saved" role="status"></p>
+    <p class="hint">적은 내용은 이 기기의 브라우저에만 저장됩니다. 함께 쓰는 컴퓨터에서는 다 쓴 뒤 <b>이 행사 지우기</b>를 눌러 주세요. 학생 이름은 적지 마세요.</p>
+    <p class="note bad" id="kept" hidden>이 브라우저에는 저장되지 않습니다. 창을 닫기 전에 파일로 받아 주세요.</p>
+  </section>
+</main>
+<div id="sheet" class="sheet-paper"></div>
+<footer class="foot"><div class="foot-in"><span data-site="footer">천안서여자중학교 더불어숲</span></div></footer>
+</body>
+</html>

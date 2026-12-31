@@ -1,7 +1,8 @@
-import { COLORS, colorOf, $, admin, api, dialog, el, getPhoto, loadSmall, onReturn, shrinkSmall, toast } from './common.js?v=20261231b';
-import { qrSvg } from './qr.js?v=20261231b';
-import { recordsTab } from './admin-records.js?v=20261231b';
-import { videosTab } from './admin-videos.js?v=20261231b';
+import { COLORS, colorOf, $, admin, api, dialog, el, getPhoto, loadSmall, onReturn, shrinkSmall, toast } from './common.js?v=20261231c';
+import { qrSvg } from './qr.js?v=20261231c';
+import { recordsTab } from './admin-records.js?v=20261231c';
+import { videosTab } from './admin-videos.js?v=20261231c';
+import { schoolTab, shareTab, toolsTab } from './admin-share.js?v=20261231c';
 
 const app = $('#app');
 const newId = () => crypto.randomUUID().slice(0, 8);
@@ -44,7 +45,8 @@ function showLogin(message = '') {
 }
 
 // ---------- 틀 ----------
-const TABS = { screen: ['메인 화면', screenTab], videos: ['영상', () => videosTab({ call, button, attempt, field, editor, open: () => tab === 'videos' && state })], memories: ['더불어 추억', memoriesTab], users: ['교직원', usersTab], records: ['진로활동', () => recordsTab({ call, button, attempt, open: () => tab === 'records' && state })], logs: ['접속 기록', logsTab], backup: ['백업·되돌리기', backupTab] };
+const kitOf = (name) => ({ call, button, attempt, field, editor, open: () => tab === name && state, links: () => state.content.groups.flatMap((g) => g.links) });
+const TABS = { screen: ['메인 화면', screenTab], videos: ['영상', () => videosTab({ call, button, attempt, field, editor, open: () => tab === 'videos' && state })], school: ['이번 주 학교', () => schoolTab(kitOf('school'))], share: ['나눔 서랍', () => shareTab(kitOf('share'))], tools: ['업무 도구', () => toolsTab(kitOf('tools'))], memories: ['더불어 추억', memoriesTab], users: ['교직원', usersTab], records: ['진로활동', () => recordsTab({ call, button, attempt, open: () => tab === 'records' && state })], logs: ['접속 기록', logsTab], backup: ['백업·되돌리기', backupTab] };
 // 저장하지 못한 채 로그아웃되면 이 창에 잠시 두었다가, 다시 로그인하면 이어서 저장합니다.
 const LEFT = 'deobureosup-unsaved';
 async function start(given) {

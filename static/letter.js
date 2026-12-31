@@ -1,8 +1,8 @@
 // 가정통신문 초안. 정해 둔 문장에 입력한 내용을 넣어 만듭니다. 적지 않은 내용은 지어내지 않고 그 줄을 뺍니다.
 // 한글 파일은 letter-hwpx.js가 본교 양식(letter-frame.js)에 맞춰 만듭니다.
-import { $, dressSite, el, toast } from './common.js?v=20261231b';
-import { download } from './excel.js?v=20261231b';
-import { isLong, makeLetter } from './letter-hwpx.js?v=20261231b';
+import { $, dressSite, el, toast } from './common.js?v=20261231c';
+import { download } from './excel.js?v=20261231c';
+import { isLong, makeLetter } from './letter-hwpx.js?v=20261231c';
 
 dressSite();
 const KEY = 'deobureosup-letter', FROM = '천안서여자중학교장';

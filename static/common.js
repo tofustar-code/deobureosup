@@ -1,5 +1,5 @@
 // 모든 화면이 함께 쓰는 기능
-import { SERVER } from './config.js?v=20261231b';
+import { SERVER } from './config.js?v=20261231c';
 
 // 조금 오래된 브라우저(2022년 이전)에는 없는 기능을 채웁니다.
 AbortSignal.timeout ??= (ms) => { const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal; };
@@ -57,7 +57,7 @@ function deviceName() {
 }
 
 // ---------- 서버 요청 ----------
-const READS = new Set(['home', 'memories', 'photo', 'photos', 'smalls', 'video', 'admin/videos', 'admin/video/resume', 'admin/small/missing', 'admin/state', 'admin/users', 'admin/logs']);
+const READS = new Set(['home', 'share', 'admin/share', 'admin/school', 'admin/tools', 'memories', 'photo', 'photos', 'smalls', 'video', 'admin/videos', 'admin/video/resume', 'admin/small/missing', 'admin/state', 'admin/users', 'admin/logs']);
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 export async function api(path, body = {}) {
   if (!SERVER) throw Object.assign(new Error('아직 설정이 끝나지 않았습니다. config.js에 구글 웹 앱 주소를 넣어 주세요.'), { status: 503 });
@@ -220,6 +220,7 @@ export function dressSite(site) {
   if (site && !preview) try { localStorage.setItem(SITE, JSON.stringify(site)); } catch { /* 다음에 다시 */ }
   if (!site) try { site = JSON.parse(localStorage.getItem(SITE)); } catch { /* 기본 글자 */ }
   for (const n of document.querySelectorAll('[data-site]')) { n.dataset.first ??= n.textContent; n.textContent = site?.[n.dataset.site] || n.dataset.first; }
+  for (const n of document.querySelectorAll('[data-drawer]')) n.hidden = !!site?.drawerHide; // 관리자가 나눔 서랍을 숨겼을 때
   document.dispatchEvent(new CustomEvent('site-season', { detail: site?.season || '' })); // forest.js가 받습니다
 }
 

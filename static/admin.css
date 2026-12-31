@@ -137,3 +137,11 @@ td .btn, button.name { white-space: nowrap; }
 .video-form { min-width: 0; margin: 0; padding: 0; border: 0; }
 .video-form:disabled { opacity: .55; }
 .video-form ~ .hint { margin-top: 12px; }
+
+/* 이번 주 학교, 나눔 서랍, 업무 도구 */
+.file-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 6px 0; }
+.file-row > input { flex: 1 1 140px; min-width: 0; } .file-row > .long { flex: 3 1 240px; } .file-row > input, .file-row > select, .kind-pick { min-height: 44px; padding: 6px 10px; border: 1px solid var(--edge); border-radius: var(--round-s); background: var(--card); }
+.sub { margin: 16px 0 6px; font-size: 16px; } .soon { margin: 0; padding: 0; list-style: none; } .soon li { padding: 4px 0; } .soon small { color: var(--muted); }
+.tool-ticks { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 0 16px; } .pre { white-space: pre-line; }
+.row .open small.bad { color: var(--danger); }
+.field .file-row > :is(input, select) { width: auto; } .field .file-row > input { flex: 1 1 260px; } .file-row .check { margin: 0; padding: 0; }

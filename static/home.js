@@ -1,4 +1,5 @@
-import { $, colorOf, dressSite, el, loadView, onReturn, toast, warmPhotos, preview, session, setupAccount } from './common.js?v=20261231b';
+import { growHome } from './tree.js?v=20261231c';
+import { $, colorOf, dressSite, el, loadView, onReturn, toast, warmPhotos, preview, session, setupAccount } from './common.js?v=20261231c';
 
 // 진로활동 확인은 '업무 시스템' 묶음의 링크로 나옵니다. 묶음 이름을 바꿔 찾지 못하면 맨 끝에 같은 이름의 묶음을 만들어 보여 줍니다.
 // 이름과 보이기는 관리자 화면의 '진로활동' 탭에서 정합니다. 볼 수 있는 사람에게만 보이고, 실제 권한은 서버가 다시 확인합니다. 저장된 링크 목록은 건드리지 않습니다.
@@ -54,6 +55,27 @@ function notices(box, list) {
     el(n.url || n.video ? 'a' : 'span', { class: 'notice', ...(n.video ? { href: `video.html${preview ? '?preview=1' : ''}#${n.video}` } : n.url ? linkTo(n.url, n.title) : {}) }, el('span', {}, n.title, n.video && el('span', { class: 'play' }, '영상')),
       n.end && el('small', {}, `${+n.end.slice(5, 7)}월 ${+n.end.slice(8)}일까지`)))));
 }
+// 이번 주 학교: 오늘은 늘 보이고, 나머지 날은 단추를 눌러 폅니다. 날짜는 한국 시각으로 이 화면에서 셉니다. 지난번 화면을 먼저 보여 줄 때도 '오늘'이 맞습니다.
+const DAYS = '일월화수목금토', addDay = (d, n) => new Date(Date.parse(d) + n * 864e5).toISOString().slice(0, 10), sayDay = (d) => `${+d.slice(5, 7)}월 ${+d.slice(8)}일(${DAYS[new Date(d).getUTCDay()]})`;
+let weekOpen = null;
+function school(s) {
+  const box = $('#school');
+  box.hidden = !s;
+  if (!s) return;
+  const now = new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10), w = new Date(now).getUTCDay(), end = addDay(now, w === 6 ? 8 : (7 - w) % 7 || 7); // 주말에는 다음 주까지
+  const plan = (e) => { const m = e.t.match(/^\[([^\]]{1,10})\]\s*(.+)$/); return el('span', {}, m && el('span', { class: 'part' }, m[1]), m ? m[2] : e.t, e.e && el('small', {}, `${+e.e.slice(5, 7)}월 ${+e.e.slice(8)}일까지`)); };
+  const row = (label, list, cls) => el('li', { class: cls }, el('span', { class: 'when' }, label), el('div', { class: 'plans' }, list.length ? list.map(plan) : el('span', {}, '등록된 행사가 없습니다.')));
+  const today = s.events.filter((e) => e.d <= now && (e.e || e.d) >= now), later = [];
+  for (let d = addDay(now, 1); d <= end; d = addDay(d, 1)) { const list = s.events.filter((e) => e.d === d); if (list.length) later.push(row(sayDay(d), list)); }
+  weekOpen ??= !!s.open;
+  $('h2', box).textContent = s.title;
+  $('ul', box).replaceChildren(row(`오늘 ${+now.slice(8)}일(${DAYS[w]})`, today, 'today'), ...(weekOpen ? later : []),
+    ...(later.length ? [el('li', {}, el('button', { type: 'button', class: 'week-more', 'aria-expanded': String(weekOpen), onclick: () => { weekOpen = !weekOpen; school(s); $('.week-more').focus(); } }, weekOpen ? '오늘만 보기' : `${w === 6 || w === 0 ? '다음 주' : '이번 주'} 일정 더 보기`))] : []));
+}
+function asks(n) {
+  $('#asks').hidden = !n;
+  if (n) $('#asks ul').replaceChildren(el('li', {}, el('a', { class: 'notice', href: `share.html${preview ? '?preview=1' : ''}#poll` }, el('span', {}, `답을 기다리는 물음이 ${n}개 있습니다.`))));
+}
 function show(next) {
   data = next;
   setupAccount(data.me);
@@ -61,6 +83,9 @@ function show(next) {
   $('#greeting').textContent = data.greeting;
   $('#greeting').hidden = !data.greeting;
   notices($('#notices'), live(data.notices));
+  school(data.school);
+  asks(data.asks);
+  growHome(data.leaves, `share.html${preview ? '?preview=1' : ''}#leaf`, '고마워요');
   notices($('#board'), live(data.board));
   draw();
 }

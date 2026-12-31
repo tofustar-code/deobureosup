@@ -72,3 +72,31 @@
   .plan-rows .field { flex: 1 1 calc(50% - 6px); } .plan-rows .field:has([type=date]), .plan-rows .field:has([maxlength]), .plan-rows .btn { flex: 1 1 100%; }
   .result .gauge { display: none; } .result th, .result td { padding: 8px; } .result .n { width: 70px; }
 }
+
+/* 행사 점검표 */
+.ask { margin-top: 24px; } .kinds small { font-weight: 400; opacity: .8; }
+.when-box { margin-top: 20px; } .when-box h3 { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; padding-bottom: 6px; border-bottom: 2px solid var(--green); }
+.when-box h3 small { color: var(--accent); font-size: 17px; font-weight: 600; }
+.check-row { display: flex; gap: 6px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.check-row [type=checkbox] { flex: none; width: 26px; height: 26px; accent-color: var(--green); }
+.check-row .what, .check-row .by { min-height: 44px; padding: 6px 10px; border: 1px solid transparent; border-radius: var(--round-s); background: none; }
+.check-row .what { flex: 1; min-width: 0; } .check-row .by { flex: 0 1 110px; min-width: 0; border-color: var(--line); }
+.check-row .what:hover, .check-row .what:focus, form.check-row .what { border-color: var(--edge); background: var(--card); }
+.check-row.done .what { color: var(--muted); text-decoration: line-through; }
+.sheet-paper { display: none; }
+/* 글자 수 세기 */
+.count-gauge { width: 100%; height: 18px; margin-top: 12px; }
+.counts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 14px 0 0; }
+.counts div { padding: 12px 14px; border-radius: 18px 6px 18px 6px; background: var(--green-soft); } .counts dt { font-size: 16px; } .counts dd { margin: 0; font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+@media (max-width: 640px) { .counts { grid-template-columns: 1fr 1fr; } .check-row:not(form) { flex-wrap: wrap; } .check-row .what { flex: 1 1 calc(100% - 40px); } form.check-row .what { flex: 1; } .check-row .by { flex: 1; } }
+@page { size: A4; margin: 12mm; }
+@media print {
+  body:has(.sheet-paper) > :not(.sheet-paper) { display: none !important; }
+  .sheet-paper { display: block; color: #000; font-size: 10.5pt; line-height: 1.35; }
+  .sheet-paper h1 { margin-bottom: 4mm; font-size: 18pt; text-align: center; }
+  .sheet-paper table { width: 100%; border-collapse: collapse; table-layout: fixed; } .sheet-paper :is(th, td) { padding: 1.3mm 2mm; border: 1px solid #555; text-align: left; vertical-align: middle; }
+  .sheet-paper .about { margin-bottom: 4mm; } .about th { width: 16mm; } .sheet-paper th { background: #e6efe4; print-color-adjust: exact; -webkit-print-color-adjust: exact; } .sheet-paper .c, .todo thead th { text-align: center; }
+  .todo th small { display: block; font-weight: 400; } .todo tr { break-inside: avoid; } .w1 { width: 32mm; } .w3 { width: 24mm; } .w4 { width: 13mm; } .w5 { width: 34mm; }
+}
+.event .pair { align-items: start; }
+@media print { .sheet-paper.tight { font-size: 9.5pt; line-height: 1.25; } .tight :is(th, td) { padding: .8mm 1.6mm; } .tight .about { margin-bottom: 2.5mm; } .tight h1 { margin-bottom: 2.5mm; font-size: 16pt; } .sheet-paper.tiny { font-size: 8.5pt; line-height: 1.2; } .tiny :is(th, td) { padding: .45mm 1.4mm; } }

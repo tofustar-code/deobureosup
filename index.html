@@ -14,19 +14,20 @@
 <link rel="manifest" href="static/manifest.webmanifest">
 <link rel="preconnect" href="https://script.google.com" crossorigin>
 <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
-<link rel="modulepreload" href="static/home.js?v=20261231b">
-<link rel="modulepreload" href="static/common.js?v=20261231b">
-<link rel="modulepreload" href="static/install.js?v=20261231b">
-<link rel="modulepreload" href="static/config.js?v=20261231b">
-<link rel="stylesheet" href="static/style.css?v=20261231b">
-<script type="module" src="static/forest.js?v=20261231b"></script>
-<script type="module" src="static/home.js?v=20261231b"></script>
-<script type="module" src="static/install.js?v=20261231b"></script>
+<link rel="modulepreload" href="static/home.js?v=20261231c">
+<link rel="modulepreload" href="static/tree.js?v=20261231c">
+<link rel="modulepreload" href="static/common.js?v=20261231c">
+<link rel="modulepreload" href="static/install.js?v=20261231c">
+<link rel="modulepreload" href="static/config.js?v=20261231c">
+<link rel="stylesheet" href="static/style.css?v=20261231c">
+<script type="module" src="static/forest.js?v=20261231c"></script>
+<script type="module" src="static/home.js?v=20261231c"></script>
+<script type="module" src="static/install.js?v=20261231c"></script>
 </head>
 <body>
 <header class="top"><div class="top-in">
   <a class="logo" href="index.html" data-page><img src="static/logo.webp" alt="더불어숲" width="97" height="42"></a>
-  <nav class="menu" aria-label="주 메뉴"><a href="index.html" data-page aria-current="page">첫 화면</a><a href="memories.html" data-page data-site="memories">더불어 추억</a><a href="tools.html" data-page>업무 도구</a></nav>
+  <nav class="menu" aria-label="주 메뉴"><a href="index.html" data-page aria-current="page">첫 화면</a><a href="memories.html" data-page data-site="memories">더불어 추억</a><a href="tools.html" data-page>업무 도구</a><a href="share.html" data-page data-site="drawer" data-drawer>나눔 서랍</a></nav>
   <button id="account" class="btn" type="button">내 계정</button>
 </div></header>
 <section class="hero" data-forest><div class="hero-in">
@@ -34,6 +35,8 @@
 </div></section>
 <main class="wrap">
   <section id="notices" class="notices" hidden><h2>주요공지</h2><ul></ul></section>
+  <section id="school" class="notices school" hidden><h2>이번 주 학교</h2><ul></ul></section>
+  <section id="asks" class="notices" hidden><h2>의견 묻기</h2><ul></ul></section>
   <section id="board" class="notices" hidden><h2>공지사항</h2><ul></ul></section>
   <div id="groups" class="groups"></div>
   <p id="empty" class="empty">불러오는 중입니다…</p>
