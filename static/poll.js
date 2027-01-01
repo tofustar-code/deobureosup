@@ -1,5 +1,5 @@
 // 의견 묻기 결과를 엑셀과 한글 파일로 만듭니다. 나눔서랍과 관리자 화면이 함께 씁니다. 파일은 브라우저 안에서 만듭니다.
-import { download, makeBook } from './excel.js?v=20270101g';
+import { download, makeBook } from './excel.js?v=20270101h';
 
 const when = (ms) => new Date(ms).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', dateStyle: 'medium', timeStyle: 'short' });
 const rate = (n, all) => (all ? `${((n / all) * 100).toFixed(1)}%` : '0.0%');
@@ -22,6 +22,6 @@ export async function pollHwpx(p) {
   let no = 3;
   if (p.notes.length) lines.push({ h: `${no++}. 한마디` }, ...p.notes.map((n) => ({ li: n.text + (n.name ? ` (${n.name})` : '') })));
   if (p.who) lines.push({ h: `${no++}. 고른 사람` }, { table: [['보기', '고른 사람'], ...p.options.map((o, i) => [o, p.who[i].join(', ') || '-'])], widths: [3, 7] }, ...(p.rest.length ? [{ p: `답하지 않은 사람: ${p.rest.join(', ')}` }] : []));
-  const { makeHwpx } = await import('./hwpx.js?v=20270101g');
+  const { makeHwpx } = await import('./hwpx.js?v=20270101h');
   download(await makeHwpx(p.title, lines), `${fileName(p)}.hwpx`);
 }

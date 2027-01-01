@@ -1,8 +1,8 @@
 // 가정통신문 초안. 정해 둔 문장에 입력한 내용을 넣어 만듭니다. 적지 않은 내용은 지어내지 않고 그 줄을 뺍니다.
 // 한글 파일은 letter-hwpx.js가 본교 양식(letter-frame.js)에 맞춰 만듭니다.
-import { $, dressSite, el, session, toast } from './common.js?v=20270101g';
-import { FROM as FIRST, HELLO } from './tool-list.js?v=20270101g';
-import { isLong, makeLetter } from './letter-hwpx.js?v=20270101g';
+import { $, dressSite, el, session, toast } from './common.js?v=20270101h';
+import { FROM as FIRST, HELLO } from './tool-list.js?v=20270101h';
+import { isLong, makeLetter } from './letter-hwpx.js?v=20270101h';
 
 const home = session.lastHome, mine = home?.tools?.letter; // 관리자가 '업무도구' 탭에서 바꾼 보내는 이와 인사. 첫 화면에서 받아 둔 것을 읽습니다
 dressSite(home?.site);
@@ -151,7 +151,7 @@ $('#hwpx').onclick = async () => {
   if (!ready()) return;
   try {
     const l = letter(), name = fileName(l);
-    const { download } = await import('./excel.js?v=20270101g');
+    const { download } = await import('./excel.js?v=20270101h');
     download(await makeLetter(l), name);
     tell(`한글 파일을 내려받았어요! 파일 이름: ${name}`, 'ok');
   } catch (e) { console.error(e); tell('한글 파일을 만들지 못했습니다. 새로 고친 뒤 다시 눌러 주세요. 급하면 글만 복사하기를 쓰세요.', 'bad'); }

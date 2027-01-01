@@ -1,4 +1,4 @@
-import { $, dressSite, el, keepOnly, loadPhoto, loadSmall, loadView, onReturn, preview, recent, session, setupAccount, toast } from './common.js?v=20270101g';
+import { $, dressSite, el, keepOnly, loadPhoto, loadSmall, loadView, onReturn, preview, recent, session, setupAccount, toast } from './common.js?v=20270101h';
 
 const external = { target: '_blank', rel: 'noopener noreferrer' };
 const day = (d) => `${+d.slice(0, 4)}. ${+d.slice(5, 7)}. ${+d.slice(8)}.`;

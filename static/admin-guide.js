@@ -1,7 +1,7 @@
 // 관리자 화면의 '위급·길잡이'와 '담당자 글' 탭. 저장하면 '게시' 없이 바로 나갑니다.
-import { $, COLORS, el, toast } from './common.js?v=20270101g';
-import { FAQ, START, URGENT } from './guide-base.js?v=20270101g';
-import { sayDay } from './days.js?v=20270101g';
+import { $, COLORS, el, toast } from './common.js?v=20270101h';
+import { FAQ, START, URGENT } from './guide-base.js?v=20270101h';
+import { sayDay } from './days.js?v=20270101h';
 
 const load = (kit, path) => kit.call(path).catch((e) => { throw e.status === 404 ? new Error('서버 코드가 예전 것입니다. 새 서버 코드를 먼저 배포해 주세요.') : e; });
 const panel = (title, tools, ...kids) => el('section', { class: 'panel' }, el('div', { class: 'panel-head' }, el('h2', {}, title), tools), ...kids);
@@ -41,9 +41,9 @@ function drawGuide(kit, data) {
   };
   const brief = (list, none) => (list.length ? el('p', {}, list.join(', ')) : el('p', { class: 'hint' }, none));
   $('#view').replaceChildren(
-    panel('상단 메뉴에 보이기', [button('위급할 때 보기', () => open('guide.html?preview=1#urgent')), button('길잡이 보기', () => open('guide.html?preview=1#new'))],
-      show('urgent', '위급할 때 한 장', '처음에는 숨겨 둡니다. 보건교사, 학교폭력·안전 담당 선생님이 내용을 확인한 뒤 켜 주세요.'),
-      el('label', { class: 'field' }, el('span', {}, '새로 오신 선생님 길잡이'), el('select', { onchange: async (e) => { const box = e.target; box.disabled = true; try { await save({ show: { ...data.show, start: box.value } }, '저장했습니다.'); } catch (x) { box.value = data.show.start; box.disabled = false; toast(x.message); } } }, [['auto', '2~3월과 8~9월에만 보이기'], ['on', '계속 보이기'], ['off', '숨기기']].map(([v, t]) => el('option', { value: v, selected: v === data.show.start }, t))), el('small', {}, '나눔서랍 옆에 나옵니다. 기간은 해마다 저절로 적용됩니다.'))),
+    panel('교직원 화면에 보이기', [button('위급할 때 보기', () => open('guide.html?preview=1#urgent')), button('길잡이 보기', () => open('guide.html?preview=1#new'))],
+      show('urgent', '위급할 때 한 장', '상단 메뉴 맨 오른쪽의 \'위급\'입니다. 처음에는 숨겨 둡니다. 보건교사, 학교폭력·안전 담당 선생님이 내용을 확인한 뒤 켜 주세요.'),
+      el('label', { class: 'field' }, el('span', {}, '새로 오신 선생님 길잡이'), el('select', { onchange: async (e) => { const box = e.target; box.disabled = true; try { await save({ show: { ...data.show, start: box.value } }, '저장했습니다.'); } catch (x) { box.value = data.show.start; box.disabled = false; toast(x.message); } } }, [['auto', '2~3월과 8~9월에만 보이기'], ['on', '계속 보이기'], ['off', '숨기기']].map(([v, t]) => el('option', { value: v, selected: v === data.show.start }, t))), el('small', {}, '첫 화면 주요공지의 맨 아랫줄에 나옵니다. 기간은 해마다 저절로 적용됩니다.'))),
     panel('학교 연락처', button('고치기', pairs('학교 연락처', 'contacts', data.contacts, ['name', 'tel'], '한 줄에 하나씩, 이름 | 전화번호', '예: 보건실 | 041-000-0000. 로그인한 선생님에게만 보입니다. 개인 휴대전화 번호는 본인에게 물어본 뒤 넣어 주세요.'), 'main'), brief(data.contacts.map((c) => `${c.name} ${c.tel}`), '아직 없습니다. 보건실, 교무실, 행정실, 위클래스, 교육지원청, 가까운 병원 번호를 넣어 두면 눌러서 바로 전화할 수 있습니다.')),
     panel(`위급할 때 할 일 ${urgent.length}가지`, [first('urgent', '위급할 때 할 일'), button('상황 더하기', () => editCase(), 'main')],
       urgent.map((u, i) => el('div', { class: 'row' }, el('button', { type: 'button', class: 'open', onclick: () => editCase(u) }, u.name, el('small', {}, `${u.steps.length}단계 · ${u.steps[0]}`)), arrow(`${u.name} 위로`, '▲', swap(i, -1), i === 0), arrow(`${u.name} 아래로`, '▼', swap(i, 1), i === urgent.length - 1)))),

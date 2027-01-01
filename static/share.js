@@ -1,7 +1,7 @@
 // 나눔서랍: 수업 나눔, 맛집 나눔, 간단 의견 묻기, 고마워요 나뭇잎, 물품 나눔, 업무 꿀팁.
 // 서랍의 이름과 순서, 보이기는 관리자 화면의 '나눔서랍' 탭에서 정합니다.
-import { $, api, dialog, dressSite, el, loadView, onReturn, preview, session, setupAccount, toast } from './common.js?v=20270101g';
-import { PER_TREE, drawTree } from './tree.js?v=20270101g';
+import { $, api, dialog, dressSite, el, loadView, onReturn, preview, session, setupAccount, toast } from './common.js?v=20270101h';
+import { PER_TREE, drawTree } from './tree.js?v=20270101h';
 
 const COLOR = { lesson: 'sage', food: 'peach', poll: 'sky', leaf: 'mint', goods: 'butter', tip: 'lilac' };
 const external = { target: '_blank', rel: 'noopener noreferrer' };
@@ -174,7 +174,7 @@ function poll(p) {
   else body.push(el('ul', { class: 'plain' }, p.options.map((o, i) => el('li', { class: p.my?.picks.includes(i) ? 'mine' : null }, o, p.my?.picks.includes(i) && el('small', {}, '내가 고름')))));
   if (p.result && p.notes.length) body.push(el('details', {}, el('summary', {}, `한마디 ${p.notes.length}개`), el('ul', { class: 'last' }, p.notes.map((n) => el('li', {}, n.name && el('b', {}, `${n.name} `), n.text)))));
   if (p.rest?.length) body.push(el('details', {}, el('summary', {}, `아직 답하지 않은 분 ${p.rest.length}명`), el('p', {}, p.rest.join(', '))));
-  const give = (make) => async () => { try { await (await import('./poll.js?v=20270101g'))[make](p); // 받을 때만 불러옵니다
+  const give = (make) => async () => { try { await (await import('./poll.js?v=20270101h'))[make](p); // 받을 때만 불러옵니다
     toast('파일을 받았습니다. 보통 다운로드 폴더에 있습니다.'); } catch (e) { console.error(e); toast('파일을 만들지 못했습니다. 다시 눌러 주세요.'); } };
   return el('article', { class: `post poll${p.closed ? ' done' : ''}` },
     el('div', { class: 'tags' }, el('span', { class: answer ? 'hot' : null }, p.closed ? '마감' : answer ? '답을 기다려요' : p.my ? '답했어요' : '진행 중'), el('span', {}, p.target), el('span', {}, `${p.total}명 가운데 ${p.count}명 답함`)),
@@ -231,11 +231,16 @@ async function refresh() {
   try {
     const got = await loadView('/api/share');
     if (!last) setupAccount(got.me);
-    data = got; draw();
+    const same = JSON.stringify(got) === JSON.stringify(data);
+    data = got;
+    if (!preview) session.lastShare = got;
+    if (!same) draw();
   } catch (e) {
     const text = e.status === 404 ? '서버 코드가 예전 것입니다. 관리자에게 새 서버 코드를 배포해 달라고 알려 주세요.' : e.message;
     if (data) toast(text); else view.replaceChildren(el('p', { class: 'empty' }, text));
   }
 }
+data = preview ? null : session.lastShare;
+if (data) draw();
 refresh();
 onReturn(refresh, 5);

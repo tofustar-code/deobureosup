@@ -1,5 +1,5 @@
 // 모든 화면이 함께 쓰는 기능
-import { SERVER } from './config.js?v=20270101g';
+import { SERVER } from './config.js?v=20270101h';
 
 // 조금 오래된 브라우저(2022년 이전)에는 없는 기능을 채웁니다.
 AbortSignal.timeout ??= (ms) => { const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal; };
@@ -30,13 +30,13 @@ export function el(tag, props = {}, ...children) {
 
 // ---------- 로그인 정보 ----------
 // 자동 접속을 고르면 이 기기에, 아니면 창을 닫을 때까지만 보관합니다.
-const KEY = 'deobureosup-token', HOME = 'deobureosup-home', ADMIN = 'deobureosup-admin', PHOTOS = 'deobureosup-photos', HOME_AT = 'deobureosup-home-at', CHANGED = 'deobureosup-changed', SMALL = 'deobureosup-small-', PLAN = 'deobureosup-plan', GUIDE = 'deobureosup-guide';
+const KEY = 'deobureosup-token', HOME = 'deobureosup-home', ADMIN = 'deobureosup-admin', PHOTOS = 'deobureosup-photos', HOME_AT = 'deobureosup-home-at', CHANGED = 'deobureosup-changed', SMALL = 'deobureosup-small-', PLAN = 'deobureosup-plan', GUIDE = 'deobureosup-guide', SHARE = 'deobureosup-share';
 const smallKeys = () => Object.keys(sessionStorage).filter((k) => k.startsWith(SMALL));
 const dropPhotos = () => { try { caches.delete(PHOTOS).catch(() => {}); } catch { /* 지원하지 않는 브라우저 */ } };
 export const session = {
   get token() { return sessionStorage.getItem(KEY) || localStorage.getItem(KEY) || ''; },
   save(token, keep) { this.clear(); (keep ? localStorage : sessionStorage).setItem(KEY, token); },
-  clear() { for (const s of [localStorage, sessionStorage]) { s.removeItem(KEY); s.removeItem(HOME); s.removeItem(HOME_AT); s.removeItem(PLAN); s.removeItem(GUIDE); } smallKeys().forEach((k) => sessionStorage.removeItem(k)); dropPhotos(); },
+  clear() { for (const s of [localStorage, sessionStorage]) { s.removeItem(KEY); s.removeItem(HOME); s.removeItem(HOME_AT); s.removeItem(PLAN); s.removeItem(GUIDE); s.removeItem(SHARE); } smallKeys().forEach((k) => sessionStorage.removeItem(k)); dropPhotos(); },
   // 화면을 바로 보여 주려고 마지막 내용을 보관합니다. 로그인 정보와 같은 곳에 두므로, 자동 접속이 아니면 창을 닫을 때 사라집니다.
   get store() { return sessionStorage.getItem(KEY) ? sessionStorage : localStorage; },
   get lastHome() { try { return JSON.parse(this.store.getItem(HOME)); } catch { return null; } },
@@ -46,6 +46,9 @@ export const session = {
   // 위급할 때 한 장과 길잡이: 서버를 기다리지 않고 바로 보여 주려고 둡니다
   get lastGuide() { try { return JSON.parse(this.store.getItem(GUIDE)); } catch { return null; } },
   set lastGuide(data) { try { if (this.token) this.store.setItem(GUIDE, JSON.stringify(data)); } catch { /* 저장 공간이 부족하면 건너뜁니다 */ } },
+  // 나눔서랍: 메뉴를 옮겨 다닐 때만 씁니다. 글쓴이 이름이 있어 창을 닫으면 지워지는 곳에 둡니다
+  get lastShare() { try { return JSON.parse(sessionStorage.getItem(SHARE)); } catch { return null; } },
+  set lastShare(data) { try { if (this.token) sessionStorage.setItem(SHARE, JSON.stringify(data)); } catch { /* 저장 공간이 부족하면 건너뜁니다 */ } },
   set lastHome(data) { try { if (this.token) { this.store.setItem(HOME, JSON.stringify(data)); this.store.setItem(HOME_AT, Date.now()); } } catch { /* 저장 공간이 부족하면 건너뜁니다 */ } },
 };
 // 받은 지 1분이 안 됐고, 그 사이 이 기기에서 바꾼 것이 없으면 메뉴를 옮길 때마다 서버에 다시 묻지 않습니다. 새로 고침을 누르면 늘 새로 받습니다.
@@ -232,6 +235,8 @@ export function onReturn(run, minutes = 10) {
 
 // 관리자 화면에서 바꾼 화면 글자. 비어 있으면 화면 파일에 적힌 기본 글자를 그대로 둡니다.
 const SITE = 'deobureosup-site', OLD = { memories: '더불어' + ' 추억', tools: '업무' + ' 도구', drawer: '나눔' + ' 서랍' }; // 띄어 쓰던 예전 이름이 저장되어 있으면 새 이름으로 보여 줍니다
+// 길잡이는 관리자가 늘 보이게 하지 않으면 2·3·8·9월에만 나옵니다(한국 시각). 달은 서버의 startShown과 같아야 합니다
+export const startOn = (site) => site?.guide?.start === 'on' || (site?.guide?.start === 'auto' && [2, 3, 8, 9].includes(new Date(Date.now() + 9 * 36e5).getUTCMonth() + 1));
 export function dressSite(site) {
   if (site && !preview) try { localStorage.setItem(SITE, JSON.stringify(site)); } catch { /* 다음에 다시 */ }
   if (!site) try { site = JSON.parse(localStorage.getItem(SITE)); } catch { /* 기본 글자 */ }
@@ -239,9 +244,8 @@ export function dressSite(site) {
   const off = (site?.menuHide || '').split(',');
   for (const n of document.querySelectorAll('[data-menu]')) n.hidden = off.includes(n.dataset.menu); // 관리자가 숨긴 메뉴
   for (const n of document.querySelectorAll('[data-drawer]')) n.hidden = !!site?.drawerHide; // 관리자가 나눔서랍을 숨겼을 때
-  // 위급할 때와 길잡이. 길잡이는 관리자가 늘 보이게 하지 않으면 2·3·8·9월에만 나옵니다(한국 시각)
-  const month = new Date(Date.now() + 9 * 36e5).getUTCMonth() + 1, guide = site?.guide || {}, on = { urgent: guide.urgent === true, start: guide.start === 'on' || (guide.start === 'auto' && [2, 3, 8, 9].includes(month)) };
-  for (const n of document.querySelectorAll('[data-guide]')) n.hidden = !on[n.dataset.guide];
+  // 위급: 관리자가 켠 뒤에 나옵니다
+  for (const n of document.querySelectorAll('[data-guide]')) n.hidden = site?.guide?.urgent !== true;
   document.dispatchEvent(new CustomEvent('site-season', { detail: site || {} })); // forest.js가 받습니다
 }
 
@@ -296,4 +300,13 @@ export function surveyTable(s) {
   const n = (x) => x.counts.reduce((a, b) => a + b, 0), mean = (x) => x.counts.reduce((a, c, i) => a + c * (5 - i), 0) / n(x), two = (v) => (Math.round(v * 100 + 1e-6) / 100).toFixed(2);
   return el('div', { class: 'scroll' }, el('table', { class: 'survey-table' }, el('thead', {}, el('tr', {}, ['구분', '문항', '5점', '4점', '3점', '2점', '1점', '평균'].map((h) => el('th', {}, h)))),
     el('tbody', {}, s.items.map((x) => el('tr', {}, el('td', {}, x.group), el('td', {}, x.q), x.counts.map((c) => el('td', {}, `${c}명 (${((c / n(x)) * 100).toFixed(1)}%)`)), el('td', {}, el('b', {}, two(mean(x)))))))));
+}
+
+// ---------- 화면 파일 보관 ----------
+// 화면 파일을 기기에 받아 두어 다음에 들어올 때 바로 엽니다(sw.js). 첫 화면을 그리는 일을 늦추지 않게 다 열린 뒤에 시작합니다.
+if (window.top === window && 'serviceWorker' in navigator) {
+  const keep = () => navigator.serviceWorker.register(new URL('../sw.js', import.meta.url).href).catch(() => {});
+  if (document.readyState === 'complete') keep(); else addEventListener('load', keep, { once: true });
+  // 앱으로 설치한 기기에서는 저장 공간이 부족해도 먼저 지우지 않게 부탁합니다
+  if (matchMedia('(display-mode: standalone)').matches || navigator.standalone === true) navigator.storage?.persist?.().catch(() => {});
 }

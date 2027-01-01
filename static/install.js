@@ -1,5 +1,5 @@
 // 로그인 화면과 '내 계정' 창의 앱 설치 버튼. 바로 설치할 수 있는 브라우저에서는 설치 창을 열고, 아니면 기기에 맞는 방법을 알려 줍니다.
-import { $, dialog, el } from './common.js?v=20270101g';
+import { $, dialog, el } from './common.js?v=20270101h';
 
 const ua = navigator.userAgent, touch = navigator.maxTouchPoints > 1;
 const iphone = /iPhone|iPod/.test(ua), ios = iphone || /iPad/.test(ua) || (/Macintosh/.test(ua) && touch); // 아이패드는 맥이라고 알리기도 합니다
@@ -73,8 +73,6 @@ function use(button) {
 if (!isApp) {
   addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); ready = e; });
   addEventListener('appinstalled', () => { ready = null; done = true; buttons.forEach(mark); });
-  // 설치 조건으로 서비스 워커를 보는 브라우저가 있어 등록합니다. 화면 파일만 보관합니다(sw.js).
-  if (!inside) navigator.serviceWorker?.register('sw.js').catch(() => {});
 }
 use($('#install'));
 document.addEventListener('install-button', (e) => use(e.detail)); // common.js의 '내 계정' 창이 보냅니다

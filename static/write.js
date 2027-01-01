@@ -1,6 +1,6 @@
 // 부서 글쓰기: 담당자가 우리 부서의 공지사항과 링크를 바로 올립니다. 누가 쓸 수 있는지는 서버가 다시 확인합니다.
-import { api, dialog, el, toast } from './common.js?v=20270101g';
-import { addDay, sayDay } from './days.js?v=20270101g';
+import { api, dialog, el, toast } from './common.js?v=20270101h';
+import { addDay, sayDay } from './days.js?v=20270101h';
 
 export async function openWrite(changed) {
   let data = await api('/api/write');

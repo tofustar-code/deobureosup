@@ -3,21 +3,21 @@
 <head>
 <meta charset="utf-8">
 <!-- connect-src가 없으므로(기본값 none) 이 화면은 어떤 자료도 밖으로 보낼 수 없습니다. 바꾸지 마세요. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#ffffff">
 <title>행사 점검표 | 더불어숲</title>
 <link rel="icon" href="../static/icon-192.png">
-<link rel="stylesheet" href="../static/style.css?v=20270101g">
-<link rel="stylesheet" href="../static/tools.css?v=20270101g">
-<script type="module" src="../static/event.js?v=20270101g"></script>
+<link rel="stylesheet" href="../static/style.css?v=20270101h">
+<link rel="stylesheet" href="../static/tools.css?v=20270101h">
+<script type="module" src="../static/event.js?v=20270101h"></script>
 </head>
 <body>
 <header class="top"><div class="top-in">
   <a class="logo" href="../index.html"><img src="../static/logo.webp" alt="더불어숲" width="97" height="42"></a>
-  <nav class="menu" aria-label="주 메뉴"><a href="../index.html" data-site="home">첫 화면</a><a href="../schedule.html" data-site="schedule" data-menu="schedule">월간일정</a><a href="../memories.html" data-site="memories" data-menu="memories">더불어추억</a><a href="../tools.html" aria-current="page" data-site="tools" data-menu="tools">업무도구</a><a href="../share.html" data-site="drawer" data-drawer>나눔서랍</a><a class="urgent" href="../guide.html#urgent" data-guide="urgent" hidden>위급할 때</a><a href="../guide.html#new" data-guide="start" hidden>새로 오신 선생님 길잡이</a></nav>
+  <nav class="menu" aria-label="주 메뉴"><a href="../index.html" data-site="home">첫 화면</a><a href="../schedule.html" data-site="schedule" data-menu="schedule">월간일정</a><a href="../memories.html" data-site="memories" data-menu="memories">더불어추억</a><a href="../tools.html" aria-current="page" data-site="tools" data-menu="tools">업무도구</a><a href="../share.html" data-site="drawer" data-drawer>나눔서랍</a><a class="urgent" href="../guide.html#urgent" data-guide="urgent" hidden>위급</a></nav>
 </div></header>
 <main class="wrap tool event">
   <a class="back" href="../tools.html">← 업무도구 목록</a>
