@@ -1,6 +1,6 @@
 // 관리자 화면의 '영상' 탭: 영상 올리기, 게시 기간 바꾸기, 삭제. 원본은 구글 드라이브에 저장되고, 기간이 끝나면 서버가 원본까지 지웁니다.
 // 다른 공지와 달리 '게시'를 누르지 않아도 바로 교직원 화면에 나갑니다.
-import { $, dialog, el, toast } from './common.js?v=20270101h';
+import { $, dialog, el, toast } from './common.js?v=20270101i';
 
 const DAY = 864e5, PLACES = [['main', '주요공지'], ['board', '공지사항']];
 const size = (n) => (n >= 2 ** 30 ? `${(n / 2 ** 30).toFixed(1)}GB` : `${Math.max(0.1, n / 2 ** 20).toFixed(n < 2 ** 20 * 10 ? 1 : 0)}MB`);

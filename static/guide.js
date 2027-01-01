@@ -1,7 +1,7 @@
 // 위급할 때 한 장과 새로 오신 선생님 길잡이. 주소 끝의 #urgent, #urgent/fire, #new로 바로 엽니다.
 // 처음 글은 guide-base.js, 관리자가 고친 글과 학교 연락처는 서버에서 받습니다. 받은 글은 보관해 두었다가 바로 보여 주므로, 급할 때 서버를 기다리지 않습니다.
-import { $, dressSite, el, loadView, onReturn, preview, session, setupAccount, toast } from './common.js?v=20270101h';
-import { CALLS, FAQ, START, URGENT } from './guide-base.js?v=20270101h';
+import { $, dressSite, el, loadView, onReturn, preview, session, setupAccount, toast } from './common.js?v=20270101i';
+import { CALLS, FAQ, START, URGENT } from './guide-base.js?v=20270101i';
 
 const DONE = 'deobureosup-firstweek';
 let data = null, tab = 'urgent', pick = '';

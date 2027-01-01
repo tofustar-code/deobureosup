@@ -1,7 +1,7 @@
 // 관리자 화면의 '위급·길잡이'와 '담당자 글' 탭. 저장하면 '게시' 없이 바로 나갑니다.
-import { $, COLORS, el, toast } from './common.js?v=20270101h';
-import { FAQ, START, URGENT } from './guide-base.js?v=20270101h';
-import { sayDay } from './days.js?v=20270101h';
+import { $, COLORS, el, toast } from './common.js?v=20270101i';
+import { FAQ, START, URGENT } from './guide-base.js?v=20270101i';
+import { sayDay } from './days.js?v=20270101i';
 
 const load = (kit, path) => kit.call(path).catch((e) => { throw e.status === 404 ? new Error('서버 코드가 예전 것입니다. 새 서버 코드를 먼저 배포해 주세요.') : e; });
 const panel = (title, tools, ...kids) => el('section', { class: 'panel' }, el('div', { class: 'panel-head' }, el('h2', {}, title), tools), ...kids);

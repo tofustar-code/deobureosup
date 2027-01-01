@@ -1,4 +1,4 @@
-import { $, api, dressSite, session } from './common.js?v=20270101h';
+import { $, api, dressSite, session } from './common.js?v=20270101i';
 
 if (session.token) location.replace('index.html');
 

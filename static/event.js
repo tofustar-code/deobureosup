@@ -1,7 +1,7 @@
 // 행사 점검표. 적은 내용은 이 기기의 브라우저에만 저장되고 밖으로 나가지 않습니다.
-import { $, dressSite, el, session } from './common.js?v=20270101h';
-import { KINDS, MORE, TIMES, build } from './event-base.js?v=20270101h';
-const excel = () => import('./excel.js?v=20270101h'); // 파일을 만들 때만 불러옵니다
+import { $, dressSite, el, session } from './common.js?v=20270101i';
+import { KINDS, MORE, TIMES, build } from './event-base.js?v=20270101i';
+const excel = () => import('./excel.js?v=20270101i'); // 파일을 만들 때만 불러옵니다
 
 const home = session.lastHome, mine = home?.tools?.check; // 관리자가 바꾼 기본 항목. 첫 화면에서 받아 둔 것을 읽습니다
 dressSite(home?.site);
@@ -90,7 +90,7 @@ addEventListener('beforeprint', paper);
 const give = (make, ext) => async () => { try { const { download } = await excel(); download(await make(), `${fileName(cur())}.${ext}`); say(`${fileName(cur())}.${ext} 파일을 받았습니다. 보통 다운로드 폴더에 있습니다.`); } catch (x) { console.error(x); say('파일을 만들지 못했습니다. 다시 눌러 주세요.', true); } };
 const table = (e) => [['때', '언제', '할 일', '담당', '확인'], ...groups(e).flatMap(([t, list]) => list.map((i) => [t[1], dueText(e, t), i.text, i.who, i.done ? '✓' : '']))];
 $('#xlsx').onclick = give(async () => { const e = cur(); return (await excel()).makeBook([{ name: '점검표', rows: [[title(e)], ...info(e), [], ...table(e).map((r) => [...r, r[0] === '때' ? '메모' : ''])], widths: [16, 22, 46, 14, 8, 30] }]); }, 'xlsx');
-$('#hwpx').onclick = give(async () => { const e = cur(); return (await import('./hwpx.js?v=20270101h')).makeHwpx(title(e), [...info(e).filter(([, v]) => v).map(([k, v]) => ({ li: `${k}: ${v}` })), { table: table(e), widths: [15, 20, 43, 13, 9] }]); }, 'hwpx');
+$('#hwpx').onclick = give(async () => { const e = cur(); return (await import('./hwpx.js?v=20270101i')).makeHwpx(title(e), [...info(e).filter(([, v]) => v).map(([k, v]) => ({ li: `${k}: ${v}` })), { table: table(e), widths: [15, 20, 43, 13, 9] }]); }, 'hwpx');
 
 if (!cur().items.length) make();
 draw();

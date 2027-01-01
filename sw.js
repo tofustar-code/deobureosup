@@ -2,7 +2,7 @@
 // 보관하는 것: HTML 틀, js, css, 로고. 서버의 답, 사진, 교직원 정보, 학생 기록은 여기에 넣지 않습니다.
 // 화면 파일을 고치면 HTML과 static의 ?v=를 바꿀 때 아래 VERSION도 같은 값으로 바꿉니다. 파일을 더하거나 빼면 PAGES와 PARTS도 고칩니다.
 // 새 판은 파일을 모두 받은 뒤에만 바뀌므로, 예전 파일과 새 파일이 섞이지 않습니다.
-const VERSION = 'v=20270101h', NAME = 'deobureosup-files', BOX = `${NAME}-${VERSION}`;
+const VERSION = 'v=20270101i', NAME = 'deobureosup-files', BOX = `${NAME}-${VERSION}`;
 const PAGES = ['index.html', 'login.html', 'schedule.html', 'memories.html', 'tools.html', 'share.html', 'guide.html', 'records.html', 'doc.html', 'video.html', 'tools/count.html', 'tools/event.html', 'tools/letter.html', 'tools/survey.html'];
 const PARTS = ['static/config.js', 'static/doc.js', 'static/event-base.js', 'static/excel.js', 'static/qr.js', 'static/tool-list.js', 'static/tree.js', 'static/records.css', 'static/share.css', 'static/tools.css', 'static/days.js', 'static/event-art.js', 'static/guide-base.js', 'static/guide.css', 'static/schedule.css', 'static/style.css', 'static/common.js', 'static/count.js', 'static/event.js', 'static/forest.js', 'static/home.js', 'static/hwpx.js', 'static/install.js', 'static/letter-hwpx.js', 'static/letter.js', 'static/login.js', 'static/memories.js', 'static/poll.js', 'static/records.js', 'static/share.js', 'static/survey.js', 'static/tools.js', 'static/video.js', 'static/schedule-doc.js', 'static/schedule.js', 'static/calendar.js', 'static/guide.js', 'static/write.js'];
 const PLAIN = ['static/logo.webp', 'static/icon-192.png', 'static/manifest.webmanifest']; // 주소에 ?v=가 없는 파일
