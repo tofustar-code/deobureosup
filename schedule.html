@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; frame-src 'self'; form-action 'self'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#ffffff">
+<title>월간일정 | 더불어숲</title>
+<link rel="icon" href="static/icon-192.png">
+<meta name="apple-mobile-web-app-title" content="더불어숲">
+<link rel="apple-touch-icon" href="static/icon-192.png">
+<link rel="manifest" href="static/manifest.webmanifest">
+<link rel="preconnect" href="https://script.google.com" crossorigin>
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+<link rel="modulepreload" href="static/schedule.js?v=20270101d">
+<link rel="modulepreload" href="static/days.js?v=20270101d">
+<link rel="modulepreload" href="static/common.js?v=20270101d">
+<link rel="modulepreload" href="static/config.js?v=20270101d">
+<link rel="modulepreload" href="static/install.js?v=20270101d">
+<link rel="stylesheet" href="static/style.css?v=20270101d">
+<link rel="stylesheet" href="static/schedule.css?v=20270101d">
+<script type="module" src="static/forest.js?v=20270101d"></script>
+<script type="module" src="static/schedule.js?v=20270101d"></script>
+<script type="module" src="static/install.js?v=20270101d"></script>
+</head>
+<body>
+<header class="top"><div class="top-in">
+  <a class="logo" href="index.html" data-page><img src="static/logo.webp" alt="더불어숲" width="97" height="42"></a>
+  <nav class="menu" aria-label="주 메뉴"><a href="index.html" data-page data-site="home">첫 화면</a><a href="schedule.html" data-page aria-current="page" data-site="schedule" data-menu="schedule">월간일정</a><a href="memories.html" data-page data-site="memories" data-menu="memories">더불어추억</a><a href="tools.html" data-page data-site="tools" data-menu="tools">업무도구</a><a href="share.html" data-page data-site="drawer" data-drawer>나눔서랍</a></nav>
+  <button id="account" class="btn" type="button">내 계정</button>
+</div></header>
+<section class="hero low" data-forest><div class="hero-in"><h1 data-site="schedule">월간일정</h1><p data-site="scheduleHint">선생님들이 함께 고치는 일정 문서를 달력으로 보여 드립니다.</p></div></section>
+<main class="wrap plan">
+  <div class="plan-bar">
+    <div class="plan-tabs" role="group" aria-label="보기 고르기"><button type="button" data-view="month">월간일정</button><button type="button" data-view="week">주간일정</button><button type="button" data-view="year">연간일정</button></div>
+    <div class="plan-move"><button type="button" id="prev" class="btn" aria-label="이전">‹</button><h2 id="when" aria-live="polite"></h2><button type="button" id="next" class="btn" aria-label="다음">›</button><button type="button" id="now" class="btn">오늘</button><button type="button" id="ago" class="btn" aria-pressed="false">지난해 이맘때</button></div>
+    <div class="plan-find"><select id="part" aria-label="부서 고르기"></select><input id="find" type="search" maxlength="30" placeholder="행사 찾기" aria-label="행사 찾기" autocomplete="off"></div>
+  </div>
+  <div id="view"><p class="empty">일정을 불러오는 중입니다…</p></div>
+  <p class="plan-state"><span id="state" role="status"></span><button type="button" id="again">새로 고침</button><span id="source"></span></p>
+  <section class="plan-save" aria-labelledby="save"><div><h2 id="save">문서로 받기</h2><p class="hint" id="what"></p></div>
+    <div class="plan-give"><button type="button" class="btn main" id="pdf">PDF 문서</button><button type="button" class="btn main" id="hwpx">한글 문서</button></div></section>
+  <section class="plan-save" aria-labelledby="cal"><div><h2 id="cal">내 휴대폰 달력에 넣기</h2><p class="hint">우리 부서 일정을 구글 캘린더나 아이폰 달력에서 봅니다.</p></div>
+    <div class="plan-give"><button type="button" class="btn main" id="calendar">달력에 넣기</button></div></section>
+</main>
+<footer class="foot"><div class="foot-in"><span data-site="footer">천안서여자중학교 더불어숲</span><a class="admin-link" href="admin.html">관리자</a></div></footer>
+</body>
+</html>

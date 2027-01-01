@@ -1,4 +1,4 @@
-// 고마워요 나무. 나눔 서랍의 '고마워요 나뭇잎'에서 그립니다.
+// 고마워요 나무. 나눔서랍의 '고마워요 나뭇잎'에서 그립니다.
 const SVG = 'http://www.w3.org/2000/svg';
 const make = (tag, props, ...kids) => { const n = document.createElementNS(SVG, tag); for (const [k, v] of Object.entries(props)) if (v != null) n.setAttribute(k, v); n.append(...kids); return n; };
 const TONES = 6, tone = (id) => [...String(id)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 997, 7) % TONES;

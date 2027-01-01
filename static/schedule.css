@@ -1,0 +1,62 @@
+/* 월간일정 화면 */
+.plan-bar { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+.plan-tabs { display: flex; padding: 4px; border-radius: 14px; background: var(--beige); }
+.plan-tabs button { min-height: 40px; padding: 6px 16px; border: 0; border-radius: 10px; background: none; color: var(--muted); font-weight: 500; }
+.plan-tabs button[aria-pressed=true] { background: var(--card); color: var(--green); font-weight: 700; box-shadow: 0 1px 4px #1d383326; }
+.plan-move { display: flex; align-items: center; gap: 8px; }
+.plan-move h2 { min-width: 8em; font-size: 22px; letter-spacing: -.02em; text-align: center; white-space: nowrap; }
+.plan-move .btn { min-width: 44px; padding: 6px 12px; } #prev, #next { font-size: 22px; line-height: 1; }
+.plan-find { display: flex; gap: 8px; }
+.plan-find select, .plan-find input { min-height: 44px; padding: 6px 12px; border: 1px solid var(--edge); border-radius: var(--round-s); background: var(--card); } .plan-find input { width: 130px; }
+/* 월간 달력 */
+.month { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); overflow: hidden; border: 1px solid var(--line); border-radius: 30px 10px 30px 10px; background: var(--card); }
+.month .dow { padding: 9px 0; background: var(--green); color: #fff; font-weight: 600; text-align: center; } .month .dow:first-child { color: #ffc9bd; } .month .dow:nth-child(7) { color: #c6dcf3; }
+.month .day { min-height: 112px; padding: 8px 8px 10px; border-top: 1px solid var(--line); border-left: 1px solid var(--line); } .month .day:nth-child(7n + 1) { border-left: 0; }
+.month .other { background: var(--paper); } .month .other > * { opacity: .45; }
+.month .today, .week-row.today { background: var(--green-soft); }
+.num { display: flex; align-items: baseline; gap: 6px; margin-bottom: 4px; font-weight: 700; line-height: 1.5; } .num small { font-size: 12px; font-weight: 600; }
+.red { color: #b3402f; } .blue { color: #2f6291; }
+.today .num b { display: inline-grid; place-items: center; min-width: 26px; height: 26px; padding: 0 6px; border-radius: 13px; background: var(--green); color: #fff; }
+.ev { display: block; margin-top: 4px; padding-left: 8px; border-left: 3px solid var(--deep, var(--edge)); font-size: 13.5px; line-height: 1.4; }
+.ev b { margin-right: 4px; color: var(--deep); font-weight: 700; } .ev small { color: var(--muted); font-size: 12px; } .ev mark { background: #ffe9a8; color: inherit; }
+.dots { display: none; }
+/* 주간 */
+.week-row { display: flex; gap: 18px; padding: 14px 18px; border: 1px solid var(--line); border-bottom-width: 0; background: var(--card); } .week-row:first-child { border-radius: 24px 10px 0 0; } .week-row:last-child { border-bottom-width: 1px; border-radius: 0 0 24px 10px; }
+.week-row .num { flex: none; flex-wrap: wrap; align-content: flex-start; width: 132px; margin: 0; font-size: 17px; } .week-row .num small { flex-basis: 100%; }
+.week-row > div { flex: 1; min-width: 0; } .week-row .ev { margin: 0 0 7px; font-size: 16px; line-height: 1.5; } .week-row .none { color: var(--muted); }
+/* 연간 */
+.year-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px), 1fr)); gap: 16px; align-items: start; }
+.year-card { padding: 18px 18px 14px; border-radius: 30px 10px 30px 10px; background: var(--tint); }
+.year-card h3 { display: flex; align-items: baseline; justify-content: space-between; } .year-card h3 button { min-height: 40px; padding: 0; border: 0; background: none; color: var(--deep); font-size: 20px; font-weight: 800; } .year-card h3 button:hover { text-decoration: underline; text-underline-offset: 4px; } .year-card h3 small { color: #4f5753; font-size: 14px; font-weight: 500; }
+.year-card ul { margin: 6px 0 0; padding: 8px 12px; border-radius: 14px 6px 14px 6px; background: rgba(255, 255, 255, .78); list-style: none; } .year-card li { display: flex; gap: 8px; padding: 3px 0; font-size: 14px; line-height: 1.45; }
+.year-card li > b { flex: none; width: 52px; font-weight: 600; } .year-card li > div { min-width: 0; } .year-card .ev { margin: 0; padding: 0; border: 0; font-size: 14px; }
+.year-card .more { min-height: 40px; margin-top: 4px; padding: 0; border: 0; background: none; color: var(--deep); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+/* 아래쪽 */
+.plan-state { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; margin-top: 14px; color: var(--muted); font-size: 15px; } .plan-state button, .plan-state a { min-height: 36px; padding: 0; border: 0; background: none; color: var(--green); font-weight: 600; line-height: 36px; text-decoration: underline; text-underline-offset: 4px; }
+.plan-save { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin-top: 28px; padding: 20px 24px; border-radius: 30px 10px 30px 10px; background: var(--green-soft); } .plan-save h2 { color: var(--green); font-size: 19px; }
+.plan-give { display: flex; gap: 10px; } .plan-give .btn { min-width: 128px; min-height: 48px; }
+.agenda { display: none; }
+@media (max-width: 860px) { .plan-bar { justify-content: center; } }
+@media (max-width: 640px) {
+  .plan-tabs, .plan-find { width: 100%; } .plan-tabs button { flex: 1; padding: 6px 4px; } .plan-find > * { flex: 1; min-width: 0; } .plan-move { width: 100%; justify-content: center; } .plan-move h2 { min-width: 0; flex: 1; font-size: 19px; }
+  .month { border-radius: 20px 8px 20px 8px; } .month .day { min-height: 54px; padding: 4px 0; text-align: center; cursor: pointer; } .month .num { justify-content: center; margin: 0; } .month .num small, .month .ev { display: none; }
+  .dots { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; padding: 2px 6px 0; } .dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--deep, var(--edge)); }
+  .agenda { display: block; margin-top: 16px; } .week-row { flex-direction: column; gap: 6px; padding: 12px 14px; scroll-margin-top: 110px; } .week-row .num { width: auto; } .week-row .num small { flex-basis: auto; }
+  .plan-save { padding: 18px; } .plan-give { width: 100%; } .plan-give .btn { flex: 1; min-width: 0; }
+}
+
+/* 지난해 이맘때 */
+#ago[aria-pressed=true] { border-color: var(--green); background: var(--green); color: #fff; } #ago { white-space: nowrap; }
+.plan-save + .plan-save { margin-top: 12px; background: var(--beige); }
+.ago-none { margin-bottom: 14px; padding: 12px 18px; border-radius: var(--round-s); background: var(--beige); }
+.ago-row + .ago-row { margin-top: 18px; } .ago-row h3 { margin-bottom: 8px; font-size: 18px; }
+.ago-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.ago-side { min-width: 0; padding: 14px 18px; border: 1px solid var(--line); border-radius: 24px 8px 24px 8px; background: var(--card); } .ago-side:last-child { border-color: transparent; background: var(--beige); }
+.ago-side h4 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin: 0 0 6px; color: var(--green); font-size: 17px; } .ago-side h4 small { color: var(--muted); font-size: 14px; font-weight: 400; }
+.ago-day { display: flex; gap: 12px; padding: 6px 0; border-top: 1px solid var(--line); } .ago-day .num { flex: none; flex-wrap: wrap; align-content: flex-start; width: 84px; margin: 0; } .ago-day .num small { flex-basis: 100%; } .ago-day > div:last-child { flex: 1; min-width: 0; } .ago-day .ev { margin: 0 0 4px; font-size: 15px; }
+/* 달력에 넣기 */
+.cal-parts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; } .cal-parts label { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 14px; border: 1px solid var(--edge); border-radius: 22px; cursor: pointer; } .cal-parts label:has(:checked) { border-color: var(--green); background: var(--green-soft); font-weight: 600; } .cal-parts input { width: 18px; height: 18px; margin: 0; accent-color: var(--green); }
+dialog h3 { margin-top: 20px; font-size: 18px; } .cal-go { margin-top: 14px; }
+.cal-ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 12px; margin: 10px 0 12px; } .cal-way { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 16px 18px; border-radius: 24px 8px 24px 8px; background: var(--beige); } .cal-way h3 { margin: 0; } .cal-way .btn { text-decoration: none; }
+.cal-more { margin-top: 18px; } .cal-more summary { min-height: 40px; color: var(--muted); font-weight: 600; cursor: pointer; } .cal-row { display: flex; align-items: center; gap: 14px; padding: 8px 0; border-top: 1px solid var(--line); } .cal-row .btn { flex: none; width: 148px; padding-inline: 8px; } .cal-row span { color: var(--muted); font-size: 15px; }
+@media (max-width: 640px) { .plan-move { flex-wrap: wrap; } #ago { flex: 1 0 100%; } .ago-pair { grid-template-columns: 1fr; gap: 8px; } .ago-side { padding: 12px 14px; } .cal-row { flex-wrap: wrap; gap: 4px 12px; } }

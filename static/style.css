@@ -222,7 +222,7 @@ dialog h2 { font-size: 20px; }
 .video-body iframe { flex: 0 1 auto; width: 100%; max-width: calc((100dvh - 150px) * 16 / 9); aspect-ratio: 16 / 9; margin: 0 auto; border: 0; background: #000; }
 .video-body p { padding: 12px 16px; color: var(--muted); text-align: center; }
 
-/* 학교일정: 주요공지와 같은 모양 */
+/* 오늘일정: 주요공지와 같은 모양 */
 .school li { display: flex; gap: 4px 16px; padding: 6px 0; line-height: 1.5; }
 .school .when { flex: none; width: 144px; color: var(--muted); font-weight: 500; }
 .school .today .when { color: var(--green); font-weight: 700; }
@@ -232,3 +232,25 @@ dialog h2 { font-size: 20px; }
 .week-more { align-self: flex-start; min-height: 40px; padding: 0; border: 0; background: none; color: var(--green); font-size: 15px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
 @media (max-width: 640px) { .school li { flex-direction: column; } .school .when { width: auto; } }
 @media (max-width: 480px) { .menu { justify-content: space-between; gap: 10px; } .menu a { font-size: 15px; } }
+
+/* 이벤트 배경: 하늘 오른쪽의 그림과 첫 화면의 한마디 */
+.event-art { position: absolute; top: 12px; right: max(20px, calc(50% - 540px)); width: 270px; height: auto; overflow: visible; pointer-events: none; } [data-event]:not([data-event='']) .sun { display: none; } .hero.low .event-art { top: 10px; width: 220px; }
+.hero .event-text { display: inline-block; margin-top: 12px; padding: 4px 14px; border-radius: 16px 6px 16px 6px; background: rgba(255, 255, 255, .78); color: var(--green); font-weight: 600; }
+.gate .event-art { position: absolute; top: 20px; right: 4%; width: min(270px, 30vw); } .gate .event-text { display: none; }
+/* 휴대폰에서는 글과 겹치지 않게 제목 아래 오른쪽에 작게 놓습니다 */
+@media (max-width: 640px) { .event-art { top: 62px; right: 4px; width: 118px; } .hero.low .event-art { top: 26px; width: 104px; } [data-event]:not([data-event='']) .hero.low p { max-width: calc(100% - 92px); } .gate .event-art { top: 10px; width: 110px; } }
+/* 오늘일정 아래의 월간일정 링크 */
+.school .school-more { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 0 20px; } .school-more a { font-weight: 600; }
+/* 메뉴 다섯 개가 휴대폰 한 줄에 들어가게 합니다 */
+[data-menu][hidden], [data-drawer][hidden] { display: none; }
+@media (max-width: 860px) { .top-in { gap: 18px; } .menu { gap: 16px; } .menu a { font-size: 16px; } }
+@media (max-width: 720px) { .top-in { flex-wrap: wrap; gap: 0 16px; } .menu { order: 3; justify-content: space-between; width: 100%; gap: 8px; } .menu a { min-height: 42px; font-size: 15.5px; } }
+@media (max-width: 400px) { .menu { gap: 4px; } .menu a { font-size: 14.5px; letter-spacing: -.045em; } }
+@media (max-width: 345px) { .menu a { font-size: 13px; } }
+
+/* 첫 화면의 빠른 길과 부서 글쓰기 */
+.quick { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; } .quick > * { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 18px; border: 1px solid var(--edge); border-radius: 22px; background: var(--card); font-weight: 600; text-decoration: none; } .quick > :hover { border-color: var(--green); background: var(--beige); } .quick .urgent { border-color: var(--danger); background: var(--danger); color: #fff; } .quick .urgent:hover { background: #862d23; }
+#board .part { margin-right: 8px; color: var(--green); font-size: 14px; font-weight: 600; }
+.write-part { margin-top: 20px; } .write-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 8px; } .write-head h3, form > h3 { font-size: 18px; }
+.write-row { display: flex; align-items: center; gap: 8px; padding: 9px 0; border-top: 1px solid var(--line); } .write-row > div { flex: 1; min-width: 0; font-weight: 500; } .write-row small { display: block; color: var(--muted); font-weight: 400; } .write-row .btn { flex: none; } .write-row.off > div { opacity: .6; } .write-two { display: grid; align-items: start; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 480px) { .write-row { flex-wrap: wrap; } .write-row > div { flex-basis: 100%; } }

@@ -1,5 +1,5 @@
-// 업무 도구의 처음 값. 업무 도구 화면(tools.js), 가정통신문(letter.js), 관리자 화면(admin-share.js)이 함께 씁니다.
-// 이름, 설명, 보이기, 외부 도구, 가정통신문 인사는 관리자 화면의 '업무 도구' 탭에서 바꿉니다. 이 파일을 고칠 일은 새 도구를 만들었을 때뿐입니다.
+// 업무도구의 처음 값. 업무도구 화면(tools.js), 가정통신문(letter.js), 관리자 화면(admin-share.js)이 함께 씁니다.
+// 이름, 설명, 보이기, 외부 도구, 가정통신문 인사는 관리자 화면의 '업무도구' 탭에서 바꿉니다. 이 파일을 고칠 일은 새 도구를 만들었을 때뿐입니다.
 export const BUILT = [
   { id: 'record', name: '학교생활기록부 점검', hint: '나이스 엑셀이나 PDF를 올리면 고칠 곳을 찾아 줍니다.', url: 'https://tofustar-code.github.io/record-check/', color: 'sage' },
   { id: 'letter', name: '가정통신문 초안', hint: '행사명, 날짜, 장소를 적으면 본교 양식의 한글 파일로 만듭니다.', url: 'tools/letter.html', color: 'butter' },

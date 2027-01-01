@@ -1,4 +1,4 @@
-/* 업무 도구 목록 */
+/* 업무도구 목록 */
 .tool-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 16px; }
 .tool-card { display: flex; flex-direction: column; gap: 8px; padding: 26px 24px; border-radius: 36px 10px 36px 10px; background: var(--tint); text-decoration: none; }
 .tool-card:hover { box-shadow: inset 0 0 0 2px var(--deep); }

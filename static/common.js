@@ -1,5 +1,5 @@
 // 모든 화면이 함께 쓰는 기능
-import { SERVER } from './config.js?v=20270101b';
+import { SERVER } from './config.js?v=20270101d';
 
 // 조금 오래된 브라우저(2022년 이전)에는 없는 기능을 채웁니다.
 AbortSignal.timeout ??= (ms) => { const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal; };
@@ -30,16 +30,22 @@ export function el(tag, props = {}, ...children) {
 
 // ---------- 로그인 정보 ----------
 // 자동 접속을 고르면 이 기기에, 아니면 창을 닫을 때까지만 보관합니다.
-const KEY = 'deobureosup-token', HOME = 'deobureosup-home', ADMIN = 'deobureosup-admin', PHOTOS = 'deobureosup-photos', HOME_AT = 'deobureosup-home-at', CHANGED = 'deobureosup-changed', SMALL = 'deobureosup-small-';
+const KEY = 'deobureosup-token', HOME = 'deobureosup-home', ADMIN = 'deobureosup-admin', PHOTOS = 'deobureosup-photos', HOME_AT = 'deobureosup-home-at', CHANGED = 'deobureosup-changed', SMALL = 'deobureosup-small-', PLAN = 'deobureosup-plan', GUIDE = 'deobureosup-guide';
 const smallKeys = () => Object.keys(sessionStorage).filter((k) => k.startsWith(SMALL));
 const dropPhotos = () => { try { caches.delete(PHOTOS).catch(() => {}); } catch { /* 지원하지 않는 브라우저 */ } };
 export const session = {
   get token() { return sessionStorage.getItem(KEY) || localStorage.getItem(KEY) || ''; },
   save(token, keep) { this.clear(); (keep ? localStorage : sessionStorage).setItem(KEY, token); },
-  clear() { for (const s of [localStorage, sessionStorage]) { s.removeItem(KEY); s.removeItem(HOME); s.removeItem(HOME_AT); } smallKeys().forEach((k) => sessionStorage.removeItem(k)); dropPhotos(); },
+  clear() { for (const s of [localStorage, sessionStorage]) { s.removeItem(KEY); s.removeItem(HOME); s.removeItem(HOME_AT); s.removeItem(PLAN); s.removeItem(GUIDE); } smallKeys().forEach((k) => sessionStorage.removeItem(k)); dropPhotos(); },
   // 화면을 바로 보여 주려고 마지막 내용을 보관합니다. 로그인 정보와 같은 곳에 두므로, 자동 접속이 아니면 창을 닫을 때 사라집니다.
   get store() { return sessionStorage.getItem(KEY) ? sessionStorage : localStorage; },
   get lastHome() { try { return JSON.parse(this.store.getItem(HOME)); } catch { return null; } },
+  // 월간일정: 지난번에 받은 일정
+  get lastPlan() { try { return JSON.parse(this.store.getItem(PLAN)); } catch { return null; } },
+  set lastPlan(data) { try { if (this.token) this.store.setItem(PLAN, JSON.stringify(data)); } catch { /* 저장 공간이 부족하면 건너뜁니다 */ } },
+  // 위급할 때 한 장과 길잡이: 서버를 기다리지 않고 바로 보여 주려고 둡니다
+  get lastGuide() { try { return JSON.parse(this.store.getItem(GUIDE)); } catch { return null; } },
+  set lastGuide(data) { try { if (this.token) this.store.setItem(GUIDE, JSON.stringify(data)); } catch { /* 저장 공간이 부족하면 건너뜁니다 */ } },
   set lastHome(data) { try { if (this.token) { this.store.setItem(HOME, JSON.stringify(data)); this.store.setItem(HOME_AT, Date.now()); } } catch { /* 저장 공간이 부족하면 건너뜁니다 */ } },
 };
 // 받은 지 1분이 안 됐고, 그 사이 이 기기에서 바꾼 것이 없으면 메뉴를 옮길 때마다 서버에 다시 묻지 않습니다. 새로 고침을 누르면 늘 새로 받습니다.
@@ -54,6 +60,8 @@ export const admin = {
   set token(v) { if (v) sessionStorage.setItem(ADMIN, v); else sessionStorage.removeItem(ADMIN); },
 };
 export const preview = new URLSearchParams(location.search).get('preview') === '1';
+const previewAs = new URLSearchParams(location.search).get('as') || ''; // 미리보기에서 고른 부서
+export const previewQuery = preview ? `?preview=1${previewAs ? `&as=${encodeURIComponent(previewAs)}` : ''}` : '';
 const onAdminPage = /\/admin(\.html)?$/.test(location.pathname);
 
 function deviceName() {
@@ -64,12 +72,12 @@ function deviceName() {
 }
 
 // ---------- 서버 요청 ----------
-const READS = new Set(['home', 'share', 'admin/share', 'admin/school', 'admin/tools', 'admin/health', 'memories', 'photo', 'photos', 'smalls', 'video', 'admin/videos', 'admin/video/resume', 'admin/small/missing', 'admin/state', 'admin/users', 'admin/logs']);
+const READS = new Set(['home', 'schedule', 'schedule/fresh', 'schedule/calendar', 'schedule/calendar/file', 'guide', 'write', 'admin/posts', 'admin/guide', 'share', 'admin/share', 'admin/school', 'admin/tools', 'admin/health', 'memories', 'photo', 'photos', 'smalls', 'video', 'admin/videos', 'admin/video/resume', 'admin/small/missing', 'admin/state', 'admin/users', 'admin/logs']);
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 export async function api(path, body = {}) {
   if (!SERVER) throw Object.assign(new Error('아직 설정이 끝나지 않았습니다. config.js에 구글 웹 앱 주소를 넣어 주세요.'), { status: 503 });
   const action = path.replace('/api/', ''), useAdmin = preview || onAdminPage;
-  const payload = JSON.stringify({ action, body: { ...body, ...(preview ? { preview: true } : {}), ...(/login$/.test(action) ? { device: deviceName() } : {}) }, ...(useAdmin ? { admin: admin.token } : { token: session.token }) });
+  const payload = JSON.stringify({ action, body: { ...body, ...(preview ? { preview: true, as: previewAs } : {}), ...(/login$/.test(action) ? { device: deviceName() } : {}) }, ...(useAdmin ? { admin: admin.token } : { token: session.token }) });
   // 구글 서버가 잠깐 바쁠 때를 대비해, 내용을 바꾸지 않는 요청만 다시 시도합니다.
   for (let left = READS.has(action) ? 2 : 0; ; left--) {
     let data;
@@ -223,20 +231,22 @@ export function onReturn(run, minutes = 10) {
 }
 
 // 관리자 화면에서 바꾼 화면 글자. 비어 있으면 화면 파일에 적힌 기본 글자를 그대로 둡니다.
-const SITE = 'deobureosup-site';
+const SITE = 'deobureosup-site', OLD = { memories: '더불어' + ' 추억', tools: '업무' + ' 도구', drawer: '나눔' + ' 서랍' }; // 띄어 쓰던 예전 이름이 저장되어 있으면 새 이름으로 보여 줍니다
 export function dressSite(site) {
   if (site && !preview) try { localStorage.setItem(SITE, JSON.stringify(site)); } catch { /* 다음에 다시 */ }
   if (!site) try { site = JSON.parse(localStorage.getItem(SITE)); } catch { /* 기본 글자 */ }
-  for (const n of document.querySelectorAll('[data-site]')) { n.dataset.first ??= n.textContent; n.textContent = site?.[n.dataset.site] || n.dataset.first; }
-  for (const n of document.querySelectorAll('[data-drawer]')) n.hidden = !!site?.drawerHide; // 관리자가 나눔 서랍을 숨겼을 때
-  document.dispatchEvent(new CustomEvent('site-season', { detail: site?.season || '' })); // forest.js가 받습니다
+  for (const n of document.querySelectorAll('[data-site]')) { n.dataset.first ??= n.textContent; const k = n.dataset.site, v = site?.[k]; n.textContent = v && v !== OLD[k] ? v : n.dataset.first; }
+  const off = (site?.menuHide || '').split(',');
+  for (const n of document.querySelectorAll('[data-menu]')) n.hidden = off.includes(n.dataset.menu); // 관리자가 숨긴 메뉴
+  for (const n of document.querySelectorAll('[data-drawer]')) n.hidden = !!site?.drawerHide; // 관리자가 나눔서랍을 숨겼을 때
+  document.dispatchEvent(new CustomEvent('site-season', { detail: site || {} })); // forest.js가 받습니다
 }
 
 // 메인과 추억 화면의 '내 계정'
 export function setupAccount(me) {
   const button = $('#account');
   button.textContent = me.name;
-  if (preview) { button.disabled = true; $('.admin-link').hidden = true; for (const a of document.querySelectorAll('a[data-page]')) a.search = '?preview=1'; return; }
+  if (preview) { button.disabled = true; $('.admin-link').hidden = true; for (const a of document.querySelectorAll('a[data-page]')) a.search = previewQuery; return; }
   button.onclick = () => {
     const error = el('p', { class: 'error', role: 'alert', hidden: true }), submit = el('button', { class: 'btn main' }, 'PIN 바꾸기');
     const pin = (label, name, auto) => el('label', { class: 'field' }, el('span', {}, label), el('input', { name, class: 'pin', type: 'password', inputmode: 'numeric', maxlength: 6, pattern: '\\d{6}', required: true, autocomplete: auto }));

@@ -1,10 +1,10 @@
 // 관리자 화면의 '사이트 점검' 탭: 상태 보기와 고치기, 링크 검사, 화면 파일 새로 받기, 관리자 비밀번호 바꾸기
-import { $, el, toast } from './common.js?v=20270101b';
-import { OUTSIDE } from './tool-list.js?v=20270101b';
+import { $, el, toast } from './common.js?v=20270101d';
+import { OUTSIDE } from './tool-list.js?v=20270101d';
 
-const NEED = '20270101a'; // 이 화면에 맞는 서버 코드(Code.gs의 SERVER_VERSION)
+const NEED = '20270101d'; // 이 화면에 맞는 서버 코드(Code.gs의 SERVER_VERSION)
 const PAGE = new URL(import.meta.url).searchParams.get('v') || '';
-const SIGN = { ok: ['정상', ''], warn: ['살펴보기', 'warn'], bad: ['고치기', 'bad'] }, FIX = { triggers: '예약 다시 만들기', clean: '지금 정리' };
+const SIGN = { ok: ['정상', ''], warn: ['살펴보기', 'warn'], bad: ['고치기', 'bad'] }, FIX = { triggers: '예약 다시 만들기', clean: '지금 정리', backup: '지금 백업' };
 const panel = (title, tools, ...kids) => el('section', { class: 'panel' }, el('div', { class: 'panel-head' }, el('h2', {}, title), tools), ...kids);
 const line = (level, name, text, more) => el('div', { class: 'row care' }, el('span', { class: `status ${SIGN[level][1]}` }, SIGN[level][0]), el('div', { class: 'open' }, name, el('small', {}, text)), more);
 
@@ -45,6 +45,6 @@ export async function careTab(kit) {
     panel('사이트 점검', button('다시 점검', () => careTab(kit)), el('p', { class: 'hint' }, todo ? `살펴볼 것이 ${todo}가지 있습니다.` : '모두 정상입니다.'), all.map((c) => line(c.level, c.name, c.text, FIX[c.fix] && button(FIX[c.fix], fix(c.fix, '고쳤습니다.'), 'small main')))),
     panel('링크 검사', check, el('p', { class: 'hint' }, '첫 화면의 링크, 주요공지, 외부 도구의 주소가 열리는지 봅니다. 로그인이 필요한 사이트는 직접 열어 보아야 합니다.'), links),
     panel('화면이 이상할 때', null, el('p', { class: 'hint' }, '바꾼 내용이 교직원 화면에 나오지 않거나 화면이 어긋나면 차례로 눌러 보세요. 저장한 내용은 지워지지 않고 로그아웃되지도 않습니다.'),
-      el('div', { class: 'actions pick' }, button('서버가 보관한 내용 새로 고침', fix('cache', '새로 고쳤습니다. 교직원 화면을 다시 열어 보세요.')), button('이 기기의 화면 파일 새로 받기', attempt(async () => { if ('caches' in window) await caches.delete('deobureosup-files'); location.reload(); })), button('오래된 기록과 사진 지금 정리', fix('clean', '정리했습니다.')))),
+      el('div', { class: 'actions pick' }, button('서버가 보관한 내용 새로 고침', fix('cache', '새로 고쳤습니다. 교직원 화면을 다시 열어 보세요.')), button('이 기기의 화면 파일 새로 받기', attempt(async () => { if ('caches' in window) await caches.delete('deobureosup-files'); location.reload(); })), button('오래된 기록과 사진 지금 정리', fix('clean', '정리했습니다.')), button('드라이브에 지금 백업', fix('backup', '학교 구글 드라이브에 저장했습니다.')))),
     panel('관리자 비밀번호', null, el('p', { class: 'hint' }, '잊었을 때는 Apps Script의 프로젝트 설정에서 스크립트 속성 ADMIN_PASSWORD를 봅니다.'), form));
 }
