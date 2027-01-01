@@ -1,7 +1,7 @@
 // 관리자 화면의 '오늘일정', '나눔서랍', '업무도구' 탭. 여기서 저장한 것은 '게시'를 누르지 않아도 바로 교직원 화면에 나갑니다.
-import { $, COLORS, dialog, el, toast } from './common.js?v=20270101f';
-import { GROUPS, TIMES, itemsOf } from './event-base.js?v=20270101f';
-import { BUILT, FROM, HELLO, OUTSIDE } from './tool-list.js?v=20270101f';
+import { $, COLORS, dialog, el, toast } from './common.js?v=20270101g';
+import { GROUPS, TIMES, itemsOf } from './event-base.js?v=20270101g';
+import { BUILT, FROM, HELLO, OUTSIDE } from './tool-list.js?v=20270101g';
 
 const DAYS = '일월화수목금토', external = { target: '_blank', rel: 'noopener noreferrer' };
 const when = (ms) => new Date(ms).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' });
@@ -76,7 +76,7 @@ function drawShare(kit, data) {
   };
   const nameOf = (k) => data.menu.items.find((i) => i.kind === k).name, posts = ALL.filter((k) => !pick || k === pick).flatMap((k) => data.posts[k].map((p) => ({ kind: k, ...p }))).sort((a, b) => b.at - a.at);
   const read = (p) => {
-    const give = (make) => attempt(async () => { await (await import('./poll.js?v=20270101f'))[make](p); toast('파일을 받았습니다.'); });
+    const give = (make) => attempt(async () => { await (await import('./poll.js?v=20270101g'))[make](p); toast('파일을 받았습니다.'); });
     const d = dialog(NAME(p), el('div', {}, el('p', { class: 'hint' }, `${nameOf(p.kind)} · ${p.name || '익명'} · ${when(p.at)}`), (p.memo || p.text) && el('p', { class: 'pre' }, p.memo || p.text), p.url && el('p', {}, el('a', { href: p.url, ...external }, p.url)),
       p.kind === 'poll' && el('div', {}, el('p', {}, `${p.target} · ${p.total}명 가운데 ${p.count}명 답함 · ${when(p.until)} ${p.closed ? '마감함' : '마감'}`), el('ul', {}, p.options.map((o, i) => el('li', {}, o, p.result && ` ${p.result[i]}명`))), !p.result && el('p', { class: 'hint' }, '이름을 모으지 않는 물음의 결과는 마감 뒤에 나옵니다.'),
         el('div', { class: 'actions' }, p.closed ? [button('엑셀로 받기', give('pollXlsx')), button('한글로 받기', give('pollHwpx'))] : button('지금 마감', () => { d.close(); return act({ id: p.id, act: 'close' }, '마감했습니다.', '지금 마감할까요? 다시 열 수 없습니다.')(); }))),

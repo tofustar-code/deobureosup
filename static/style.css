@@ -254,7 +254,10 @@ dialog h2 { font-size: 20px; }
 .write-part { margin-top: 20px; } .write-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 8px; } .write-head h3, form > h3 { font-size: 18px; }
 .write-row { display: flex; align-items: center; gap: 8px; padding: 9px 0; border-top: 1px solid var(--line); } .write-row > div { flex: 1; min-width: 0; font-weight: 500; } .write-row small { display: block; color: var(--muted); font-weight: 400; } .write-row .btn { flex: none; } .write-row.off > div { opacity: .6; } .write-two { display: grid; align-items: start; grid-template-columns: 1fr 1fr; gap: 12px; }
 @media (max-width: 480px) { .write-row { flex-wrap: wrap; } .write-row > div { flex-basis: 100%; } }
-/* 상단 메뉴의 위급할 때와 길잡이 */
-.menu .urgent { align-self: center; min-height: 36px; padding: 4px 16px; border: 0; border-radius: 18px; background: var(--danger); color: #fff; font-weight: 700; } .menu .urgent:hover, .menu .urgent[aria-current] { background: #862d23; color: #fff; }
+/* 상단 메뉴의 위급할 때와 길잡이. 다른 메뉴보다 글자가 1pt 작습니다 */
 @media (max-width: 1040px) { .top-in:has(> .menu) { flex-wrap: wrap; gap: 0 18px; } .menu { order: 3; width: 100%; } .menu a { min-height: 42px; } }
-@media (max-width: 760px) { .top-in { position: relative; } .menu { flex-wrap: wrap; justify-content: space-between; gap: 0 8px; } .menu .urgent { position: absolute; top: 10px; left: 110px; padding: 4px 14px; letter-spacing: normal; } .menu a[data-guide=start] { flex: 1 0 100%; justify-content: center; min-height: 36px; border-top: 1px solid var(--line); font-size: 15px; letter-spacing: normal; } }
+.menu a[data-guide] { font-size: calc(16px - 1pt); }
+.menu .urgent { align-self: center; min-height: 0; padding: 2px 10px; border: 0; border-radius: 13px; background: #f7dad6; color: #8f2d22; font-weight: 700; } .menu .urgent:hover, .menu .urgent[aria-current] { background: #efc2bc; color: #7a2219; }
+@media (max-width: 760px) { .menu { flex-wrap: wrap; justify-content: space-between; gap: 0 6px; } .menu a[data-guide=start] { flex: 1 0 100%; justify-content: center; min-height: 34px; border-top: 1px solid var(--line); } }
+@media (max-width: 480px) { .menu { gap: 0 3px; } .menu a { font-size: 14px; letter-spacing: -.05em; } .menu a.urgent { padding: 2px 7px; font-size: calc(14px - 1pt); } .menu a[data-guide=start] { font-size: calc(15px - 1pt); letter-spacing: normal; } }
+@media (max-width: 350px) { .menu a { font-size: 12.5px; letter-spacing: -.07em; } .menu a.urgent { padding: 2px 5px; font-size: calc(12.5px - 1pt); } }
