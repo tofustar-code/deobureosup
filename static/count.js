@@ -1,5 +1,5 @@
 // 글자 수 세기. 적은 글은 어디에도 저장하지 않고 창을 닫으면 사라집니다.
-import { $, dressSite, el, session } from './common.js?v=20270101e';
+import { $, dressSite, el, session } from './common.js?v=20270101f';
 
 dressSite(session.lastHome?.site);
 const enc = new TextEncoder(), num = (n) => n.toLocaleString('ko-KR');

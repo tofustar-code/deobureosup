@@ -1,7 +1,7 @@
 // 위급할 때 한 장과 새로 오신 선생님 길잡이. 주소 끝의 #urgent, #urgent/fire, #new로 바로 엽니다.
 // 처음 글은 guide-base.js, 관리자가 고친 글과 학교 연락처는 서버에서 받습니다. 받은 글은 보관해 두었다가 바로 보여 주므로, 급할 때 서버를 기다리지 않습니다.
-import { $, dressSite, el, loadView, onReturn, preview, session, setupAccount, toast } from './common.js?v=20270101e';
-import { CALLS, FAQ, START, URGENT } from './guide-base.js?v=20270101e';
+import { $, dressSite, el, loadView, onReturn, preview, session, setupAccount, toast } from './common.js?v=20270101f';
+import { CALLS, FAQ, START, URGENT } from './guide-base.js?v=20270101f';
 
 const DONE = 'deobureosup-firstweek';
 let data = null, tab = 'urgent', pick = '';
@@ -54,8 +54,9 @@ function draw() {
   $('#title').textContent = tab === 'urgent' ? '위급할 때 한 장' : '새로 오신 선생님 길잡이';
   $('#about').textContent = tab === 'urgent' ? '상황을 고르면 할 일이 순서대로 나옵니다.' : '첫 주에 할 일과 자주 묻는 것을 모았습니다.';
   document.title = `${$('#title').textContent} | 더불어숲`;
+  for (const a of document.querySelectorAll('[data-guide]')) { if ((a.dataset.guide === 'urgent') === (tab === 'urgent')) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
   const hidden = preview && !data.show[tab === 'new' ? 'start' : 'urgent'];
-  box.replaceChildren(...[hidden && el('p', { class: 'guide-off' }, '아직 교직원에게는 보이지 않습니다. 관리자 화면의 위급·길잡이에서 켜 주세요.'), ...(tab === 'urgent' ? drawUrgent() : drawStart())].filter(Boolean));
+  box.replaceChildren(...[hidden && el('p', { class: 'guide-off' }, tab === 'urgent' ? '아직 교직원에게는 보이지 않습니다. 관리자 화면의 위급·길잡이에서 켜 주세요.' : '지금은 교직원에게 보이지 않습니다. 언제 보일지는 관리자 화면의 위급·길잡이에서 정합니다.'), ...(tab === 'urgent' ? drawUrgent() : drawStart())].filter(Boolean));
 }
 
 async function refresh() {

@@ -1,5 +1,5 @@
 // 모든 화면이 함께 쓰는 기능
-import { SERVER } from './config.js?v=20270101e';
+import { SERVER } from './config.js?v=20270101f';
 
 // 조금 오래된 브라우저(2022년 이전)에는 없는 기능을 채웁니다.
 AbortSignal.timeout ??= (ms) => { const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal; };
@@ -239,6 +239,9 @@ export function dressSite(site) {
   const off = (site?.menuHide || '').split(',');
   for (const n of document.querySelectorAll('[data-menu]')) n.hidden = off.includes(n.dataset.menu); // 관리자가 숨긴 메뉴
   for (const n of document.querySelectorAll('[data-drawer]')) n.hidden = !!site?.drawerHide; // 관리자가 나눔서랍을 숨겼을 때
+  // 위급할 때와 길잡이. 길잡이는 관리자가 늘 보이게 하지 않으면 2·3·8·9월에만 나옵니다(한국 시각)
+  const month = new Date(Date.now() + 9 * 36e5).getUTCMonth() + 1, guide = site?.guide || {}, on = { urgent: guide.urgent === true, start: guide.start === 'on' || (guide.start === 'auto' && [2, 3, 8, 9].includes(month)) };
+  for (const n of document.querySelectorAll('[data-guide]')) n.hidden = !on[n.dataset.guide];
   document.dispatchEvent(new CustomEvent('site-season', { detail: site || {} })); // forest.js가 받습니다
 }
 

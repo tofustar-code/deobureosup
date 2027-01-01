@@ -1,8 +1,8 @@
 // 월간·주간·연간 일정을 PDF와 한글 문서로 만듭니다. 모두 브라우저 안에서 만들고 밖으로 보내지 않습니다.
 // 받는 값(schedule.js의 paper): { title, school, sub, weeks: [[날 7개]] } 또는 { title, school, sub, groups: [{ name, days }] }
 // 날: { d, n(0이면 다른 달), dow, tone, rest(공휴일 이름), events: [{ part, text, color }] }
-import { border, char, esc, packHwpx, para, shapes } from './hwpx.js?v=20270101e';
-import * as frame from './hwpx-frame.js?v=20270101e';
+import { border, char, esc, packHwpx, para, shapes } from './hwpx.js?v=20270101f';
+import * as frame from './hwpx-frame.js?v=20270101f';
 
 const INK = '#252b28', GREEN = '#294b45', RED = '#b3402f', BLUE = '#2f6291', EDGE = '#c3cec9', MUTED = '#5c6562', SOFT = '#edf3f0';
 const shade = (t) => (t === 'red' ? RED : t === 'blue' ? BLUE : INK);

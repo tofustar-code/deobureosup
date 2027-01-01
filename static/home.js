@@ -1,4 +1,4 @@
-import { $, colorOf, dressSite, el, loadView, onReturn, previewQuery, toast, warmPhotos, preview, recent, session, setupAccount } from './common.js?v=20270101e';
+import { $, colorOf, dressSite, el, loadView, onReturn, previewQuery, toast, warmPhotos, preview, recent, session, setupAccount } from './common.js?v=20270101f';
 
 // 진로활동 확인은 '진로활동' 묶음(번호 career)의 첫 링크로 나옵니다. 그 묶음을 볼 수 있는지는 서버가 정합니다. 예전 서버라 묶음이 없으면 맨 끝에 만들어 보여 줍니다.
 // 이름과 보이기는 관리자 화면의 '진로활동' 탭에서 정합니다. 볼 수 있는 사람에게만 보이고, 실제 권한은 서버가 다시 확인합니다. 저장된 링크 목록은 건드리지 않습니다.
@@ -11,7 +11,7 @@ function withRecords(groups, me) {
   return list;
 }
 
-import { addDay, nowDay, sayDay, weekDay } from './days.js?v=20270101e';
+import { addDay, nowDay, sayDay, weekDay } from './days.js?v=20270101f';
 
 const SVG = 'http://www.w3.org/2000/svg';
 const PATHS = { doc: 'M6 3h8l4 4v14H6zM9 12h6M9 16h6', site: 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6', record: 'M5 4h14v17H5zM9 2v4M15 2v4M9 14l2 2 4-5' };
@@ -76,11 +76,10 @@ function asks(n) {
   $('#asks').hidden = !n;
   if (n) $('#asks ul').replaceChildren(el('li', {}, el('a', { class: 'notice', href: `share.html${preview ? '?preview=1' : ''}#poll` }, el('span', {}, `답을 기다리는 물음이 ${n}개 있습니다.`))));
 }
-// 위급할 때, 길잡이, 부서 글쓰기. 무엇을 보일지는 서버가 정합니다(예전 서버면 아무것도 나오지 않습니다)
+// 부서 글쓰기. 담당자인지는 서버가 정합니다
 function quick(d) {
-  const box = $('#quick'), to = (hash) => `guide.html${previewQuery}#${hash}`;
-  box.replaceChildren(...[d.guide?.urgent && el('a', { class: 'urgent', href: to('urgent') }, '위급할 때'), d.guide?.start && el('a', { href: to('new') }, '새로 오신 선생님 길잡이'),
-    d.me.writer && !preview && el('button', { type: 'button', onclick: async (e) => { const b = e.currentTarget; b.disabled = true; try { await (await import('./write.js?v=20270101e')).openWrite(refresh); } catch (x) { toast(x.message); } finally { b.disabled = false; } } }, '부서 글쓰기')].filter(Boolean));
+  const box = $('#quick');
+  box.replaceChildren(...[d.me.writer && !preview && el('button', { type: 'button', onclick: async (e) => { const b = e.currentTarget; b.disabled = true; try { await (await import('./write.js?v=20270101f')).openWrite(refresh); } catch (x) { toast(x.message); } finally { b.disabled = false; } } }, '부서 글쓰기')].filter(Boolean));
   box.hidden = !box.children.length;
 }
 function show(next) {

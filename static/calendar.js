@@ -1,7 +1,7 @@
 // 월간일정의 '내 휴대폰 달력에 넣기'. 선생님마다 주소를 하나씩 만들고, 달력 앱이 그 주소에서 일정을 받아 갑니다.
 // 고른 부서는 서버에 두므로, 나중에 바꿔도 달력을 다시 등록하지 않습니다.
-import { SERVER } from './config.js?v=20270101e';
-import { api, dialog, el, toast } from './common.js?v=20270101e';
+import { SERVER } from './config.js?v=20270101f';
+import { api, dialog, el, toast } from './common.js?v=20270101f';
 
 const NO_PART = '-', external = { target: '_blank', rel: 'noopener noreferrer' };
 const apple = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent), phone = /Android|iPhone|iPad|iPod|Mobile/.test(navigator.userAgent);
@@ -35,7 +35,7 @@ export async function openCalendar({ parts, loose, dept }) {
         el('p', { class: 'hint' }, '이 주소를 아는 사람은 로그인하지 않아도 일정을 볼 수 있습니다. 다른 사람에게 보내지 마세요.')] : []),
       el('details', { class: 'cal-more' }, el('summary', {}, '다른 방법과 그만 쓰기'),
         mine.key && el('div', { class: 'cal-row' }, el('button', { type: 'button', class: 'btn', onclick: run(async () => { await navigator.clipboard.writeText(url).catch(() => { throw new Error('복사하지 못했습니다.'); }); toast('주소를 복사했습니다.'); }) }, '주소 복사'), el('span', {}, '다른 달력 앱의 "URL로 추가"에 붙여 넣습니다.')),
-        el('div', { class: 'cal-row' }, el('button', { type: 'button', class: 'btn', onclick: run(async () => { const { text } = await api('/api/schedule/calendar/file', { parts: chosen() }); const { download } = await import('./excel.js?v=20270101e'); download(new Blob([text], { type: 'text/calendar;charset=utf-8' }), '더불어숲 일정.ics'); toast('달력 파일을 받았습니다.'); }) }, '파일로 받기'), el('span', {}, '지금 일정만 한 번 넣습니다. 나중에 문서가 바뀌어도 달력은 그대로입니다.')),
+        el('div', { class: 'cal-row' }, el('button', { type: 'button', class: 'btn', onclick: run(async () => { const { text } = await api('/api/schedule/calendar/file', { parts: chosen() }); const { download } = await import('./excel.js?v=20270101f'); download(new Blob([text], { type: 'text/calendar;charset=utf-8' }), '더불어숲 일정.ics'); toast('달력 파일을 받았습니다.'); }) }, '파일로 받기'), el('span', {}, '지금 일정만 한 번 넣습니다. 나중에 문서가 바뀌어도 달력은 그대로입니다.')),
         mine.key && el('div', { class: 'cal-row' }, el('button', { type: 'button', class: 'btn', onclick: run(async () => { if (!confirm('주소를 새로 만들까요? 지금 달력에 넣은 일정은 사라지고, 새 주소로 다시 넣어야 합니다.')) return; mine = await save({ renew: true }); draw(); toast('새 주소를 만들었습니다. 달력에 다시 넣어 주세요.'); }) }, '주소 새로 만들기'), el('span', {}, '주소가 다른 사람에게 알려졌을 때 씁니다.')),
         mine.key && el('div', { class: 'cal-row' }, el('button', { type: 'button', class: 'btn danger', onclick: run(async () => { if (!confirm('이 주소를 그만 쓸까요? 달력에 넣은 일정이 사라집니다.')) return; mine = await save({ stop: true }); draw(); toast('그만 쓰기로 했습니다. 달력 앱에서도 이 달력을 지워 주세요.'); }) }, '그만 쓰기'), el('span', {}, '달력에 넣은 일정이 비워집니다.'))),
       el('div', { class: 'actions' }, el('button', { type: 'button', class: 'btn', onclick: () => d.close() }, '닫기')));

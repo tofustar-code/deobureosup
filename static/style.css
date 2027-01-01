@@ -249,8 +249,12 @@ dialog h2 { font-size: 20px; }
 @media (max-width: 345px) { .menu a { font-size: 13px; } }
 
 /* 첫 화면의 빠른 길과 부서 글쓰기 */
-.quick { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; } .quick > * { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 18px; border: 1px solid var(--edge); border-radius: 22px; background: var(--card); font-weight: 600; text-decoration: none; } .quick > :hover { border-color: var(--green); background: var(--beige); } .quick .urgent { border-color: var(--danger); background: var(--danger); color: #fff; } .quick .urgent:hover { background: #862d23; }
+.quick { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; } .quick > * { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 18px; border: 1px solid var(--edge); border-radius: 22px; background: var(--card); font-weight: 600; text-decoration: none; } .quick > :hover { border-color: var(--green); background: var(--beige); }
 #board .part { margin-right: 8px; color: var(--green); font-size: 14px; font-weight: 600; }
 .write-part { margin-top: 20px; } .write-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 8px; } .write-head h3, form > h3 { font-size: 18px; }
 .write-row { display: flex; align-items: center; gap: 8px; padding: 9px 0; border-top: 1px solid var(--line); } .write-row > div { flex: 1; min-width: 0; font-weight: 500; } .write-row small { display: block; color: var(--muted); font-weight: 400; } .write-row .btn { flex: none; } .write-row.off > div { opacity: .6; } .write-two { display: grid; align-items: start; grid-template-columns: 1fr 1fr; gap: 12px; }
 @media (max-width: 480px) { .write-row { flex-wrap: wrap; } .write-row > div { flex-basis: 100%; } }
+/* 상단 메뉴의 위급할 때와 길잡이 */
+.menu .urgent { align-self: center; min-height: 36px; padding: 4px 16px; border: 0; border-radius: 18px; background: var(--danger); color: #fff; font-weight: 700; } .menu .urgent:hover, .menu .urgent[aria-current] { background: #862d23; color: #fff; }
+@media (max-width: 1040px) { .top-in:has(> .menu) { flex-wrap: wrap; gap: 0 18px; } .menu { order: 3; width: 100%; } .menu a { min-height: 42px; } }
+@media (max-width: 760px) { .top-in { position: relative; } .menu { flex-wrap: wrap; justify-content: space-between; gap: 0 8px; } .menu .urgent { position: absolute; top: 10px; left: 110px; padding: 4px 14px; letter-spacing: normal; } .menu a[data-guide=start] { flex: 1 0 100%; justify-content: center; min-height: 36px; border-top: 1px solid var(--line); font-size: 15px; letter-spacing: normal; } }
