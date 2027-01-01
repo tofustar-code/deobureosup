@@ -1,8 +1,8 @@
 // 관리자 화면의 '사이트 점검' 탭: 상태 보기와 고치기, 링크 검사, 화면 파일 새로 받기, 관리자 비밀번호 바꾸기
-import { $, el, toast } from './common.js?v=20270101i';
-import { OUTSIDE } from './tool-list.js?v=20270101i';
+import { $, el, toast } from './common.js?v=20270101j';
+import { OUTSIDE } from './tool-list.js?v=20270101j';
 
-const NEED = '20270101f'; // 이 화면에 맞는 서버 코드(Code.gs의 SERVER_VERSION)
+const NEED = '20270101g'; // 이 화면에 맞는 서버 코드(Code.gs의 SERVER_VERSION)
 const PAGE = new URL(import.meta.url).searchParams.get('v') || '';
 const SIGN = { ok: ['정상', ''], warn: ['살펴보기', 'warn'], bad: ['고치기', 'bad'] }, FIX = { triggers: '예약 다시 만들기', clean: '지금 정리', backup: '지금 백업' };
 const panel = (title, tools, ...kids) => el('section', { class: 'panel' }, el('div', { class: 'panel-head' }, el('h2', {}, title), tools), ...kids);

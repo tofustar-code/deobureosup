@@ -1,6 +1,6 @@
 // 관리자 화면의 '진로활동' 탭: 메뉴 이름과 보이기, 초안 올리기, 볼 수 있는 사람 정하기, 담임 의견 보기, 지우기
-import { $, dialog, el, longNo, shortNo, surveyTable, toast } from './common.js?v=20270101i';
-const openBook = async (file) => (await import('./excel.js?v=20270101i')).open(file); // 엑셀을 올릴 때만 불러옵니다
+import { $, dialog, el, longNo, shortNo, surveyTable, toast } from './common.js?v=20270101j';
+const openBook = async (file) => (await import('./excel.js?v=20270101j')).open(file); // 엑셀을 올릴 때만 불러옵니다
 
 const AREAS = ['진로활동', '동아리활동', '자율·자치활동', '과목별 세특'], CLASSES = 12;
 const day = (ms) => new Date(ms).toLocaleDateString('ko-KR', { dateStyle: 'medium' }), tidy = (s) => String(s).replace(/\s/g, '');
@@ -20,11 +20,11 @@ function draw(data) {
   const remove = (body, what) => attempt(async () => { if (confirm(`${what}의 진로활동 초안을 지울까요? 담임 의견도 함께 지워지며 되돌릴 수 없습니다.`)) { redraw(await kit.call('/api/admin/records/remove', body)); toast('지웠습니다.'); } });
   const people = data.users.filter((u) => u.scope), what = (x) => (x.kind === '종합' ? ['종합', x.area, x.subject] : [x.kind, x.title]).filter(Boolean).join(' · ');
   const shows = data.kinds.map((k) => el('input', { type: 'checkbox', value: k, checked: data.show.includes(k), onchange: attempt(async () => { const show = shows.filter((b) => b.checked).map((b) => b.value); try { redraw(await kit.call('/api/admin/records/show', { show })); toast('보여 줄 항목을 바꿨습니다.'); } catch (e) { redraw(data); throw e; } }) }));
-  const menu = data.menu, label = el('input', { value: menu?.name || '', maxlength: 20, placeholder: '진로활동 확인' }), seen = el('input', { type: 'checkbox', checked: menu?.show });
+  const menu = data.menu, label = el('input', { value: menu?.name || '', maxlength: 20, placeholder: '진로활동 보고서 확인' }), seen = el('input', { type: 'checkbox', checked: menu?.show });
   $('#view').replaceChildren(
     menu ? el('section', { class: 'panel' }, el('div', { class: 'panel-head' }, el('h2', {}, '첫 화면 메뉴'), button('저장', attempt(async () => { redraw(await kit.call('/api/admin/records/menu', { name: label.value, show: seen.checked })); toast('첫 화면 메뉴를 바꿨습니다.'); }), 'main')),
       el('label', { class: 'field' }, el('span', {}, '메뉴 이름'), label), el('label', { class: 'check' }, seen, el('span', {}, '첫 화면에 보이기')),
-      el('p', { class: 'hint' }, menu.show ? '지금 권한이 있는 사람의 첫 화면 진로활동 묶음에 보입니다. 저장하면 게시를 누르지 않아도 바로 바뀝니다.' : '지금 숨겨져 있어 권한이 있는 사람도 열 수 없습니다. 올린 초안과 권한은 그대로 있습니다.')) : el('p', { class: 'hint' }, '메뉴 이름과 숨기기는 새 서버 코드를 배포하면 나옵니다.'),
+      el('p', { class: 'hint' }, menu.show ? '지금 권한이 있는 사람의 첫 화면 진로·동아리 묶음에 보입니다. 저장하면 게시를 누르지 않아도 바로 바뀝니다.' : '지금 숨겨져 있어 권한이 있는 사람도 열 수 없습니다. 올린 초안과 권한은 그대로 있습니다.')) : el('p', { class: 'hint' }, '메뉴 이름과 숨기기는 새 서버 코드를 배포하면 나옵니다.'),
     el('section', { class: 'panel' }, el('div', { class: 'panel-head' }, el('h2', {}, '올라간 초안'), data.classes.length > 0 && button('담임 화면으로 보기', look), data.classes.length > 0 && button('모두 지우기', remove({ all: true }, '모든 학급'), 'danger'), button('엑셀 올리기', () => file.click(), 'main'), file),
       el('p', { class: 'hint' }, '진로 플랫폼의 생기부 자동출력에서 내려받은 엑셀을 올립니다. 희망 직업도 같은 엑셀에 들어 있습니다. 올린 내용은 학교 구글 시트에 저장되고, 아래에서 권한을 준 사람만 봅니다.'),
       el('h3', {}, '담임에게 보여 줄 항목'), el('div', { class: 'record-show', role: 'group', 'aria-label': '보여 줄 항목' }, shows.map((b) => el('label', { class: 'check' }, b, el('span', {}, { 종합: '종합(영역별로 모은 글)', 희망직업: '희망직업(학기별)' }[b.value] || b.value)))), el('p', { class: 'hint' }, '체크를 풀면 교장, 교감, 학년 부장, 담임 모두에게 바로 보이지 않습니다. 올린 내용은 지워지지 않습니다.'),

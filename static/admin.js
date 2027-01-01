@@ -1,6 +1,6 @@
-import { COLORS, colorOf, $, admin, api, dialog, el, getPhoto, loadSmall, onReturn, shrinkSmall, toast } from './common.js?v=20270101i';
-import { EVENTS, eventOf, eventSpan, nowDay, sayDay } from './days.js?v=20270101i';
-import { artOf } from './event-art.js?v=20270101i';
+import { COLORS, colorOf, $, admin, api, dialog, el, getPhoto, loadSmall, onReturn, shrinkSmall, toast } from './common.js?v=20270101j';
+import { EVENTS, eventOf, eventSpan, nowDay, sayDay } from './days.js?v=20270101j';
+import { artOf } from './event-art.js?v=20270101j';
 
 const app = $('#app');
 const newId = () => crypto.randomUUID().slice(0, 8);
@@ -49,14 +49,14 @@ const lazy = (name, file, run) => async () => {
   const m = await file().catch(() => { throw new Error('화면 파일을 받지 못했습니다. 인터넷 연결을 확인하고 새로 고쳐 주세요.'); });
   if (tab === name && state) return m[run](kitOf(name));
 };
-const more = () => import('./admin-share.js?v=20270101i');
+const more = () => import('./admin-share.js?v=20270101j');
 const TABS = {
   home: ['관리자 홈', homeTab],
-  notices: ['공지·문구', noticesTab], links: ['링크 묶음', linksTab], look: ['배경·이벤트', lookTab], menu: ['메뉴·글자', menuTab], videos: ['영상', lazy('videos', () => import('./admin-videos.js?v=20270101i'), 'videosTab')],
-  school: ['오늘일정·월간일정', lazy('school', more, 'schoolTab')], memories: ['더불어추억', memoriesTab], tools: ['업무도구', lazy('tools', more, 'toolsTab')], share: ['나눔서랍', lazy('share', more, 'shareTab')], records: ['진로활동', lazy('records', () => import('./admin-records.js?v=20270101i'), 'recordsTab')],
-  guide: ['위급·길잡이', lazy('guide', () => import('./admin-guide.js?v=20270101i'), 'guideTab')], posts: ['담당자 글', lazy('posts', () => import('./admin-guide.js?v=20270101i'), 'postsTab')],
-  users: ['교직원·부서', lazy('users', () => import('./admin-users.js?v=20270101i'), 'usersTab')], logs: ['접속 기록', logsTab],
-  backup: ['백업·되돌리기', backupTab], care: ['사이트 점검', lazy('care', () => import('./admin-care.js?v=20270101i'), 'careTab')],
+  notices: ['공지·문구', noticesTab], links: ['링크 묶음', linksTab], look: ['배경·이벤트', lookTab], menu: ['메뉴·글자', menuTab], videos: ['영상', lazy('videos', () => import('./admin-videos.js?v=20270101j'), 'videosTab')],
+  school: ['오늘일정·월간일정', lazy('school', more, 'schoolTab')], memories: ['더불어추억', memoriesTab], tools: ['업무도구', lazy('tools', more, 'toolsTab')], share: ['나눔서랍', lazy('share', more, 'shareTab')], records: ['진로활동', lazy('records', () => import('./admin-records.js?v=20270101j'), 'recordsTab')],
+  guide: ['위급·길잡이', lazy('guide', () => import('./admin-guide.js?v=20270101j'), 'guideTab')], posts: ['담당자 글', lazy('posts', () => import('./admin-guide.js?v=20270101j'), 'postsTab')],
+  users: ['교직원·부서', lazy('users', () => import('./admin-users.js?v=20270101j'), 'usersTab')], logs: ['접속 기록', logsTab],
+  backup: ['백업·되돌리기', backupTab], care: ['사이트 점검', lazy('care', () => import('./admin-care.js?v=20270101j'), 'careTab')],
 };
 const PARTS = [['', ['home']], ['첫 화면 꾸미기', ['notices', 'links', 'look', 'menu', 'videos']], ['메뉴별 내용', ['school', 'memories', 'tools', 'share', 'guide', 'posts', 'records']], ['사람', ['users', 'logs']], ['관리', ['backup', 'care']]];
 const fromHash = () => { const k = location.hash.slice(1); return TABS[k] ? k : ''; }; // 주소 끝의 #users로 보던 탭을 기억합니다
@@ -281,8 +281,9 @@ function linksTab() {
     el('div', { class: 'edit-groups' }, c.groups.map((g, i) => dropZone(el('section', { class: `panel tint ${g.hidden ? 'dim' : ''}`, 'data-color': shownColor(g) },
       el('div', { class: 'panel-head' }, el('h3', {}, g.name), arrows(c.groups, i, g.name), button('설정', () => editGroup(g), 'small')),
       el('label', { class: 'check seen' }, el('input', { type: 'checkbox', checked: !g.hidden, 'aria-label': `${g.name} 첫 화면에 보이기`, onchange: () => { g.hidden = !g.hidden; save(); } }), el('span', {}, '첫 화면에 보이기', el('small', {}, seen(g)))),
+      g.links.map((l, j) => linkRow(g, l, j)),
       g.id === 'career' && el('div', { class: 'row' }, el('button', { type: 'button', class: 'open', onclick: () => openTab('records') }, '진로활동 보고서 확인', el('small', {}, '권한이 있는 사람에게만 저절로 나옴 · 진로활동 탭에서 고침'))),
-      g.links.map((l, j) => linkRow(g, l, j)), button('링크 추가', () => editLink(g), 'small add')), (from, moving) => { from.links.splice(from.links.indexOf(moving), 1); g.links.push(moving); }))));
+      button('링크 추가', () => editLink(g), 'small add')), (from, moving) => { from.links.splice(from.links.indexOf(moving), 1); g.links.push(moving); }))));
 }
 // 숲 배경의 계절: 자동이면 달에 맞춰 바뀝니다.
 const SEASONS = [['', '자동'], ['spring', '봄'], ['summer', '여름'], ['autumn', '가을'], ['winter', '겨울']];

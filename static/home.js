@@ -1,17 +1,17 @@
-import { $, colorOf, dressSite, el, loadView, onReturn, previewQuery, toast, warmPhotos, preview, recent, session, setupAccount, startOn } from './common.js?v=20270101i';
+import { $, colorOf, dressSite, el, loadView, onReturn, previewQuery, toast, warmPhotos, preview, recent, session, setupAccount, startOn } from './common.js?v=20270101j';
 
-// 진로활동 확인은 '진로활동' 묶음(번호 career)의 첫 링크로 나옵니다. 그 묶음을 볼 수 있는지는 서버가 정합니다. 예전 서버라 묶음이 없으면 맨 끝에 만들어 보여 줍니다.
+// 진로활동 보고서 확인은 '진로·동아리' 묶음(번호 career)의 맨 끝 링크로 나옵니다. 그 묶음을 볼 수 있는지는 서버가 정합니다. 예전 서버라 묶음이 없으면 맨 끝에 만들어 보여 줍니다.
 // 이름과 보이기는 관리자 화면의 '진로활동' 탭에서 정합니다. 볼 수 있는 사람에게만 보이고, 실제 권한은 서버가 다시 확인합니다. 저장된 링크 목록은 건드리지 않습니다.
-const RECORDS = 'records.html', CAREER = '진로활동';
+const RECORDS = 'records.html', CAREER = '진로·동아리';
 function withRecords(groups, me) {
   const list = groups.map((g) => ({ ...g, links: g.links.filter((l) => new URL(RECORDS, location.href).href !== l.url.split(/[?#]/)[0]) })); // 손으로 넣은 같은 링크가 있으면 두 번 나오지 않게 합니다
   if (!me.records) return list;
-  const link = { name: me.recordsName || '진로활동 확인', url: RECORDS }, home = list.find((g) => g.id === 'career') || list.find((g) => g.name.replace(/\s/g, '') === CAREER);
-  if (home) home.links.unshift(link); else list.push({ id: 'career', name: CAREER, links: [link] });
+  const link = { name: me.recordsName || '진로활동 보고서 확인', url: RECORDS }, home = list.find((g) => g.id === 'career') || list.find((g) => ['진로활동', CAREER].includes(g.name.replace(/\s/g, '')));
+  if (home) home.links.push(link); else list.push({ id: 'career', name: CAREER, links: [link] });
   return list;
 }
 
-import { addDay, nowDay, sayDay, weekDay } from './days.js?v=20270101i';
+import { addDay, nowDay, sayDay, weekDay } from './days.js?v=20270101j';
 
 const SVG = 'http://www.w3.org/2000/svg';
 const PATHS = { doc: 'M6 3h8l4 4v14H6zM9 12h6M9 16h6', site: 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6', record: 'M5 4h14v17H5zM9 2v4M15 2v4M9 14l2 2 4-5' };
@@ -79,7 +79,7 @@ function asks(n) {
 // 부서 글쓰기. 담당자인지는 서버가 정합니다
 function quick(d) {
   const box = $('#quick');
-  box.replaceChildren(...[d.me.writer && !preview && el('button', { type: 'button', onclick: async (e) => { const b = e.currentTarget; b.disabled = true; try { await (await import('./write.js?v=20270101i')).openWrite(refresh); } catch (x) { toast(x.message); } finally { b.disabled = false; } } }, '부서 글쓰기')].filter(Boolean));
+  box.replaceChildren(...[d.me.writer && !preview && el('button', { type: 'button', onclick: async (e) => { const b = e.currentTarget; b.disabled = true; try { await (await import('./write.js?v=20270101j')).openWrite(refresh); } catch (x) { toast(x.message); } finally { b.disabled = false; } } }, '부서 글쓰기')].filter(Boolean));
   box.hidden = !box.children.length;
 }
 function show(next) {

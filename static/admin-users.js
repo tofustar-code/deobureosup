@@ -1,6 +1,6 @@
 // 관리자 화면의 '교직원' 탭: 명단, 부서, 여러 명 한꺼번에 바꾸기, 접속 안내장
-import { $, dialog, el, toast } from './common.js?v=20270101i';
-import { qrSvg } from './qr.js?v=20270101i';
+import { $, dialog, el, toast } from './common.js?v=20270101j';
+import { qrSvg } from './qr.js?v=20270101j';
 
 const when = (ms) => (ms ? new Date(ms).toLocaleString('ko-KR', { dateStyle: 'short', timeStyle: 'short' }) : '-');
 let kit, call, button, attempt, field, editor;

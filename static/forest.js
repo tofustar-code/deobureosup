@@ -1,7 +1,7 @@
 // 첫머리와 로그인 화면의 숲. 3~5월은 봄, 6~8월은 여름, 9~11월은 가을, 12~2월은 겨울입니다.
 // 관리자 화면에서 계절을 고르면 그 계절이 달보다 먼저입니다. 설날이나 스승의 날에는 이벤트 그림을 하늘에 더합니다(days.js, event-art.js).
-import { eventOf } from './days.js?v=20270101i';
-import { artOf } from './event-art.js?v=20270101i';
+import { eventOf } from './days.js?v=20270101j';
+import { artOf } from './event-art.js?v=20270101j';
 
 const SVG = 'http://www.w3.org/2000/svg', SEASONS = ['spring', 'summer', 'autumn', 'winter'];
 const byMonth = () => SEASONS[Math.floor(((new Date().getMonth() + 10) % 12) / 3)];

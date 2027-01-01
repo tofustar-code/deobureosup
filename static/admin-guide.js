@@ -1,7 +1,7 @@
 // 관리자 화면의 '위급·길잡이'와 '담당자 글' 탭. 저장하면 '게시' 없이 바로 나갑니다.
-import { $, COLORS, el, toast } from './common.js?v=20270101i';
-import { FAQ, START, URGENT } from './guide-base.js?v=20270101i';
-import { sayDay } from './days.js?v=20270101i';
+import { $, COLORS, el, toast } from './common.js?v=20270101j';
+import { FAQ, START, URGENT } from './guide-base.js?v=20270101j';
+import { sayDay } from './days.js?v=20270101j';
 
 const load = (kit, path) => kit.call(path).catch((e) => { throw e.status === 404 ? new Error('서버 코드가 예전 것입니다. 새 서버 코드를 먼저 배포해 주세요.') : e; });
 const panel = (title, tools, ...kids) => el('section', { class: 'panel' }, el('div', { class: 'panel-head' }, el('h2', {}, title), tools), ...kids);
@@ -59,7 +59,7 @@ function drawPosts(kit, data) {
   const act = (p, what, done, ask) => attempt(async () => { if (ask && !confirm(ask)) return; const next = await kit.call('/api/admin/posts/act', { id: p.id, act: what }); if (kit.open()) drawPosts(kit, next); toast(done); });
   const info = (p) => [p.dept, p.name, p.kind === 'link' ? `링크 · ${p.groupName || '없어진 묶음이라 안 보임'}` : `공지 · ${p.end < data.today ? `${sayDay(p.end)}에 끝남` : `${sayDay(p.end)}까지`}${p.who === 'dept' ? ' · 그 부서만' : ''}`, p.hidden && '숨김'].filter(Boolean).join(' · ');
   $('#view').replaceChildren(
-    panel(`부서 담당자 ${data.writers.length}명`, button('담당자 정하기', () => { location.hash = 'users'; }, 'main'), el('p', { class: 'hint' }, '담당자는 첫 화면의 "부서 글쓰기"에서 자기 부서의 공지사항과 링크를 바로 올립니다. 주요공지와 진로활동 묶음에는 올리지 못합니다. 교직원·부서 탭에서 이름을 고르고 "담당자로"를 누르면 됩니다. 권한은 학년도가 끝나는 3월 1일에 저절로 끝납니다.'),
+    panel(`부서 담당자 ${data.writers.length}명`, button('담당자 정하기', () => { location.hash = 'users'; }, 'main'), el('p', { class: 'hint' }, '담당자는 첫 화면의 "부서 글쓰기"에서 자기 부서의 공지사항과 링크를 바로 올립니다. 주요공지와 진로·동아리 묶음에는 올리지 못합니다. 교직원·부서 탭에서 이름을 고르고 "담당자로"를 누르면 됩니다. 권한은 학년도가 끝나는 3월 1일에 저절로 끝납니다.'),
       data.writers.length > 0 && el('p', {}, data.writers.map((w) => `${w.name}(${w.dept || '부서 없음'})`).join(', ')), data.writers.some((w) => !w.dept) && el('p', { class: 'error' }, '부서가 없는 담당자는 글을 올릴 수 없습니다. 부서를 정해 주세요.')),
     panel(`올라온 글 ${data.posts.length}개`, null, el('p', { class: 'hint' }, '끝난 공지는 30일 뒤에 저절로 지워집니다. 담당자가 올리지 못하게 할 묶음은 링크 묶음 탭의 설정에서 정합니다.'),
       data.posts.length ? data.posts.map((p) => el('div', { class: `row ${p.hidden ? 'off' : ''}` }, el('div', { class: 'open' }, p.url ? el('a', { href: p.url, target: '_blank', rel: 'noopener noreferrer' }, p.title) : p.title, el('small', {}, info(p))),
