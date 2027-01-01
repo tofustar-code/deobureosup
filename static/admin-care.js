@@ -1,6 +1,6 @@
 // 관리자 화면의 '사이트 점검' 탭: 상태 보기와 고치기, 링크 검사, 화면 파일 새로 받기, 관리자 비밀번호 바꾸기
-import { $, el, toast } from './common.js?v=20270101d';
-import { OUTSIDE } from './tool-list.js?v=20270101d';
+import { $, el, toast } from './common.js?v=20270101e';
+import { OUTSIDE } from './tool-list.js?v=20270101e';
 
 const NEED = '20270101d'; // 이 화면에 맞는 서버 코드(Code.gs의 SERVER_VERSION)
 const PAGE = new URL(import.meta.url).searchParams.get('v') || '';

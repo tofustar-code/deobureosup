@@ -240,7 +240,7 @@ dialog h2 { font-size: 20px; }
 /* 휴대폰에서는 글과 겹치지 않게 제목 아래 오른쪽에 작게 놓습니다 */
 @media (max-width: 640px) { .event-art { top: 62px; right: 4px; width: 118px; } .hero.low .event-art { top: 26px; width: 104px; } [data-event]:not([data-event='']) .hero.low p { max-width: calc(100% - 92px); } .gate .event-art { top: 10px; width: 110px; } }
 /* 오늘일정 아래의 월간일정 링크 */
-.school .school-more { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 0 20px; } .school-more a { font-weight: 600; }
+.school .school-more { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 0 20px; }
 /* 메뉴 다섯 개가 휴대폰 한 줄에 들어가게 합니다 */
 [data-menu][hidden], [data-drawer][hidden] { display: none; }
 @media (max-width: 860px) { .top-in { gap: 18px; } .menu { gap: 16px; } .menu a { font-size: 16px; } }

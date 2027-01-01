@@ -1,7 +1,7 @@
 // 나눔서랍: 수업 나눔, 맛집 나눔, 간단 의견 묻기, 고마워요 나뭇잎, 물품 나눔, 업무 꿀팁.
 // 서랍의 이름과 순서, 보이기는 관리자 화면의 '나눔서랍' 탭에서 정합니다.
-import { $, api, dialog, dressSite, el, loadView, onReturn, preview, session, setupAccount, toast } from './common.js?v=20270101d';
-import { PER_TREE, drawTree } from './tree.js?v=20270101d';
+import { $, api, dialog, dressSite, el, loadView, onReturn, preview, session, setupAccount, toast } from './common.js?v=20270101e';
+import { PER_TREE, drawTree } from './tree.js?v=20270101e';
 
 const COLOR = { lesson: 'sage', food: 'peach', poll: 'sky', leaf: 'mint', goods: 'butter', tip: 'lilac' };
 const external = { target: '_blank', rel: 'noopener noreferrer' };
@@ -174,7 +174,7 @@ function poll(p) {
   else body.push(el('ul', { class: 'plain' }, p.options.map((o, i) => el('li', { class: p.my?.picks.includes(i) ? 'mine' : null }, o, p.my?.picks.includes(i) && el('small', {}, '내가 고름')))));
   if (p.result && p.notes.length) body.push(el('details', {}, el('summary', {}, `한마디 ${p.notes.length}개`), el('ul', { class: 'last' }, p.notes.map((n) => el('li', {}, n.name && el('b', {}, `${n.name} `), n.text)))));
   if (p.rest?.length) body.push(el('details', {}, el('summary', {}, `아직 답하지 않은 분 ${p.rest.length}명`), el('p', {}, p.rest.join(', '))));
-  const give = (make) => async () => { try { await (await import('./poll.js?v=20270101d'))[make](p); // 받을 때만 불러옵니다
+  const give = (make) => async () => { try { await (await import('./poll.js?v=20270101e'))[make](p); // 받을 때만 불러옵니다
     toast('파일을 받았습니다. 보통 다운로드 폴더에 있습니다.'); } catch (e) { console.error(e); toast('파일을 만들지 못했습니다. 다시 눌러 주세요.'); } };
   return el('article', { class: `post poll${p.closed ? ' done' : ''}` },
     el('div', { class: 'tags' }, el('span', { class: answer ? 'hot' : null }, p.closed ? '마감' : answer ? '답을 기다려요' : p.my ? '답했어요' : '진행 중'), el('span', {}, p.target), el('span', {}, `${p.total}명 가운데 ${p.count}명 답함`)),

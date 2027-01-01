@@ -1,4 +1,4 @@
-import { $, colorOf, dressSite, el, loadView, onReturn, previewQuery, toast, warmPhotos, preview, recent, session, setupAccount } from './common.js?v=20270101d';
+import { $, colorOf, dressSite, el, loadView, onReturn, previewQuery, toast, warmPhotos, preview, recent, session, setupAccount } from './common.js?v=20270101e';
 
 // 진로활동 확인은 '진로활동' 묶음(번호 career)의 첫 링크로 나옵니다. 그 묶음을 볼 수 있는지는 서버가 정합니다. 예전 서버라 묶음이 없으면 맨 끝에 만들어 보여 줍니다.
 // 이름과 보이기는 관리자 화면의 '진로활동' 탭에서 정합니다. 볼 수 있는 사람에게만 보이고, 실제 권한은 서버가 다시 확인합니다. 저장된 링크 목록은 건드리지 않습니다.
@@ -11,7 +11,7 @@ function withRecords(groups, me) {
   return list;
 }
 
-import { addDay, nowDay, sayDay, weekDay } from './days.js?v=20270101d';
+import { addDay, nowDay, sayDay, weekDay } from './days.js?v=20270101e';
 
 const SVG = 'http://www.w3.org/2000/svg';
 const PATHS = { doc: 'M6 3h8l4 4v14H6zM9 12h6M9 16h6', site: 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6', record: 'M5 4h14v17H5zM9 2v4M15 2v4M9 14l2 2 4-5' };
@@ -70,7 +70,7 @@ function school(s) {
   weekOpen ??= !!s.open;
   $('h2', box).textContent = ['이번 주 학교', '오늘 학교 일정', '학교' + '일정'].includes(s.title) ? '오늘일정' : s.title; // 예전 서버가 보내는 처음 제목
   $('ul', box).replaceChildren(row(`오늘 ${sayDay(now)}`, today, 'today'), ...(weekOpen ? later : []),
-    el('li', { class: 'school-more' }, later.length > 0 && el('button', { type: 'button', class: 'week-more', 'aria-expanded': String(weekOpen), onclick: () => { weekOpen = !weekOpen; school(s); $('.week-more').focus(); } }, weekOpen ? '오늘만 보기' : `${w === 6 || w === 0 ? '다음 주' : '이번 주'} 일정 더 보기`), !(data?.site?.menuHide || '').split(',').includes('schedule') && el('a', { href: `schedule.html${previewQuery}` }, '월간일정 보기')));
+    ...(later.length ? [el('li', { class: 'school-more' }, el('button', { type: 'button', class: 'week-more', 'aria-expanded': String(weekOpen), onclick: () => { weekOpen = !weekOpen; school(s); $('.week-more').focus(); } }, weekOpen ? '오늘만 보기' : `${w === 6 || w === 0 ? '다음 주' : '이번 주'} 일정 더 보기`))] : []));
 }
 function asks(n) {
   $('#asks').hidden = !n;
@@ -80,7 +80,7 @@ function asks(n) {
 function quick(d) {
   const box = $('#quick'), to = (hash) => `guide.html${previewQuery}#${hash}`;
   box.replaceChildren(...[d.guide?.urgent && el('a', { class: 'urgent', href: to('urgent') }, '위급할 때'), d.guide?.start && el('a', { href: to('new') }, '새로 오신 선생님 길잡이'),
-    d.me.writer && !preview && el('button', { type: 'button', onclick: async (e) => { const b = e.currentTarget; b.disabled = true; try { await (await import('./write.js?v=20270101d')).openWrite(refresh); } catch (x) { toast(x.message); } finally { b.disabled = false; } } }, '부서 글쓰기')].filter(Boolean));
+    d.me.writer && !preview && el('button', { type: 'button', onclick: async (e) => { const b = e.currentTarget; b.disabled = true; try { await (await import('./write.js?v=20270101e')).openWrite(refresh); } catch (x) { toast(x.message); } finally { b.disabled = false; } } }, '부서 글쓰기')].filter(Boolean));
   box.hidden = !box.children.length;
 }
 function show(next) {

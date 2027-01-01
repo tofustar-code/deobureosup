@@ -1,7 +1,7 @@
 // 월간일정: 학교 일정 문서(구글)를 월간, 주간, 연간으로 보여 주고 PDF와 한글 문서로 만듭니다.
 // 열면 지난번 일정을 먼저 보여 주고, 서버가 문서를 새로 읽은 내용으로 바꿉니다. 열어 두는 동안에는 3분마다 다시 봅니다.
-import { $, COLORS, dressSite, el, loadView, onReturn, preview, session, setupAccount, toast } from './common.js?v=20270101d';
-import { DAYS, addDay, holidayOf, nowDay, sayDay, weekDay } from './days.js?v=20270101d';
+import { $, COLORS, dressSite, el, loadView, onReturn, preview, session, setupAccount, toast } from './common.js?v=20270101e';
+import { DAYS, addDay, holidayOf, nowDay, sayDay, weekDay } from './days.js?v=20270101e';
 
 const EVERY = 3 * 60000, two = (n) => String(n).padStart(2, '0');
 let plan = null, view = 'month', ago = false, day = nowDay(), part = '', word = '', parts = [], colors = new Map(), byDay = new Map();
@@ -147,7 +147,7 @@ const give = (kind, ext) => async (e) => {
   if (!plan) return toast('일정을 불러온 뒤에 눌러 주세요.');
   b.disabled = true;
   try {
-    const p = paper(), [doc, { download }] = await Promise.all([import('./schedule-doc.js?v=20270101d'), import('./excel.js?v=20270101d')]);
+    const p = paper(), [doc, { download }] = await Promise.all([import('./schedule-doc.js?v=20270101e'), import('./excel.js?v=20270101e')]);
     download(await doc[kind](p), `더불어숲 ${p.title}.${ext}`);
     toast(`${ext === 'pdf' ? 'PDF' : '한글'} 문서를 받았습니다.`);
   } catch (x) { console.error(x); toast('문서를 만들지 못했습니다. 다시 눌러 주세요.'); } finally { b.disabled = false; }
@@ -164,7 +164,7 @@ $('#calendar').onclick = async (e) => {
   const b = e.currentTarget;
   if (preview) return toast('미리보기에서는 쓸 수 없습니다. 교직원 화면에서 열어 주세요.');
   b.disabled = true;
-  try { await (await import('./calendar.js?v=20270101d')).openCalendar({ parts, loose: [...byDay.values()].flat().some((x) => !x.part), dept: session.lastHome?.me?.dept || '' }); } catch (x) { toast(x.status === 404 ? '서버 코드를 새로 배포하면 쓸 수 있습니다. 관리자에게 알려 주세요.' : x.message); } finally { b.disabled = false; }
+  try { await (await import('./calendar.js?v=20270101e')).openCalendar({ parts, loose: [...byDay.values()].flat().some((x) => !x.part), dept: session.lastHome?.me?.dept || '' }); } catch (x) { toast(x.status === 404 ? '서버 코드를 새로 배포하면 쓸 수 있습니다. 관리자에게 알려 주세요.' : x.message); } finally { b.disabled = false; }
 };
 $('#part').onchange = (e) => { part = e.target.value; draw(); };
 $('#find').oninput = (e) => { word = e.target.value.trim(); draw(); };

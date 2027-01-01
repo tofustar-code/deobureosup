@@ -1,6 +1,6 @@
-import { COLORS, colorOf, $, admin, api, dialog, el, getPhoto, loadSmall, onReturn, shrinkSmall, toast } from './common.js?v=20270101d';
-import { EVENTS, eventOf, eventSpan, nowDay, sayDay } from './days.js?v=20270101d';
-import { artOf } from './event-art.js?v=20270101d';
+import { COLORS, colorOf, $, admin, api, dialog, el, getPhoto, loadSmall, onReturn, shrinkSmall, toast } from './common.js?v=20270101e';
+import { EVENTS, eventOf, eventSpan, nowDay, sayDay } from './days.js?v=20270101e';
+import { artOf } from './event-art.js?v=20270101e';
 
 const app = $('#app');
 const newId = () => crypto.randomUUID().slice(0, 8);
@@ -49,14 +49,14 @@ const lazy = (name, file, run) => async () => {
   const m = await file().catch(() => { throw new Error('화면 파일을 받지 못했습니다. 인터넷 연결을 확인하고 새로 고쳐 주세요.'); });
   if (tab === name && state) return m[run](kitOf(name));
 };
-const more = () => import('./admin-share.js?v=20270101d');
+const more = () => import('./admin-share.js?v=20270101e');
 const TABS = {
   home: ['관리자 홈', homeTab],
-  notices: ['공지·문구', noticesTab], links: ['링크 묶음', linksTab], look: ['배경·이벤트', lookTab], menu: ['메뉴·글자', menuTab], videos: ['영상', lazy('videos', () => import('./admin-videos.js?v=20270101d'), 'videosTab')],
-  school: ['오늘일정·월간일정', lazy('school', more, 'schoolTab')], memories: ['더불어추억', memoriesTab], tools: ['업무도구', lazy('tools', more, 'toolsTab')], share: ['나눔서랍', lazy('share', more, 'shareTab')], records: ['진로활동', lazy('records', () => import('./admin-records.js?v=20270101d'), 'recordsTab')],
-  guide: ['위급·길잡이', lazy('guide', () => import('./admin-guide.js?v=20270101d'), 'guideTab')], posts: ['담당자 글', lazy('posts', () => import('./admin-guide.js?v=20270101d'), 'postsTab')],
-  users: ['교직원·부서', lazy('users', () => import('./admin-users.js?v=20270101d'), 'usersTab')], logs: ['접속 기록', logsTab],
-  backup: ['백업·되돌리기', backupTab], care: ['사이트 점검', lazy('care', () => import('./admin-care.js?v=20270101d'), 'careTab')],
+  notices: ['공지·문구', noticesTab], links: ['링크 묶음', linksTab], look: ['배경·이벤트', lookTab], menu: ['메뉴·글자', menuTab], videos: ['영상', lazy('videos', () => import('./admin-videos.js?v=20270101e'), 'videosTab')],
+  school: ['오늘일정·월간일정', lazy('school', more, 'schoolTab')], memories: ['더불어추억', memoriesTab], tools: ['업무도구', lazy('tools', more, 'toolsTab')], share: ['나눔서랍', lazy('share', more, 'shareTab')], records: ['진로활동', lazy('records', () => import('./admin-records.js?v=20270101e'), 'recordsTab')],
+  guide: ['위급·길잡이', lazy('guide', () => import('./admin-guide.js?v=20270101e'), 'guideTab')], posts: ['담당자 글', lazy('posts', () => import('./admin-guide.js?v=20270101e'), 'postsTab')],
+  users: ['교직원·부서', lazy('users', () => import('./admin-users.js?v=20270101e'), 'usersTab')], logs: ['접속 기록', logsTab],
+  backup: ['백업·되돌리기', backupTab], care: ['사이트 점검', lazy('care', () => import('./admin-care.js?v=20270101e'), 'careTab')],
 };
 const PARTS = [['', ['home']], ['첫 화면 꾸미기', ['notices', 'links', 'look', 'menu', 'videos']], ['메뉴별 내용', ['school', 'memories', 'tools', 'share', 'guide', 'posts', 'records']], ['사람', ['users', 'logs']], ['관리', ['backup', 'care']]];
 const fromHash = () => { const k = location.hash.slice(1); return TABS[k] ? k : ''; }; // 주소 끝의 #users로 보던 탭을 기억합니다
